@@ -13,7 +13,42 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useFonts } from 'expo-font';
 import { getModelPhoto } from './modelPhotos';
+
+// ─── POLICE POPPINS — chargée en assets, appliquée à tout Text/TextInput ─────
+const POPPINS_FONTS = {
+  'Poppins': require('./assets/fonts/Poppins-Regular.ttf'),
+  'Poppins-Medium': require('./assets/fonts/Poppins-Medium.ttf'),
+  'Poppins-SemiBold': require('./assets/fonts/Poppins-SemiBold.ttf'),
+  'Poppins-Bold': require('./assets/fonts/Poppins-Bold.ttf'),
+  'Poppins-ExtraBold': require('./assets/fonts/Poppins-ExtraBold.ttf'),
+  'Poppins-Black': require('./assets/fonts/Poppins-Black.ttf'),
+};
+const POPPINS_WEIGHT = {
+  bold: 'Poppins-Bold', 500: 'Poppins-Medium', 600: 'Poppins-SemiBold',
+  700: 'Poppins-Bold', 800: 'Poppins-ExtraBold', 900: 'Poppins-Black',
+};
+// Injecte la famille Poppins sous le style du composant (le style reste prioritaire
+// pour les icônes qui définissent leur propre fontFamily, ex. Ionicons).
+const withPoppins = (style) => {
+  const flat = StyleSheet.flatten(style) || {};
+  return [{ fontFamily: POPPINS_WEIGHT[flat.fontWeight] || 'Poppins' }, style];
+};
+const patchTextFont = (Comp) => {
+  if (!Comp?.prototype?.render || Comp.__poppinsPatched) return;
+  const orig = Comp.prototype.render;
+  Comp.prototype.render = function render(...args) {
+    const saved = this.props;
+    try {
+      this.props = { ...saved, style: withPoppins(saved.style) };
+      return orig.apply(this, args);
+    } finally { this.props = saved; }
+  };
+  Comp.__poppinsPatched = true;
+};
+patchTextFont(Text);
+patchTextFont(TextInput);
 
 // ─── DIMENSIONS & CONSTANTS ───────────────────────────────────────────────────
 const { width: SW, height: SH } = Dimensions.get('window');
@@ -1983,6 +2018,8 @@ function AppInner() {
 }
 
 export default function App() {
+  const [fontsLoaded] = useFonts(POPPINS_FONTS);
+  if (!fontsLoaded) return null;
   return (
     <SafeAreaProvider>
       <AppInner />
