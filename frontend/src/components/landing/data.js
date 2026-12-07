@@ -19,6 +19,8 @@ export const IMG = {
 /* ────────────────────────────────────────────────
    DONNÉES DE LA LANDING
 ──────────────────────────────────────────────── */
+export const APK_URL = '/downloads/autolink-pro.apk';
+
 export const NAV_LINKS = [
   { label: 'Accueil',             href: '/' },
   { label: 'Nos véhicules',           href: '/Nos-vehicules' },

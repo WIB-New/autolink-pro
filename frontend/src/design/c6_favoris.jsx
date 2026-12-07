@@ -445,7 +445,7 @@ const HTML = `<div class="flex flex-col w-full">
             </p>
 </div>
 </div>
-<a class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-all shadow-sm shrink-0" data-path="catalogue-vehicules" href="#">
+<a class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-all shadow-sm shrink-0" data-path="catalogue-vehicules" href="/client/search">
 <span>Explorer tout le catalogue (36 véhicules certifiés)</span>
 <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
 </a>

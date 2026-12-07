@@ -20,7 +20,7 @@ const ROLE_LABELS = { CLIENT: 'Client', OWNER: 'Propriétaire', DRIVER: 'Chauffe
 
 const BOOKING_STATUS = { pending: 'En attente', confirmed: 'Confirmée', active: 'En cours', completed: 'Terminée', cancelled: 'Annulée', disputed: 'Litige' };
 
-const BOOKING_PATHS = { CLIENT: '/client/bookings/', OWNER: '/owner/bookings/', DRIVER: '/driver/bookings/', ADMIN: '/admin/bookings/' };
+const BOOKING_PATHS = { CLIENT: '/client/bookings/', OWNER: '/owner/bookings/', ADMIN: '/admin/reservations/' };
 
 const initialsOf = (name = '') => name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'AL';
 

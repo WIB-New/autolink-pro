@@ -1,8 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, MapPin, MessageCircle, Clock, Facebook, Instagram } from 'lucide-react';
+import { Phone, MapPin, MessageCircle, Clock, Facebook, Instagram, Smartphone } from 'lucide-react';
 import AutoLinkLogo from '../AutoLinkLogo';
-import { NAV_LINKS } from './data';
+import { NAV_LINKS, APK_URL } from './data';
 
 /* Footer partagé — landing & pages publiques */
 export default function Footer() {
@@ -75,9 +75,15 @@ export default function Footer() {
             <h4 className="text-white font-bold mb-4 text-sm uppercase tracking-wide">Aide</h4>
             <ul className="space-y-2.5 text-sm">
               <li><Link to="/aide" className="hover:text-teal-400 transition-colors">Centre d'aide / FAQ</Link></li>
-              <li><Link to="/" className="hover:text-teal-400 transition-colors">Conditions générales</Link></li>
-              <li><Link to="/" className="hover:text-teal-400 transition-colors">Politique de confidentialité</Link></li>
-              <li><Link to="/" className="hover:text-teal-400 transition-colors">Politique d'annulation</Link></li>
+              <li><Link to="/terms" className="hover:text-teal-400 transition-colors">Conditions générales</Link></li>
+              <li><Link to="/privacy" className="hover:text-teal-400 transition-colors">Politique de confidentialité</Link></li>
+              <li><Link to="/terms#annulation" className="hover:text-teal-400 transition-colors">Politique d'annulation</Link></li>
+              <li><Link to="/cookies" className="hover:text-teal-400 transition-colors">Cookies</Link></li>
+              <li>
+                <a href={APK_URL} download className="inline-flex items-center gap-1.5 text-teal-400 hover:text-teal-300 font-semibold transition-colors">
+                  <Smartphone size={15} /> Télécharger l'app Android
+                </a>
+              </li>
               {/* <li><Link to="/login" className="hover:text-teal-400 transition-colors">Espace client</Link></li> */}
             </ul>
           </div>

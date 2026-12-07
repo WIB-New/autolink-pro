@@ -5,7 +5,7 @@ import { HELP_CONTACTS } from './data';
 /* Section « Assistance immédiate » — WhatsApp, standard 24/7, agences. */
 export default function HelpContacts() {
   return (
-    <section className="py-20 bg-white">
+    <section id="contact" className="py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           {/* <p className="text-teal-600 text-xs font-black uppercase tracking-widest mb-2">Une équipe dédiée</p> */}

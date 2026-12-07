@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ConfirmProvider } from './contexts/ConfirmContext';
@@ -57,6 +57,7 @@ import NotFound from './pages/NotFound';
 import Disputes from './pages/admin/Disputes';
 import ContactMessages from './pages/admin/ContactMessages';
 import Newsletter from './pages/admin/Newsletter';
+import NewsletterUnsubscribe from './pages/NewsletterUnsubscribe';
 import LegalPages from './pages/LegalPages';
 import BookingDetail from './pages/client/BookingDetail';
 import Messaging from './pages/Messaging';
@@ -109,6 +110,25 @@ const RolePage = ({ yves, moko, driver }) => {
 
 const Guard = ({ roles, children }) => <ProtectedRoute allowedRoles={roles}>{children}</ProtectedRoute>;
 
+// Anciennes URL (signets, emails déjà envoyés) -> chemin actuel, en conservant :id et la query string.
+const Alias = ({ to }) => {
+  const { search, hash } = useLocation();
+  const params = useParams();
+  const target = to.replace(/:(\w+)/g, (_, k) => params[k] || '');
+  return <Navigate to={`${target}${search}${hash}`} replace />;
+};
+const LEGACY_ROUTES = [
+  ['/catalog', '/Nos-vehicules'], ['/catalogue', '/Nos-vehicules'], ['/vehicules', '/Nos-vehicules'],
+  ['/vehicle/:id', '/vehicule/:id'], ['/client/vehicle/:id', '/client/vehicule/:id'],
+  ['/how-it-works', '/comment-ca-marche'], ['/pricing', '/tarifs'], ['/become-owner', '/devenir-proprietaire'],
+  ['/contact', '/aide'], ['/cgu', '/terms'], ['/confidentialite', '/privacy'],
+  ['/admin/bookings', '/admin/reservations'], ['/admin/bookings/:id', '/admin/reservations/:id'],
+  ['/admin/disputes', '/admin/litiges'], ['/admin/owners', '/admin/partenaires'], ['/admin/drivers', '/admin/users'],
+  ['/client/booking/:id', '/client/bookings/:id'], ['/client/vehicles', '/client/search'],
+  ['/dashboard', '/client/dashboard'], ['/wallet', '/client/wallet'],
+  ['/driver/*', '/'],
+];
+
 function AppRoutes() {
   return (
     <Routes>
@@ -151,6 +171,7 @@ function AppRoutes() {
       <Route path="/owner/messages" element={<Guard roles={['OWNER']}><OwnerMessages /></Guard>} />
       <Route path="/owner/notifications" element={<Guard roles={['OWNER']}><OwnerNotifications /></Guard>} />
       <Route path="/owner/revenue" element={<Guard roles={['OWNER']}><OwnerRevenue /></Guard>} />
+      <Route path="/owner/bookings/:id" element={<Guard roles={['OWNER']}><BookingDetail /></Guard>} />
 
       {/* Espace chauffeur masqué : les véhicules sont loués avec chauffeur,
           les chauffeurs sont gérés en interne (admin). */}
@@ -184,6 +205,7 @@ function AppRoutes() {
       <Route path="/admin/agents" element={<Guard roles={['ADMIN']}><AgentsManager /></Guard>} />
       <Route path="/admin/agents/:id" element={<Guard roles={['ADMIN']}><AgentDetail /></Guard>} />
       <Route path="/admin/settings" element={<Guard roles={['ADMIN']}><AdminSettings /></Guard>} />
+      <Route path="/admin/newsletter" element={<Guard roles={['ADMIN']}><Newsletter /></Guard>} />
 
       <Route path="/controller/dashboard" element={<Guard roles={['ADMIN', 'CONTROLLER']}><ControllerDashboard /></Guard>} />
       <Route path="/controller/inspections" element={<Guard roles={['ADMIN', 'CONTROLLER']}><ControllerInspections /></Guard>} />
@@ -198,9 +220,25 @@ function AppRoutes() {
       <Route path="/messages" element={<Guard roles={['CLIENT', 'DRIVER']}><D7 /></Guard>} />
       <Route path="/notifications" element={<Guard roles={['CLIENT', 'DRIVER']}><D8 /></Guard>} />
 
+      <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribe />} />
+      {LEGACY_ROUTES.map(([from, to]) => <Route key={from} path={from} element={<Alias to={to} />} />)}
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
+}
+
+// Liens avec ancre (/aide#contact, /terms#annulation…) : défilement vers la section après rendu.
+function ScrollToHash() {
+  const { pathname, hash } = useLocation();
+  React.useEffect(() => {
+    if (!hash) return undefined;
+    const id = setTimeout(() => {
+      try { document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' }); } catch { /* sélecteur invalide */ }
+    }, 200);
+    return () => clearTimeout(id);
+  }, [pathname, hash]);
+  return null;
 }
 
 function GlobalTranslate() {
@@ -225,6 +263,7 @@ export default function App() {
         <ConfirmProvider>
           <Router>
             <GlobalTranslate />
+            <ScrollToHash />
             <AppRoutes />
           </Router>
         </ConfirmProvider>

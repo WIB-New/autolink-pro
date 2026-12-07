@@ -228,7 +228,7 @@ const HTML = `<div class="flex flex-col w-full">
           </button>
 </div>
 <div class="flex items-center justify-between">
-<a class="inline-flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<a class="inline-flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" href="/client/search">
 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
 <span>Revenir au catalogue sans perdre ma sélection</span>
 </a>

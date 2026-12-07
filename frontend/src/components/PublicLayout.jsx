@@ -10,11 +10,11 @@ import LanguageSwitcher from './LanguageSwitcher';
 const t = (text, options) => uiText('components.PublicLayout', text, options);
 
 export const PUBLIC_LINKS = [
-  { to: '/catalog', label: 'Catalogue' },
-  { to: '/how-it-works', label: 'Comment ça marche' },
-  { to: '/pricing', label: 'Tarifs' },
-  { to: '/become-owner', label: 'Devenir propriétaire' },
-  { to: '/help', label: 'Aide' },
+  { to: '/Nos-vehicules', label: 'Catalogue' },
+  { to: '/comment-ca-marche', label: 'Comment ça marche' },
+  { to: '/tarifs', label: 'Tarifs' },
+  { to: '/devenir-proprietaire', label: 'Devenir propriétaire' },
+  { to: '/aide', label: 'Aide' },
 ];
 
 let siteConfigPromise = null;
@@ -84,9 +84,9 @@ export function PublicHeader() {
 export function PublicFooter() {
   const config = useSiteConfig();
   const columns = [
-    { title: 'Louer', links: [['/catalog', 'Catalogue complet'], ['/pricing', 'Gammes & catégories'], ['/how-it-works', 'Comment ça marche'], ['/register', 'Créer un compte']] },
-    { title: 'Propriétaires', links: [['/become-owner', 'Devenir partenaire'], ['/become-owner#simulateur', 'Simulateur de revenus'], ['/become-owner#faq', 'FAQ propriétaire']] },
-    { title: 'Aide', links: [['/help', "Centre d'aide & FAQ"], ['/help#contact', 'Nous contacter']] },
+    { title: 'Louer', links: [['/Nos-vehicules', 'Catalogue complet'], ['/tarifs', 'Gammes & catégories'], ['/comment-ca-marche', 'Comment ça marche'], ['/register', 'Créer un compte']] },
+    { title: 'Propriétaires', links: [['/devenir-proprietaire', 'Devenir partenaire'], ['/devenir-proprietaire#simulateur', 'Simulateur de revenus'], ['/devenir-proprietaire#faq', 'FAQ propriétaire']] },
+    { title: 'Aide', links: [['/aide', "Centre d'aide & FAQ"], ['/aide#contact', 'Nous contacter']] },
     { title: 'Légal', links: [['/terms', "Conditions générales d'utilisation"], ['/privacy', 'Confidentialité'], ['/cookies', 'Cookies']] },
   ];
   return (

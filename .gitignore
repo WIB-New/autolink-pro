@@ -32,6 +32,7 @@ mobile/ios/
 mobile/.expo/
 mobile/dist/
 *.apk
+!frontend/public/downloads/*.apk
 *.aab
 *.ipa
 

@@ -193,6 +193,7 @@ export const contactMessagesAPI = {
 };
 
 export const newsletterAPI = {
+  unsubscribe: (token) => api.get('/users/newsletter/unsubscribe/', { params: { token } }),
   campaigns: (params) => api.get('/users/newsletter/campaigns/', { params }),
   send: (payload) => api.post('/users/newsletter/send/', payload),
   resend: (id) => api.post(`/users/newsletter/campaigns/${id}/resend/`),

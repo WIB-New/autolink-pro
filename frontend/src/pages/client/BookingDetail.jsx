@@ -148,7 +148,7 @@ export default function BookingDetail() {
                 </>
               )}
               {isOwnerView && ['confirmed', 'active'].includes(booking.status) && <button onClick={finish} disabled={busy} className="btn-primary py-2 px-3"><Icon name="task_alt" size={18} />{t('Véhicule récupéré — terminer')}</button>}
-              {role === 'ADMIN' && booking.status === 'disputed' && <Link to="/admin/disputes" className="btn-danger py-2 px-3"><Icon name="gavel" size={18} />{t('Arbitrer le litige')}</Link>}
+              {role === 'ADMIN' && booking.status === 'disputed' && <Link to="/admin/litiges" className="btn-danger py-2 px-3"><Icon name="gavel" size={18} />{t('Arbitrer le litige')}</Link>}
             </div>
           </div>
         </section>

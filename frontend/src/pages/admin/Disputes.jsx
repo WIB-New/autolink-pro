@@ -99,7 +99,7 @@ export default function Disputes() {
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <strong>{formatNumber(Number(booking.subtotal))}{" " + uiText("pages.admin.Disputes", "FCFA")}</strong>
                 <div className="flex gap-2">
-                  <Link className="btn-outline px-3 py-2" to={`/admin/bookings/${booking.id}`}>{uiText("pages.admin.Disputes", "Voir la réservation")}</Link>
+                  <Link className="btn-outline px-3 py-2" to={`/admin/reservations/${booking.id}`}>{uiText("pages.admin.Disputes", "Voir la réservation")}</Link>
                   {state === 'open' && <>
                     <button disabled={busy === booking.id} className="btn-outline text-error" onClick={() => resolve(booking, 'refund')}>{uiText("pages.admin.Disputes", "Rembourser le client")}</button>
                     <button disabled={busy === booking.id} className="btn-primary" onClick={() => resolve(booking, 'release')}>{uiText("pages.admin.Disputes", "Payer le propriétaire")}</button>

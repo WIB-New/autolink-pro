@@ -8,7 +8,7 @@ import {
   LayoutDashboard, CalendarCheck, Car, Building2, Users,
   Landmark, AlertTriangle, Wrench, Settings, UserIcon,
   LogOut, Search, Bell, Menu, X,
-  ChevronDown, Moon, MessageSquare, FileSearch, Globe, ShieldCheck,
+  ChevronDown, Moon, MessageSquare, FileSearch, Globe, ShieldCheck, Mail,
 } from 'lucide-react';
 
 const ITEMS = [
@@ -24,6 +24,7 @@ const ITEMS = [
   { to: '/admin/messages',    icon: MessageSquare, label: 'Messagerie',  badge: 'msg' },
   { to: '/admin/notifications', icon: Bell,        label: 'Notifications', badge: 'notif' },
   { to: '/admin/agents',      icon: UserIcon,   label: 'Agents',         badge: 'messages' },
+  { to: '/admin/newsletter',  icon: Mail,            label: 'Newsletter',       badge: null },
   { to: '/admin/profile',     icon: UserIcon,        label: 'Mon profil',       badge: null },
   { to: '/admin/settings',    icon: Settings,        label: 'Paramètres',       badge: null },
 ];

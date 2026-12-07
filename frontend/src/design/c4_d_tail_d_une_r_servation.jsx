@@ -14,7 +14,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <div class="flex flex-col gap-4 mb-6">
 <div class="flex items-center justify-between">
 <nav aria-label="Fil d'Ariane" class="flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
-<a class="hover:text-primary transition-colors flex items-center gap-1.5" href="#">
+<a class="hover:text-primary transition-colors flex items-center gap-1.5" href="/client/bookings">
 <span class="material-symbols-outlined text-[16px]">arrow_back</span>
           Mes réservations
         </a>

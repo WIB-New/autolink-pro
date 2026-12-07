@@ -175,7 +175,7 @@ export default function LegalPages() {
         <p className="mt-5 text-on-surface-variant leading-relaxed">{page.intro}</p>
         <div className="mt-8 space-y-7">
           {page.sections.map(section => (
-            <section key={section.title}>
+            <section key={section.title} id={/annul|cancel/i.test(section.title) ? 'annulation' : undefined} className="scroll-mt-6">
               <h2 className="text-lg font-bold text-on-surface dark:text-white">{section.title}</h2>
               <p className="mt-2 leading-relaxed text-on-surface-variant">{section.text}</p>
             </section>
