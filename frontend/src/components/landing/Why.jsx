@@ -11,8 +11,8 @@ export default function Why() {
             Pourquoi choisir AutoLink Pro ?
           </h2>
           <p className="text-slate-500 max-w-2xl mx-auto">
-            La première plateforme camerounaise qui vérifie chaque véhicule
-            et certifie chaque chauffeur.
+            La plateforme qui vérifie chaque véhicule
+            et inclut un chauffeur certifié à chaque location.
           </p>
         </div>
 

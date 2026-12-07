@@ -5,7 +5,7 @@ import AutoLinkLogo from '../AutoLinkLogo';
 import { mediaUrl } from '../../utils/media';
 import i18next from '../../i18n';
 import {
-  LayoutDashboard, CalendarCheck, Car, Building2, Users, UserCheck,
+  LayoutDashboard, CalendarCheck, Car, Building2, Users,
   Landmark, AlertTriangle, Wrench, Settings, UserIcon,
   LogOut, Search, Bell, Menu, X,
   ChevronDown, Moon, MessageSquare, FileSearch, Globe, ShieldCheck,
@@ -17,7 +17,6 @@ const ITEMS = [
   { to: '/admin/catalog',     icon: Car,             label: 'Véhicules',        badge: 'vehicles' },
   { to: '/admin/partenaires', icon: Building2,       label: 'Propriétaires',    badge: 'owners' },
   { to: '/admin/clients',     icon: Users,           label: 'Clients',          badge: 'clients' },
-  { to: '/admin/drivers',     icon: UserCheck,       label: 'Chauffeurs',       badge: null },
   { to: '/admin/kyc',         icon: ShieldCheck,     label: 'KYC & Documents',  badge: 'kyc' },
   { to: '/admin/finance',     icon: Landmark,        label: 'Finances',         badge: 'finances' },
   { to: '/admin/litiges',     icon: AlertTriangle,   label: 'Litiges',          badge: 'disputes' },

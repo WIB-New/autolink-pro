@@ -94,7 +94,7 @@ export const TEMOIGNAGES = [
   },
   {
     name: 'Sandrine K.', city: 'Douala', initials: 'SK',
-    text: 'Trajet Douala–Yaoundé parfait : véhicule confortable, chauffeur prudent et prix connu à l\'avance. Une première au Cameroun.',
+    text: 'Trajet Douala–Yaoundé parfait : véhicule confortable, chauffeur prudent et prix connu à l\'avance. Un service vraiment fiable.',
   },
 ];
 
@@ -108,8 +108,8 @@ export const FAQS = [
     a: 'Nous acceptons MTN Mobile Money, Orange Money et les cartes bancaires. Le paiement est sécurisé et les fonds sont conservés par AutoLink Pro jusqu\'à la confirmation de votre trajet.',
   },
   {
-    q: 'Puis-je louer un véhicule sans chauffeur ?',
-    a: 'Oui, l\'autoconduite est disponible sur certains véhicules pour les locations de 3 jours et plus, moyennant un dépôt de garantie et une vérification d\'identité renforcée.',
+    q: 'Les véhicules sont-ils loués avec chauffeur ?',
+    a: 'Oui. Toutes nos locations incluent un chauffeur professionnel certifié AutoLink Pro — vous voyagez en passager, l\'esprit tranquille.',
   },
   {
     q: 'Que se passe-t-il en cas de retard ou d\'imprévu ?',

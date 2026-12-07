@@ -7,7 +7,7 @@ import AutoLinkLogo from './AutoLinkLogo';
 import {
   Car, LogOut, Menu, X, Bell, User, ChevronDown, Sun, Moon, CheckCheck,
   LayoutDashboard, Search, FileText, Settings,
-  Users, DollarSign, UserCheck, ClipboardList, PlusCircle, Image, Tag
+  Users, DollarSign, ClipboardList, PlusCircle, Image, Tag
 } from 'lucide-react';
 
 const NAV_ITEMS = {
@@ -59,7 +59,6 @@ const NAV_ITEMS = {
       { icon: 'directions_car', label: 'Véhicules', path: '/admin/catalog', badge: 'vehicles_pending' },
       { icon: 'key', label: 'Propriétaires & Retraits', path: '/admin/owners', badge: 'withdrawals_pending' },
       { icon: 'group', label: 'Clients & KYC', path: '/admin/users', badge: 'kyc_pending' },
-      { icon: 'badge', label: 'Chauffeurs', path: '/admin/drivers' },
       { icon: 'payments', label: 'Finance', path: '/admin/finance' },
       { icon: 'gavel', label: 'Litiges', path: '/admin/disputes', badge: 'disputes_open' },
       { icon: 'build', label: 'Inspections', path: '/admin/inspections' },

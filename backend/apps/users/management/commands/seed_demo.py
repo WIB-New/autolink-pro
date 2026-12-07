@@ -39,7 +39,7 @@ DEMO_IDENTITIES = [
     'driver3@autolink.com', 'owner@autolink.com', 'controller@autolink.com',
 ]
 
-# 60+ véhicules réels parmi les plus utilisés au Cameroun
+# 60+ véhicules réels parmi les plus utilisés sur le marché
 # La catégorie (tier) est ATTRIBUÉE AUTOMATIQUEMENT par le barème objectif :
 # marque/modèle + année + kilométrage + état + valeur marchande.
 # `tier` passé ici = catégorie attendue (vérification) ; le modèle recalcule.

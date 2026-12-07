@@ -1,13 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import {
-  Calendar, Clock, UserCheck, UserPlus, ArrowRight, ShieldCheck,
+  Calendar, Clock, UserCheck, ArrowRight, ShieldCheck,
   MessageCircle, Phone, Share2, Heart,
 } from 'lucide-react';
 import useReserve from '../../hooks/useReserve';
 import { vehiclesAPI } from '../../services/api';
 
 const DRIVER_FEE = 5000;      // chauffeur AutoLink / jour
-const EXTRA_DRIVER_FEE = 2000; // conducteur additionnel (autoconduite)
 
 /* Sidebar « Réserver ce véhicule » — calcul du total + entrée dans
    le flux de réservation (compte requis si non connecté). */
@@ -18,7 +17,6 @@ export default function BookingSidebar({ vehicle: v }) {
   const [heureDebut, setHeureDebut] = useState('08:30');
   const [heureFin, setHeureFin] = useState('08:30');
   const [driver, setDriver] = useState('internal');
-  const [extraDriver, setExtraDriver] = useState(false);
   const [fav, setFav] = useState(false);
 
   /* Jours facturés sur les heures réelles : ≤24 h = 1 j, ≤48 h = 2 j… */
@@ -33,8 +31,7 @@ export default function BookingSidebar({ vehicle: v }) {
   const base = v.price * days;
 
   const driverFee = driver === 'internal' ? DRIVER_FEE * days : 0;
-  const extraFee  = driver === 'none' && extraDriver ? EXTRA_DRIVER_FEE : 0;
-  const total     = Math.round(base + driverFee + extraFee);
+  const total     = Math.round(base + driverFee);
   const deposit   = v.deposit || Math.round(v.price * 2);
 
   return (
@@ -88,13 +85,12 @@ export default function BookingSidebar({ vehicle: v }) {
         </div>
       </div>
 
-      {/* Chauffeur */}
-      <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Conduite</label>
-      <div className="grid grid-cols-3 gap-2 mb-3">
+      {/* Chauffeur — tous les véhicules sont loués avec chauffeur */}
+      <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Chauffeur inclus</label>
+      <div className="grid grid-cols-2 gap-2 mb-3">
         {[
-          { id: 'internal', label: 'Avec chauffeur', icon: UserCheck },
+          { id: 'internal', label: 'Chauffeur AutoLink', icon: UserCheck },
           { id: 'owner',    label: 'Chauffeur prop.', icon: UserCheck },
-          { id: 'none',     label: 'Sans chauffeur',  icon: UserPlus },
         ].map(o => (
           <button key={o.id} onClick={() => setDriver(o.id)}
             className={`py-2.5 px-1 rounded-xl border-2 text-[11px] font-bold transition-all ${
@@ -106,16 +102,6 @@ export default function BookingSidebar({ vehicle: v }) {
         ))}
       </div>
 
-      {driver === 'none' && (
-        <label className="flex items-center gap-2.5 mb-3 cursor-pointer">
-          <input type="checkbox" checked={extraDriver} onChange={e => setExtraDriver(e.target.checked)}
-            className="w-4 h-4 accent-teal-600 rounded" />
-          <span className="text-xs text-slate-600">
-            Conducteur additionnel <span className="font-bold text-slate-800">+{EXTRA_DRIVER_FEE.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
-          </span>
-        </label>
-      )}
-
       {/* Décomposition du prix */}
       <div className="bg-slate-50 rounded-xl p-4 mb-4 space-y-2 text-xs">
         <div className="flex justify-between text-slate-600">
@@ -126,12 +112,6 @@ export default function BookingSidebar({ vehicle: v }) {
           <div className="flex justify-between text-slate-600">
             <span>Chauffeur AutoLink</span>
             <span className="font-semibold text-slate-800">+{driverFee.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
-          </div>
-        )}
-        {extraFee > 0 && (
-          <div className="flex justify-between text-slate-600">
-            <span>Conducteur additionnel</span>
-            <span className="font-semibold text-slate-800">+{extraFee.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
           </div>
         )}
         <div className="flex justify-between text-slate-500">

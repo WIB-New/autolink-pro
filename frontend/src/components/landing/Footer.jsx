@@ -16,8 +16,8 @@ export default function Footer() {
               <AutoLinkLogo size="sm" />
             </div>
             <p className="text-sm leading-relaxed mb-5">
-              La première plateforme numérique de location de véhicules vérifiés
-              au Cameroun.
+              La plateforme numérique de location de véhicules
+              avec chauffeur.
             </p>
             <div className="flex gap-3">
               <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
@@ -57,7 +57,7 @@ export default function Footer() {
               </div>
               <div className="flex items-start gap-2.5">
                 <MapPin size={15} className="text-teal-500 mt-0.5 shrink-0" />
-                <span>Akwa, Douala — Cameroun</span>
+                <span>Akwa, Douala</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <MessageCircle size={15} className="text-teal-500 mt-0.5 shrink-0" />
@@ -103,7 +103,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
-          <p>© 2026 AutoLink Pro. Tous droits réservés — Cameroun.</p>
+          <p>© 2026 AutoLink Pro. Tous droits réservés.</p>
           {/* <div className="flex gap-6">
             {['Politique de confidentialité', 'CGU', 'Cookies'].map(l => (
               <Link key={l} to="/" className="hover:text-teal-400 transition-colors">{l}</Link>

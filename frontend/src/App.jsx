@@ -26,9 +26,9 @@ import AdminMessages from './pages/admin/AdminMessages';
 import AdminNotifications from './pages/admin/AdminNotifications';
 import OwnerNotifications from './pages/owner/OwnerNotifications';
 import OwnerVehicleDetail from './pages/owner/OwnerVehicleDetail';
-import DriverDashboard from './pages/driver/DriverDashboard';
+
 import VehicleAudit from './pages/owner/VehicleAudit';
-import DriverApplicationForm from './pages/driver/DriverApplicationForm';
+
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminBookings from './pages/admin/AdminBookings';
 import AdminBookingDetail from './pages/admin/AdminBookingDetail';
@@ -39,7 +39,7 @@ import AdminDisputes from './pages/admin/AdminDisputes';
 import AdminClients from './pages/admin/AdminClients';
 import AdminClientDetail from './pages/admin/AdminClientDetail';
 import AdminSettings from './pages/admin/AdminSettings';
-import DriverRecruitment from './pages/admin/DriverRecruitment';
+
 import Finance from './pages/admin/Finance';
 import AdminProfile from './pages/admin/AdminProfile';
 import VehicleInspection from './pages/admin/VehicleInspection';
@@ -66,11 +66,7 @@ import MyBookings from './pages/client/MyBookings';
 import Wallet from './pages/client/Wallet';
 import Favorites from './pages/client/Favorites';
 import D8 from './design/c8_notifications';
-import DD from './design/driver_dashboard';
 import DP from './design/driver_profile';
-import DC from './design/driver_course';
-import DR from './design/driver_revenue';
-import DDN from './design/driver_notifications';
 import Parametres from './design/Parametres';
 import Revenue from './pages/Revenue';
 import RentalRequests from './pages/owner/RentalRequests';
@@ -156,14 +152,16 @@ function AppRoutes() {
       <Route path="/owner/notifications" element={<Guard roles={['OWNER']}><OwnerNotifications /></Guard>} />
       <Route path="/owner/revenue" element={<Guard roles={['OWNER']}><OwnerRevenue /></Guard>} />
 
-      <Route path="/driver/dashboard" element={<Guard roles={['DRIVER']}><DD /></Guard>} />
+      {/* Espace chauffeur masqué : les véhicules sont loués avec chauffeur,
+          les chauffeurs sont gérés en interne (admin). */}
+      {/* <Route path="/driver/dashboard" element={<Guard roles={['DRIVER']}><DD /></Guard>} />
       <Route path="/driver/courses/:id" element={<Guard roles={['DRIVER']}><DC /></Guard>} />
       <Route path="/driver/revenue" element={<DR />} />
       <Route path="/driver/application" element={<Guard><DriverApplicationForm /></Guard>} />
       <Route path="/driver/notifications" element={<Guard roles={['DRIVER']}><DDN /></Guard>} />
       <Route path="/driver/messages" element={<Guard roles={['DRIVER']}><D7 role="driver" /></Guard>} />
       <Route path="/driver/profile" element={<Guard roles={['DRIVER']}><DP /></Guard>} />
-      <Route path="/driver/settings" element={<Guard roles={['DRIVER']}><Parametres role="driver" /></Guard>} />
+      <Route path="/driver/settings" element={<Guard roles={['DRIVER']}><Parametres role="driver" /></Guard>} /> */}
 
       <Route path="/admin/dashboard" element={<Guard roles={['ADMIN']}><AdminDashboard /></Guard>} />
       <Route path="/admin/reservations" element={<Guard roles={['ADMIN']}><AdminBookings /></Guard>} />
@@ -176,7 +174,7 @@ function AppRoutes() {
       <Route path="/admin/notifications" element={<Guard roles={['ADMIN']}><AdminNotifications /></Guard>} />
       <Route path="/admin/clients" element={<Guard roles={['ADMIN']}><AdminClients /></Guard>} />
       <Route path="/admin/clients/:id" element={<Guard roles={['ADMIN']}><AdminClientDetail /></Guard>} />
-      <Route path="/admin/drivers" element={<Guard roles={['ADMIN']}><DriverRecruitment /></Guard>} />
+      {/* <Route path="/admin/drivers" element={<Guard roles={['ADMIN']}><DriverRecruitment /></Guard>} /> — masqué : recrutement chauffeur désactivé */}
       <Route path="/admin/kyc" element={<Guard roles={['ADMIN']}><AdminKyc /></Guard>} />
       <Route path="/admin/finance" element={<Guard roles={['ADMIN']}><Finance /></Guard>} />
       <Route path="/admin/profile" element={<Guard roles={['ADMIN']}><AdminProfile /></Guard>} />

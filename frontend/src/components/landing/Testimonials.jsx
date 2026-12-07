@@ -34,7 +34,7 @@ export default function Testimonials() {
                 </div>
                 <div>
                   <div className="font-black text-slate-900 text-sm">{t.name}</div>
-                  <div className="text-xs text-slate-400">{t.city}, Cameroun</div>
+                  <div className="text-xs text-slate-400">{t.city}</div>
                 </div>
               </div>
             </div>

@@ -168,7 +168,7 @@ export const AuthProvider = ({ children }) => {
     const paths = {
       CLIENT: '/client/dashboard',
       OWNER: '/owner/dashboard',
-      DRIVER: '/driver/dashboard',
+      DRIVER: '/', // espace chauffeur masqué : les véhicules sont loués avec chauffeur
       ADMIN: '/admin/dashboard',
       CONTROLLER: '/controller/dashboard',
     };

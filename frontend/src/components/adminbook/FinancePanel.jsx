@@ -46,7 +46,7 @@ export default function FinancePanel({ booking: b }) {
           Bloquée sur le compte séquestre CEMAC. Restitution sous 24 h post-retour. Statut :
           <strong className="text-teal-300"> {b.escrow_status === 'held' ? 'Bloquée (Escrow)' : b.escrow_status === 'released' ? 'Versée au propriétaire' : b.escrow_status === 'refunded' ? 'Remboursée client' : 'En attente'}</strong>
         </p>
-        <div className="text-[8px] text-slate-500 mt-2">Opérateur : MTN Cameroun MoMo · Référence : #TX-ALP-{String(b.id).padStart(4, '0')} · Passerelle : commission 1%</div>
+        <div className="text-[8px] text-slate-500 mt-2">Opérateur : MTN MoMo · Référence : #TX-ALP-{String(b.id).padStart(4, '0')} · Passerelle : commission 1%</div>
       </div>
     </div>
   );

@@ -101,7 +101,7 @@ export default function StepRecap({ form, photos, certify, setCertify }) {
             </div>
             <div className="space-y-2.5">
               {[
-                { t: 'Carte Grise Cameroun (CEMAC)', s: `N° ${form.plate || '2024-DLA-XXXX'} · Titulaire vérifié` },
+                { t: 'Carte Grise (CEMAC)', s: `N° ${form.plate || '2024-DLA-XXXX'} · Titulaire vérifié` },
                 { t: "Attestation d'Assurance Tous Risques", s: `Valide jusqu'au ${form.insuranceExpiry || '—'}` },
                 { t: 'Certificat de Visite Technique Automobile', s: `Centre agréé Douala Bonabéri · Valide ${form.technicalControl || '—'}` },
               ].map(d => (

@@ -158,8 +158,8 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="material-symbols-outlined text-[20px]">person_apron</span>
 </div>
 <div class="flex flex-col">
-<label class="flex items-center gap-2 font-headline-sm text-headline-sm text-on-surface cursor-pointer"><input id="opt-driver" type="checkbox" class="w-4 h-4 accent-primary"/>Chauffeur professionnel certifié bilingue</label>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Chauffeur professionnel certifié par la plateforme AutoLink Pro.</span>
+<label class="flex items-center gap-2 font-headline-sm text-headline-sm text-on-surface"><input id="opt-driver" type="checkbox" checked="" disabled="" class="w-4 h-4 accent-primary"/>Chauffeur professionnel certifié bilingue <span class="text-primary font-label-sm text-label-sm">(obligatoire — véhicule loué avec chauffeur)</span></label>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tous nos véhicules sont loués avec un chauffeur professionnel certifié par la plateforme AutoLink Pro.</span>
 <div class="mt-1 flex items-center gap-1 text-primary font-label-sm text-label-sm font-semibold">
 <span class="material-symbols-outlined text-[14px]">verified_user</span>
                     Conducteur habilité par la plateforme AutoLink Pro
@@ -188,7 +188,7 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="material-symbols-outlined text-[20px]">health_and_safety</span>
 </div>
 <div class="flex flex-col">
-<span class="font-headline-sm text-headline-sm text-on-surface">Assurance Tous Risques Activa Cameroun</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Assurance Tous Risques Activa</span>
 <span class="font-body-sm text-body-sm text-on-surface-variant">Couverture obligatoire CEMAC incluse dans le tarif.</span>
 </div>
 </div>
@@ -202,7 +202,7 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="material-symbols-outlined text-primary text-[24px]">assignment_ind</span>
 <div class="flex flex-col">
 <h2 class="font-headline-md text-headline-md text-on-surface">Vérification de profil & Pièces requises</h2>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Conformité réglementaire pour la remise des clés au Cameroun</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Conformité réglementaire pour la remise des clés</span>
 </div>
 </div>
 <!-- Document 1: CNI/Passeport (Validated) -->
@@ -212,7 +212,7 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="material-symbols-outlined text-[20px]">badge</span>
 </div>
 <div class="flex flex-col">
-<span class="font-headline-sm text-headline-sm text-on-surface">Pièce d'identité (CNI Camerounaise ou Passeport)</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Pièce d'identité (CNI ou Passeport)</span>
 <span class="font-body-sm text-body-sm text-on-surface-variant" id="cni-holder">Vérification du document…</span>
 </div>
 </div>
@@ -221,22 +221,19 @@ const HTML = `<div class="flex flex-col w-full">
               En attente
             </div>
 </div>
-<!-- Document 2: Driving License (Action Required Warning Banner) -->
+<!-- Documents d'identité (remplacé dynamiquement par renderDocs) -->
 <div class="p-space-md rounded-xl bg-tertiary-fixed/30 flex flex-col gap-space-sm" id="drivingLicenseBlock" data-doc="permis">
 <div class="flex items-start justify-between gap-space-sm">
 <div class="flex items-start gap-space-md">
 <div class="w-9 h-9 rounded-full bg-tertiary-fixed text-tertiary flex items-center justify-center mt-0.5">
-<span class="material-symbols-outlined text-[20px]">warning</span>
+<span class="material-symbols-outlined text-[20px]">badge</span>
 </div>
 <div class="flex flex-col">
 <div class="flex items-center gap-space-xs flex-wrap">
-<span class="font-headline-sm text-headline-sm text-on-surface">Permis de conduire B</span>
-<span class="bg-tertiary text-on-tertiary px-space-xs py-0.5 rounded font-label-sm text-label-sm font-bold">
-                      Document manquant ou à renouveler
-                    </span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Pièce d'identité</span>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                    Veuillez téléverser votre permis de conduire (recto-verso) valide au Cameroun pour être autorisé à prendre le volant.
+                    Veuillez téléverser votre pièce d'identité (CNI ou passeport) en cours de validité.
                   </p>
 </div>
 </div>
@@ -483,11 +480,8 @@ export default function C2TunnelEtape1Recapitulatif() {
     let curMe = null;
     const checkDocs = () => {
       const cni = curMe?.id_document;
-      const lic = curMe?.driving_license;
-      const wantDriver = document.getElementById('opt-driver')?.checked;
       const missing = [];
       if (!cni) missing.push('Pièce d\'identité');
-      if (!wantDriver && !lic) missing.push('Permis de conduire (location sans chauffeur)');
       const btn = document.getElementById('btnContinuePayment');
       if (btn) {
         btn.disabled = !!missing.length;
@@ -506,11 +500,9 @@ export default function C2TunnelEtape1Recapitulatif() {
       const block = document.getElementById('drivingLicenseBlock');
       if (!block) return;
       const cniUrl = u?.id_document || '';
-      const licUrl = u?.driving_license || '';
       block.innerHTML = `<div class="flex flex-col gap-2">
-<div class="flex items-center gap-2 font-label-md text-label-md font-bold text-on-surface"><span class="material-symbols-outlined text-primary">check_circle</span>${cniUrl || licUrl ? 'Documents fournis — chargés depuis votre profil' : 'Documents à téléverser'}</div>
+<div class="flex items-center gap-2 font-label-md text-label-md font-bold text-on-surface"><span class="material-symbols-outlined text-primary">check_circle</span>${cniUrl ? 'Documents fournis — chargés depuis votre profil' : 'Documents à téléverser'}</div>
 ${docCard('id_document', 'badge', "Pièce d'identité", cniUrl)}
-${docCard('driving_license', 'directions_car', 'Permis de conduire', licUrl)}
 </div>`;
       block.querySelectorAll('input[data-docfield]').forEach((inp) => {
         inp.addEventListener('change', () => uploadDoc(inp.dataset.docfield, inp.files?.[0]));
@@ -528,10 +520,9 @@ ${docCard('driving_license', 'directions_car', 'Permis de conduire', licUrl)}
     });
     // Options : pré-cocher chauffeur si driver=1 + recalcul dynamique du total
     const rate = Number(v.daily_rate || v.computed_rate || 0);
-    const drv = params.get('driver') === '1';
     const driverChk = document.getElementById('opt-driver');
     const deliveryChk = document.getElementById('opt-delivery');
-    if (driverChk) driverChk.checked = drv;
+    if (driverChk) driverChk.checked = true; // chauffeur obligatoire
     if (deliveryChk) deliveryChk.checked = params.get('delivery') === '1';
     const recalc = () => {
       const d = driverChk?.checked ? 10000 * days : 0;

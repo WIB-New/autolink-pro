@@ -122,7 +122,7 @@ const HTML = `<div class="flex flex-col w-full">
 </div>
 <div class="flex flex-col">
 <h4 class="font-headline-sm text-headline-sm text-on-surface font-bold">Permis de Conduire (Cat. B)</h4>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Indispensable pour auto-partage sans chauffeur</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Document complémentaire (facultatif)</span>
 </div>
 </div>
 <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 font-label-sm text-label-sm font-bold flex items-center gap-1 shrink-0">
@@ -141,7 +141,7 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="font-semibold text-blue-700">12 Novembre 2025</span>
 </div>
 <p class="text-blue-700 font-label-sm text-label-sm font-semibold pt-1">
-              Important : passée cette date, les clés ne pourront pas vous être transmises sans chauffeur.
+              Important : passée cette date, ce document devra être renouvelé.
             </p>
 </div>
 </div>
@@ -292,7 +292,7 @@ ${viewBtn(d.file)}
 <td class="py-4 pr-4 text-on-surface-variant">${me.id_document ? 'Document transmis' : 'Non fourni'}</td>
 <td class="py-4 pr-4">${badge(!!me.id_document_verified, me.id_document_verified ? 'VALIDÉ' : me.id_document ? 'EN VÉRIFICATION' : 'À FOURNIR')}</td>
 <td class="py-4"><div class="flex gap-1">${viewBtn(me.id_document)}${upBtn('id_document')}${me.id_document ? delBtn('id_document') : ''}</div></td></tr>
-<tr><td class="py-4 pr-4 font-label-md font-bold text-on-surface">Permis de Conduire (Cat. B)<br/><span class="font-body-sm text-on-surface-variant font-normal">Sans chauffeur</span></td>
+<tr><td class="py-4 pr-4 font-label-md font-bold text-on-surface">Permis de Conduire (Cat. B)<br/><span class="font-body-sm text-on-surface-variant font-normal">Facultatif</span></td>
 <td class="py-4 pr-4 text-on-surface-variant">${me.driving_license ? `Expiration : ${me.driving_license_expires_at || '—'}` : 'Non fourni'}</td>
 <td class="py-4 pr-4">${badge(!!licOk, me.driving_license ? (!licOk ? 'À RENOUVELER' : (me.kyc_status === 'approved' ? 'VALIDÉ' : 'EN VÉRIFICATION')) : 'À FOURNIR')}</td>
 <td class="py-4"><div class="flex gap-1">${viewBtn(me.driving_license)}${upBtn('driving_license')}${me.driving_license ? delBtn('driving_license') : ''}</div></td></tr>

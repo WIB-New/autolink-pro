@@ -888,7 +888,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         header = Table(
             [[Paragraph('AutoLink Pro', brand), Paragraph(tr['receipt'] + '<br/><font size="9">BK-' + format(booking.pk, '04d') + '</font>', ref_style)],
-             [Paragraph('Location de véhicules vérifiés — Cameroun', tagline), '']],
+             [Paragraph('Location de véhicules vérifiés avec chauffeur', tagline), '']],
             colWidths=[115 * mm, 60 * mm])
         header.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), teal),
@@ -999,7 +999,7 @@ class BookingViewSet(viewsets.ModelViewSet):
             return [Paragraph(l, body), Paragraph(str(v), body)]
         parties = Table([
             [Paragraph('Loueur', h), Paragraph('Locataire', h)],
-            [Paragraph('AutoLink Pro SAS — Hub Douala Akwa<br/>Douala, Cameroun — RC/DLA.2024.B.4187', body),
+            [Paragraph('AutoLink Pro SAS — Hub Douala Akwa<br/>Douala — RC/DLA.2024.B.4187', body),
              Paragraph(escape(booking.client.get_full_name()) + '<br/>' + escape(booking.client.email or '') + '<br/>' + escape(booking.client.phone or ''), body)],
         ], colWidths=[88 * mm, 87 * mm])
         parties.setStyle(TableStyle([

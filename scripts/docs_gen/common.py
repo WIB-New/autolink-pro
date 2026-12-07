@@ -81,7 +81,7 @@ def cover(doc, num, doc_type, subtitle, note=None):
     doc.add_paragraph(); doc.add_paragraph()
     for line in [f'Référence : {num}   ·   Version 1.0   ·   {TODAY}',
                  'Plateforme : https://autolink-pro.worldwide-international.business',
-                 '"Votre mobilité, notre mission" — Douala & Yaoundé, Cameroun']:
+                 '"Votre mobilité, notre mission" — Douala & Yaoundé']:
         p3 = doc.add_paragraph(); p3.alignment = WD_ALIGN_PARAGRAPH.CENTER
         r3 = p3.add_run(line); r3.font.size = Pt(10.5); r3.font.color.rgb = C_GREY
     if note:

@@ -35,7 +35,7 @@ export default function Register() {
   const { register, otpVerify, getDashboardPath } = useAuth();
   // ?next=/chemin : reprendre l'action initiée (ex. réservation) après inscription
   const next = params.get('next');
-  const presetRole = { client: 'CLIENT', owner: 'OWNER', driver: 'DRIVER' }[(params.get('role') || '').toLowerCase()] || 'CLIENT';
+  const presetRole = { client: 'CLIENT', owner: 'OWNER' }[(params.get('role') || '').toLowerCase()] || 'CLIENT';
   const [step, setStep] = useState(1); // 1 = formulaire, 2 = vérification OTP
   const [form, setForm] = useState({
     fullName: '', email: '', phone: '', password: '', confirmPassword: '', role: presetRole, referral: params.get('ref') || '',
@@ -162,12 +162,6 @@ export default function Register() {
           ))}
         </div>
 
-        {form.role === 'DRIVER' && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 mb-5 text-xs text-amber-800">
-            <strong>Note :</strong> les chauffeurs passent par notre processus de recrutement — votre demande sera examinée par notre équipe.
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="label">Nom complet <span className="text-red-500">*</span></label>
@@ -245,7 +239,7 @@ export default function Register() {
             <span className="text-xs text-slate-500 leading-relaxed">
               J'accepte les <a href="/terms" target="_blank" rel="noreferrer" className="text-teal-600 font-semibold hover:underline">Conditions Générales</a> et la{' '}
               <a href="/privacy" target="_blank" rel="noreferrer" className="text-teal-600 font-semibold hover:underline">Politique de confidentialité</a> conforme à la
-              loi 2010/012 régissant les données numériques au Cameroun.
+              réglementation en vigueur sur les données numériques.
             </span>
           </label>
 

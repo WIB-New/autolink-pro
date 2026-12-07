@@ -48,7 +48,7 @@ export default function Hero() {
         <div className="max-w-2xl text-left">
           <h1 className="text-3xl sm:text-4xl lg:text-6xl font-black text-white leading-tight mb-5 lg:mb-6">
             Louez un véhicule <span className="text-teal-400">vérifié</span>{' '}
-            au Cameroun
+            avec chauffeur
           </h1>
           <p className="text-base lg:text-lg text-slate-200 leading-relaxed mb-6 lg:mb-8">
             Fini les mauvaises surprises : chaque véhicule est inspecté avant votre

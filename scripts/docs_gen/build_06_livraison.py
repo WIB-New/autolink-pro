@@ -68,7 +68,7 @@ def legaux():
         'AutoLink Pro est une plateforme de mise en relation — non propriétaire des véhicules.',
         'Le client s\u2019engage à restituer le véhicule dans l\u2019état constaté à la prise en charge.',
         'La caution est séquestrée pendant la location et libérée après état de sortie.',
-        'Litiges arbitrés par AutoLink ; responsabilités selon la législation camerounaise.',
+        'Litiges arbitrés par AutoLink ; responsabilités selon la législation locale.',
         'Commission prélevée sur chaque location (taux affiché dans les paramètres).',
     ])
     h1(doc, '2. Politique de confidentialité (extrait modèle)')
@@ -85,7 +85,7 @@ def legaux():
         'Pénalités retard, annulation, responsabilité en cas de dommage, assurances',
     ])
     callout(doc, 'Ces trames ne remplacent pas une rédaction juridique — faire valider par un avocat '
-                 'camerounais avant publication des pages légales sur le site.', bold_prefix='AVERTISSEMENT', fill='FEF3C7')
+                 'avant publication des pages légales sur le site.', bold_prefix='AVERTISSEMENT', fill='FEF3C7')
     status_block(doc, 55, 'Rédaction juridique complète par un professionnel · publication des pages /cgu /confidentialite sur le site.')
     return doc
 

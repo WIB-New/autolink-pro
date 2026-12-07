@@ -47,7 +47,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
 <div class="space-y-1">
 <div class="flex items-center gap-2 text-primary font-label-sm text-label-sm uppercase tracking-wider font-semibold">
-<span class="">Mobilité Cameroun</span>
+<span class="">Mobilité</span>
 <span class="">•</span>
 <span class="">Douala & Yaoundé</span>
 </div>

@@ -22,7 +22,7 @@ export const HERO_SLIDES = [
   {
     id: 3,
     image: `${BASE}/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1920&q=90`,
-    tag: 'Premier au Cameroun',
+    tag: 'Location avec chauffeur',
     title: 'Location urbaine,\ninterurbaine, nationale',
     subtitle: '3h, 8h, journée complète ou voyage Douala-Yaoundé — AutoLink Pro s\'adapte à chaque besoin de déplacement.',
     cta: 'Commencer maintenant',
@@ -73,7 +73,7 @@ export const TIERS = [
 
 const OWNERS = ['Jean Kouassi', 'Alice Bah', 'Pierre Yao', 'Fatou Camara', 'Awa Diallo', 'Paul Bamba', "Robert N'Goran", 'Serge Etame', 'Claudine Mbappe', 'Innocent Fouda'];
 
-// 60+ véhicules réels — les modèles les plus courants au Cameroun
+// 60+ véhicules réels — les modèles les plus courants
 // image = illustration de secours ; la photo réelle du modèle prime toujours
 const V = (id, name, category, tier, image, price, opts = {}) => ({
   id, name, category, tier, price,

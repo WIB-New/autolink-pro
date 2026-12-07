@@ -1,4 +1,4 @@
-// AutoLink Pro — Mobile App v3.0 — Cameroun
+// AutoLink Pro — Mobile App v3.0
 // Production-Ready · All Roles · Real Images · No Emojis
 // © 2025 AutoLink Technologies — Douala & Yaoundé
 
@@ -443,7 +443,7 @@ function LoginScreen() {
               <Ionicons name="car-sport" size={38} color="#fff" />
             </View>
             <Text style={{ color:'#fff', fontSize:26, fontWeight:'900' }}>AutoLink Pro</Text>
-            <Text style={{ color:'rgba(255,255,255,0.75)', fontSize:14, marginTop:4 }}>Douala · Yaounde · Cameroun</Text>
+            <Text style={{ color:'rgba(255,255,255,0.75)', fontSize:14, marginTop:4 }}>Douala · Yaounde</Text>
           </View>
         </View>
 
@@ -592,7 +592,7 @@ function LoginScreen() {
                 Votre vehicule vous attend.{'\n'}<Text style={{ color:'#FBBF24' }}>Reservation en 2 minutes.</Text>
               </Text>
               <Text style={{ color:'rgba(255,255,255,0.7)', fontSize:12, marginTop:6 }}>
-                Berlines, 4x4, vans — avec ou sans chauffeur, partout au Cameroun.
+                Berlines, 4x4, vans — toujours avec chauffeur professionnel.
               </Text>
               <View style={{ flexDirection:'row', gap:8, marginTop:14, marginBottom:16 }}>
                 {[['flash','Confirmation immediate'],['shield-checkmark','Caution securisee'],['key','Sans mot de passe']].map(([ic, l]) => (
@@ -903,7 +903,7 @@ function ClientDash({ user, logout }) {
                   MTN MoMo · Orange Money · SenBid · PayBid · PayPal · Stripe
                 </Text>
               </View>
-              {[['Telephone',user.phone],['Ville','Douala, Cameroun'],['Email',user.email]].map(([k,v]) => (
+              {[['Telephone',user.phone],['Ville','Douala'],['Email',user.email]].map(([k,v]) => (
                 <View key={k} style={{ backgroundColor:C.card, borderRadius:14, padding:14, marginBottom:10, flexDirection:'row', justifyContent:'space-between', shadowColor:'#000', shadowOpacity:0.04, elevation:2 }}>
                   <Text style={{ color:C.muted, flexShrink:0, marginRight:12 }}>{k}</Text>
                   <Text numberOfLines={1} style={{ color:C.text, fontWeight:'600', flexShrink:1, textAlign:'right' }}>{v}</Text>
@@ -1653,7 +1653,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
   const [agentOk, setAgentOk] = useState(null);
   const [pay, setPay] = useState('wallet');
   const [phone, setPhone] = useState('');
-  const [driverType, setDriverType] = useState('none');
+  const [driverType, setDriverType] = useState('internal');
   const [done, setDone] = useState(false);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -1795,9 +1795,9 @@ function BookingModal({ vehicle, onClose, onDone }) {
                   <TextInput value={agentCode} onChangeText={chk} placeholder="Ex: AL-4F2K9B" placeholderTextColor={C.muted} autoCapitalize="characters" style={{ borderWidth:1.5, borderColor:C.border, borderRadius:12, padding:12, fontSize:14, backgroundColor:C.card, color:C.text, paddingRight:44 }} />
                   {agentCode ? <View style={{ position:'absolute', right:12, top:13 }}><Ionicons name="pricetag" size={20} color={C.muted} /></View> : null}
                 </View>
-                <Text style={{ fontWeight:'700', color:C.text, marginBottom:8 }}>Option chauffeur</Text>
+                <Text style={{ fontWeight:'700', color:C.text, marginBottom:8 }}>Chauffeur (inclus)</Text>
                 <View style={{ flexDirection:'row', gap:8, marginBottom:12 }}>
-                  {[{id:'none',l:'Sans',s:'Vous conduisez'},{id:'internal',l:'AutoLink',s:'Assigne auto'},{id:'owner',l:'Du proprio',s:'Fourni',off:vehicle.api===true&&!vehicle.driverAvailable}].map(o => (
+                  {[{id:'internal',l:'AutoLink',s:'Assigne auto'},{id:'owner',l:'Du proprio',s:'Fourni',off:vehicle.api===true&&!vehicle.driverAvailable}].map(o => (
                     <TouchableOpacity key={o.id} disabled={o.off} onPress={()=>setDriverType(o.id)}
                       style={{ flex:1, borderWidth:2, borderRadius:12, padding:10, alignItems:'center', opacity:o.off?0.4:1,
                         borderColor:driverType===o.id?C.primary:C.border, backgroundColor:driverType===o.id?C.primary+'10':C.card }}>

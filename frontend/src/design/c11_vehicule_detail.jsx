@@ -117,7 +117,7 @@ ${sims.length ? `<div class="flex flex-col gap-4">
 <label class="flex flex-col gap-1"><span class="font-label-sm text-label-sm text-on-surface-variant">Fin</span><input id="veh-date-end" class="px-3 py-2.5 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary" type="date"/></label>
 <label class="flex flex-col gap-1"><span class="font-label-sm text-label-sm text-on-surface-variant">Heure fin</span><input id="veh-time-end" class="px-3 py-2.5 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface outline-none focus:ring-2 focus:ring-primary" type="time" value="08:30"/></label>
 </div>
-<label class="flex flex-col gap-1"><span class="font-label-sm text-label-sm text-on-surface-variant">Conduite</span><select id="veh-driver-opt" class="px-3 py-2.5 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface outline-none cursor-pointer"><option value="driver">Avec chauffeur</option><option value="self">Sans chauffeur</option></select></label>
+<label class="flex flex-col gap-1"><span class="font-label-sm text-label-sm text-on-surface-variant">Conduite</span><select id="veh-driver-opt" class="px-3 py-2.5 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface outline-none cursor-pointer"><option value="driver">Avec chauffeur</option></select></label>
 </div>
 <div class="flex flex-col gap-2 py-3 border-y border-outline-variant/30 font-body-sm text-body-sm">
 <div class="flex justify-between"><span class="text-on-surface-variant" id="veh-rate-line">24 heures — ${fmt(v.daily_rate)} F × 1 j</span><span class="text-on-surface" id="veh-rate-amt">${fmt(v.daily_rate)} F</span></div>

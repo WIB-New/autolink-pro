@@ -7,7 +7,7 @@ import FilePreview from '../FilePreview';
 export default function DocsPanel({ vehicle: v }) {
   const [preview, setPreview] = useState(null);
   const docs = [
-    { name: 'Carte Grise Camerounaise', url: mediaUrl(v.registration_doc),
+    { name: 'Carte Grise', url: mediaUrl(v.registration_doc),
       ref: `N° ${v.plate || '—'} · Titulaire ${v.owner_name || 'Propriétaire'}` },
     { name: "Attestation d'Assurance", url: mediaUrl(v.insurance_doc),
       ref: `Échéance ${v.insurance_expiry || '—'} · ${v.get_insurance_type_display || v.insurance_type || '—'}` },
