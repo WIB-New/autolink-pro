@@ -1051,7 +1051,7 @@ def _otp_email_html(code, first_name):
     </p>
   </div>
   <p style="text-align:center;color:#94A3B8;font-size:11px;margin-top:20px">
-    AutoLink Pro — Location de véhicules au Cameroun
+    AutoLink Pro — Location de véhicules avec chauffeur
   </p>
 </div>"""
 

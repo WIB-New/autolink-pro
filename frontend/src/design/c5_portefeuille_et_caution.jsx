@@ -639,7 +639,7 @@ const MODAL = `<div class="flex flex-col w-full relative">
 <input class="w-5 h-5 accent-primary cursor-pointer" name="payment_method" type="radio" value="orange"/>
 <div class="w-12 h-10 rounded-lg bg-[#FF7900] flex items-center justify-center font-headline-sm font-black text-on-primary shadow-sm tracking-tighter">OM</div>
 <div class="flex flex-col">
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Orange Money Cameroun</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Orange Money</span>
 </div>
 </div>
 </label>
@@ -650,7 +650,7 @@ const MODAL = `<div class="flex flex-col w-full relative">
 <span class="material-symbols-outlined text-[24px]">credit_card</span>
 </div>
 <div class="flex flex-col">
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Carte Visa UBA Cameroun</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Carte Visa UBA</span>
 </div>
 </div>
 </label>

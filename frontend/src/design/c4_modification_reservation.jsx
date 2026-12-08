@@ -103,7 +103,7 @@ export default function C4ModificationReservation() {
       ...(v('edit-end') ? { end_date: v('edit-end').slice(0, 10), end_time: v('edit-end').slice(11, 16) } : {}),
       pickup_address: v('edit-pickup'),
       dropoff_address: v('edit-dropoff'),
-      driver_type: document.getElementById('edit-driver')?.checked ? 'internal' : 'none',
+      driver_type: b.driver_type === 'owner' ? 'owner' : 'internal',
     })
       .then(() => setConfirm((d) => ({ ...d, saving: false, done: true })))
       .catch((err) => setConfirm((d) => ({ ...d, saving: false, err: [err?.response?.data?.detail, err?.response?.data?.amount, err?.response?.data?.balance].flat().filter(Boolean)[0] || 'La modification a échoué.' })));
@@ -143,7 +143,7 @@ export default function C4ModificationReservation() {
     setV('edit-pickup', b.pickup_address || '');
     setV('edit-dropoff', b.dropoff_address || b.pickup_address || '');
     const drv = document.getElementById('edit-driver');
-    if (drv && !drv.dataset.filled) { drv.dataset.filled = '1'; drv.checked = b.driver_type === 'internal'; }
+    if (drv && !drv.dataset.filled) { drv.dataset.filled = '1'; drv.checked = true; drv.disabled = true; }
     const click = (e) => {
       const el = e.target.closest('button, a');
       if (!el || !el.textContent.includes('Enregistrer les modifications')) return;

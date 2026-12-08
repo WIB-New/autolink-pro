@@ -86,7 +86,7 @@ export function PublicFooter() {
   const columns = [
     { title: 'Louer', links: [['/catalog', 'Catalogue complet'], ['/pricing', 'Gammes & catégories'], ['/how-it-works', 'Comment ça marche'], ['/register', 'Créer un compte']] },
     { title: 'Propriétaires', links: [['/become-owner', 'Devenir partenaire'], ['/become-owner#simulateur', 'Simulateur de revenus'], ['/become-owner#faq', 'FAQ propriétaire']] },
-    { title: 'Aide', links: [['/help', "Centre d'aide & FAQ"], ['/help#contact', 'Nous contacter'], ['/driver/application', 'Devenir chauffeur']] },
+    { title: 'Aide', links: [['/help', "Centre d'aide & FAQ"], ['/help#contact', 'Nous contacter']] },
     { title: 'Légal', links: [['/terms', "Conditions générales d'utilisation"], ['/privacy', 'Confidentialité'], ['/cookies', 'Cookies']] },
   ];
   return (
@@ -94,7 +94,7 @@ export function PublicFooter() {
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-2 md:grid-cols-5 gap-8">
         <div className="col-span-2 md:col-span-1 flex flex-col gap-3">
           <span className="font-headline-lg text-headline-lg text-surface-container-lowest">AutoLink<span className="text-primary-fixed-dim">Pro</span></span>
-          <p className="font-body-sm text-body-sm">{t('La mobilité de confiance au Cameroun. Flotte vérifiée et chauffeurs professionnels à Douala et Yaoundé.')}</p>
+          <p className="font-body-sm text-body-sm">{t('La mobilité de confiance. Des véhicules vérifiés, toujours loués avec chauffeur professionnel.')}</p>
           {config?.phones?.[0] && <a href={`tel:${config.phones[0].replace(/\s/g, '')}`} className="flex items-center gap-2 font-body-sm text-body-sm hover:text-white"><Icon name="call" size={16} />{config.phones[0]}</a>}
           {config?.contact_email && <a href={`mailto:${config.contact_email}`} className="flex items-center gap-2 font-body-sm text-body-sm hover:text-white"><Icon name="mail" size={16} />{config.contact_email}</a>}
           <span className="w-fit flex items-center gap-1 px-2 py-1 rounded bg-primary/30 text-primary-fixed font-label-sm text-label-sm"><Icon name="verified_user" size={14} />{t('Tiers de confiance certifié')}</span>
@@ -118,7 +118,7 @@ export function PublicFooter() {
         <span className="flex items-center gap-1 font-body-sm text-body-sm"><Icon name="lock" size={16} />{t('Transactions chiffrées en FCFA')}</span>
       </div>
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-6 font-body-sm text-body-sm">
-        {t('© {{year}} AutoLink Pro. Fait pour Douala & Yaoundé, Cameroun. Tous droits réservés.', { year: new Date().getFullYear() })}
+        {t('© {{year}} AutoLink Pro. Tous droits réservés.', { year: new Date().getFullYear() })}
       </div>
     </footer>
   );

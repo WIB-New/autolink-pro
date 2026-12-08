@@ -122,6 +122,10 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/Nos-vehicules" element={<Catalog />} />
+      <Route path="/catalog" element={<Catalog />} />
+      <Route path="/how-it-works" element={<HowItWorks />} />
+      <Route path="/pricing" element={<Pricing />} />
+      <Route path="/become-owner" element={<BecomeOwner />} />
       <Route path="/vehicule/:id" element={<VehicleDetail />} />
       <Route path="/client/vehicule/:id" element={<Guard roles={['CLIENT']}><D11 /></Guard>} />
       <Route path="/comment-ca-marche" element={<HowItWorks />} />
@@ -162,7 +166,7 @@ function AppRoutes() {
 
       <Route path="/driver/dashboard" element={<Guard roles={['DRIVER']}><DD /></Guard>} />
       <Route path="/driver/courses/:id" element={<Guard roles={['DRIVER']}><DC /></Guard>} />
-      <Route path="/driver/revenue" element={<DR />} />
+      <Route path="/driver/revenue" element={<Guard roles={['DRIVER']}><DR /></Guard>} />
       <Route path="/driver/application" element={<Guard><DriverApplicationForm /></Guard>} />
       <Route path="/driver/notifications" element={<Guard roles={['DRIVER']}><DDN /></Guard>} />
       <Route path="/driver/messages" element={<Guard roles={['DRIVER']}><D7 role="driver" /></Guard>} />
@@ -170,6 +174,11 @@ function AppRoutes() {
       <Route path="/driver/settings" element={<Guard roles={['DRIVER']}><Parametres role="driver" /></Guard>} />
 
       <Route path="/admin/dashboard" element={<Guard roles={['ADMIN']}><AdminDashboard /></Guard>} />
+      <Route path="/admin/bookings" element={<Guard roles={['ADMIN']}><AdminBookings /></Guard>} />
+      <Route path="/admin/bookings/:id" element={<Guard roles={['ADMIN']}><AdminBookingDetail /></Guard>} />
+      <Route path="/admin/owners" element={<Guard roles={['ADMIN']}><AdminPartners /></Guard>} />
+      <Route path="/admin/disputes" element={<Guard roles={['ADMIN']}><AdminDisputes /></Guard>} />
+      <Route path="/admin/newsletter" element={<Guard roles={['ADMIN']}><Newsletter /></Guard>} />
       <Route path="/admin/reservations" element={<Guard roles={['ADMIN']}><AdminBookings /></Guard>} />
       <Route path="/admin/reservations/:id" element={<Guard roles={['ADMIN']}><AdminBookingDetail /></Guard>} />
       <Route path="/admin/vehicles/:id" element={<Guard roles={['ADMIN']}><AdminVehicleDetail /></Guard>} />
@@ -215,7 +224,12 @@ function AppRoutes() {
 }
 
 function GlobalTranslate() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  React.useEffect(() => {
+    if (!hash) return undefined;
+    const timer = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 150);
+    return () => clearTimeout(timer);
+  }, [pathname, hash]);
   React.useEffect(() => {
     translateDom(document.body);
     const stop = observeDom(document.body);

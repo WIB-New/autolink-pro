@@ -56,12 +56,12 @@ export const FORMULES = [
   {
     name: '24H+ Libre', price: '30 000', unit: 'FCFA',
     desc: 'Une à plusieurs journées',
-    feats: ['Par jour de location', 'Urbain & interurbain', 'Kilométrage adapté', 'Tarif dégressif dès 3 jours'],
+    feats: ['Chauffeur professionnel', 'Urbain & interurbain', 'Kilométrage adapté', 'Tarif dégressif dès 3 jours'],
   },
   {
     name: 'Week-end', price: '50 000', unit: 'FCFA',
     desc: 'Du vendredi au dimanche',
-    feats: ['2 à 3 jours inclus', 'Idéal escapades & événements', 'Assistance 24/7', 'Assurance tous risques'],
+    feats: ['2 à 3 jours avec chauffeur', 'Idéal escapades & événements', 'Assistance 24/7', 'Assurance tous risques'],
   },
 ];
 
@@ -94,7 +94,7 @@ export const TEMOIGNAGES = [
   },
   {
     name: 'Sandrine K.', city: 'Douala', initials: 'SK',
-    text: 'Trajet Douala–Yaoundé parfait : véhicule confortable, chauffeur prudent et prix connu à l\'avance. Une première au Cameroun.',
+    text: 'Trajet Douala–Yaoundé parfait : véhicule confortable, chauffeur prudent et prix connu à l\'avance. Une expérience sereine.',
   },
 ];
 
@@ -108,8 +108,8 @@ export const FAQS = [
     a: 'Nous acceptons MTN Mobile Money, Orange Money et les cartes bancaires. Le paiement est sécurisé et les fonds sont conservés par AutoLink Pro jusqu\'à la confirmation de votre trajet.',
   },
   {
-    q: 'Puis-je louer un véhicule sans chauffeur ?',
-    a: 'Oui, l\'autoconduite est disponible sur certains véhicules pour les locations de 3 jours et plus, moyennant un dépôt de garantie et une vérification d\'identité renforcée.',
+    q: 'Le chauffeur accompagne-t-il toutes les locations ?',
+    a: 'Oui, tous nos véhicules sont loués avec chauffeur professionnel. Choisissez votre véhicule et vos dates, puis laissez-vous conduire. Le détail du tarif est présenté avant le paiement.',
   },
   {
     q: 'Que se passe-t-il en cas de retard ou d\'imprévu ?',

@@ -11,7 +11,7 @@ export default function PricingHero() {
             Tarification transparente
           </span>
           <h1 className="text-4xl md:text-5xl font-black text-slate-900 leading-tight mb-5">
-            Des tarifs clairs, adaptés à vos <span className="text-teal-600">déplacements au Cameroun</span>
+            Des tarifs clairs, adaptés à vos <span className="text-teal-600">déplacements avec chauffeur</span>
           </h1>
           <p className="text-slate-500 text-lg leading-relaxed mb-7 max-w-xl">
             Prix tout inclus dès le départ : assurance, assistance 24/7 et frais de service compris.

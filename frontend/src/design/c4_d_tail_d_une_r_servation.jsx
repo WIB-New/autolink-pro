@@ -224,7 +224,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <div class="p-4 rounded-xl bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 <div class="flex items-center gap-3.5">
 <div class="relative">
-<img class="w-14 h-14 rounded-full object-cover ring-2 ring-primary" data-alt="Close up portrait photograph of a confident Cameroonian professional private chauffeur wearing a crisp black blazer and collared shirt, warm friendly smile, natural daylight, soft bokeh background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAM3NHp6KY3_bJ2tJh3lZ2zlhU_DDeF4qKM9QZb1KTtjz-sO1ETFe3h3ZR-ZYBGFAZLECYJYB47HTp7J030hWYY7h4YOl9TDEfc5T6ZTaRrgeLQCdHkXA-YB8tY3L6m8I6ZJG821Jcn-fU_FOJCJeQ5zzoYj-xo21EUPQsZACnnYSkrg47A9VYrC19i-D6xobEcss5mG_kh9VMHOnFWIeXGMZqOawKgDVSQTXwGpjAUg-pcfm5HtIHX1Q">
+<img class="w-14 h-14 rounded-full object-cover ring-2 ring-primary" data-alt="Close up portrait photograph of a confident professional private chauffeur wearing a crisp black blazer and collared shirt, warm friendly smile, natural daylight, soft bokeh background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAM3NHp6KY3_bJ2tJh3lZ2zlhU_DDeF4qKM9QZb1KTtjz-sO1ETFe3h3ZR-ZYBGFAZLECYJYB47HTp7J030hWYY7h4YOl9TDEfc5T6ZTaRrgeLQCdHkXA-YB8tY3L6m8I6ZJG821Jcn-fU_FOJCJeQ5zzoYj-xo21EUPQsZACnnYSkrg47A9VYrC19i-D6xobEcss5mG_kh9VMHOnFWIeXGMZqOawKgDVSQTXwGpjAUg-pcfm5HtIHX1Q">
 <span class="absolute bottom-0 right-0 w-4 h-4 bg-primary text-on-primary rounded-full flex items-center justify-center text-[10px]">
 <span class="material-symbols-outlined text-[11px]">verified</span>
 </span>

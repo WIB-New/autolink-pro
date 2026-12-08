@@ -22,7 +22,7 @@ export const HERO_SLIDES = [
   {
     id: 3,
     image: `${BASE}/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=1920&q=90`,
-    tag: 'Premier au Cameroun',
+    tag: 'Votre mobilité avec chauffeur',
     title: 'Location urbaine,\ninterurbaine, nationale',
     subtitle: '3h, 8h, journée complète ou voyage Douala-Yaoundé — AutoLink Pro s\'adapte à chaque besoin de déplacement.',
     cta: 'Commencer maintenant',

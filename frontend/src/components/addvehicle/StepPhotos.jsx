@@ -71,7 +71,7 @@ export default function StepPhotos({ photos, setPhotos, existing = [], onDeleteE
         )}
         <div className="mb-5">
           <h2 className="text-lg font-black text-slate-900">Étape 3 : Photos de votre véhicule</h2>
-          <p className="text-xs text-slate-500 mt-1">Téléversez des photos nettes et lumineuses. Un minimum de 6 photos sous des angles spécifiques est requis pour certifier votre annonce sur le réseau AutoLink Cameroun.</p>
+          <p className="text-xs text-slate-500 mt-1">Téléversez des photos nettes et lumineuses. Un minimum de 6 photos sous des angles spécifiques est requis pour certifier votre annonce sur le réseau AutoLink Pro.</p>
         </div>
 
         <div className="grid sm:grid-cols-2 gap-4">

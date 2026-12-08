@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, MapPin, MessageCircle, Clock, Facebook, Instagram } from 'lucide-react';
+import { Phone, MapPin, MessageCircle, Clock } from 'lucide-react';
 import AutoLinkLogo from '../AutoLinkLogo';
 import { NAV_LINKS } from './data';
 
@@ -16,18 +16,17 @@ export default function Footer() {
               <AutoLinkLogo size="sm" />
             </div>
             <p className="text-sm leading-relaxed mb-5">
-              La première plateforme numérique de location de véhicules vérifiés
-              au Cameroun.
+              Votre plateforme de location de véhicules vérifiés avec chauffeur professionnel.
             </p>
             <div className="flex gap-3">
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
+              <Link to="/aide#contact" aria-label="Contacter AutoLink"
                 className="w-9 h-9 bg-slate-800 hover:bg-teal-600 rounded-lg flex items-center justify-center transition-colors">
-                <Facebook size={16} />
-              </a>
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+                <MessageCircle size={16} />
+              </Link>
+              <Link to="/Nos-vehicules" aria-label="Voir nos véhicules"
                 className="w-9 h-9 bg-slate-800 hover:bg-teal-600 rounded-lg flex items-center justify-center transition-colors">
-                <Instagram size={16} />
-              </a>
+                <MapPin size={16} />
+              </Link>
               <a href="https://wa.me/237656789000" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"
                 className="w-9 h-9 bg-slate-800 hover:bg-teal-600 rounded-lg flex items-center justify-center transition-colors">
                 <MessageCircle size={16} />
@@ -57,7 +56,7 @@ export default function Footer() {
               </div>
               <div className="flex items-start gap-2.5">
                 <MapPin size={15} className="text-teal-500 mt-0.5 shrink-0" />
-                <span>Akwa, Douala — Cameroun</span>
+                <span>Akwa, Douala</span>
               </div>
               <div className="flex items-start gap-2.5">
                 <MessageCircle size={15} className="text-teal-500 mt-0.5 shrink-0" />
@@ -75,9 +74,10 @@ export default function Footer() {
             <h4 className="text-white font-bold mb-4 text-sm uppercase tracking-wide">Aide</h4>
             <ul className="space-y-2.5 text-sm">
               <li><Link to="/aide" className="hover:text-teal-400 transition-colors">Centre d'aide / FAQ</Link></li>
-              <li><Link to="/" className="hover:text-teal-400 transition-colors">Conditions générales</Link></li>
-              <li><Link to="/" className="hover:text-teal-400 transition-colors">Politique de confidentialité</Link></li>
-              <li><Link to="/" className="hover:text-teal-400 transition-colors">Politique d'annulation</Link></li>
+              <li><Link to="/terms" className="hover:text-teal-400 transition-colors">Conditions générales</Link></li>
+              <li><Link to="/privacy" className="hover:text-teal-400 transition-colors">Politique de confidentialité</Link></li>
+              <li><Link to="/terms#annulation" className="hover:text-teal-400 transition-colors">Politique d'annulation</Link></li>
+              <li><a href="/autolink-pro.apk" download className="hover:text-teal-400 transition-colors">Télécharger l’application Android</a></li>
               {/* <li><Link to="/login" className="hover:text-teal-400 transition-colors">Espace client</Link></li> */}
             </ul>
           </div>
@@ -103,7 +103,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
-          <p>© 2026 AutoLink Pro. Tous droits réservés — Cameroun.</p>
+          <p>© 2026 AutoLink Pro. Tous droits réservés.</p>
           {/* <div className="flex gap-6">
             {['Politique de confidentialité', 'CGU', 'Cookies'].map(l => (
               <Link key={l} to="/" className="hover:text-teal-400 transition-colors">{l}</Link>

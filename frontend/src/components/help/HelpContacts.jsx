@@ -5,7 +5,7 @@ import { HELP_CONTACTS } from './data';
 /* Section « Assistance immédiate » — WhatsApp, standard 24/7, agences. */
 export default function HelpContacts() {
   return (
-    <section className="py-20 bg-white">
+    <section id="contact" className="py-20 bg-white scroll-mt-32">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           {/* <p className="text-teal-600 text-xs font-black uppercase tracking-widest mb-2">Une équipe dédiée</p> */}
@@ -40,9 +40,9 @@ export default function HelpContacts() {
               )}
 
               {c.btn && (
-                <button className={`mt-auto w-full font-bold text-sm py-3 rounded-xl transition-colors ${c.green ? 'bg-white text-teal-700 hover:bg-teal-50' : 'bg-teal-600 hover:bg-teal-700 text-white'}`}>
+                <a href={c.href} className={`mt-auto w-full text-center font-bold text-sm py-3 rounded-xl transition-colors ${c.green ? 'bg-white text-teal-700 hover:bg-teal-50' : 'bg-teal-600 hover:bg-teal-700 text-white'}`}>
                   {c.btn}
-                </button>
+                </a>
               )}
             </div>
           ))}

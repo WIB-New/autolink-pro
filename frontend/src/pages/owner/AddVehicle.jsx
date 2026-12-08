@@ -190,7 +190,7 @@ export default function AddVehicle() {
         pickup_address: form.pickupAddress,
         delivery_airport: form.deliveryAirport,
         delivery_hotel: form.deliveryHotel,
-        driver_pro: form.driverPro,
+        driver_pro: true,
       }));
       // N'envoie pas les champs vides — '' est rejeté par les Decimal/Date côté backend
       Object.entries(fields).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) fd.append(k, v); });

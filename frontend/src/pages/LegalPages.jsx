@@ -11,7 +11,7 @@ const PAGES = {
     sections: [
       {
         title: uiText("pages.LegalPages", "Responsable et cadre légal"),
-        text: uiText("pages.LegalPages", "Le responsable du traitement est AutoLink Pro, plateforme de location de véhicules opérant au Cameroun. Cette politique tient compte de la loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité ainsi que de la loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel."),
+        text: uiText("pages.LegalPages", "Le responsable du traitement est AutoLink Pro, plateforme de location de véhicules avec chauffeur. Les traitements de données sont soumis aux règles de protection des données personnelles applicables aux services concernés."),
       },
       {
         title: uiText("pages.LegalPages", "Données collectées et utilisations"),
@@ -33,7 +33,7 @@ const PAGES = {
   },
   '/terms': {
     title: uiText("pages.LegalPages", "Conditions générales d’utilisation"),
-    intro: 'Les présentes conditions encadrent l’accès à AutoLink Pro et l’utilisation de ses services de mise en relation et de location de véhicules au Cameroun.',
+    intro: 'Les présentes conditions encadrent l’accès à AutoLink Pro et l’utilisation de ses services de mise en relation et de location de véhicules avec chauffeur.',
     sections: [
       {
         title: uiText("pages.LegalPages", "Rôle de la plateforme"),
@@ -49,11 +49,11 @@ const PAGES = {
       },
       {
         title: uiText("pages.LegalPages", "Obligations des parties"),
-        text: uiText("pages.LegalPages", "Le propriétaire doit proposer un véhicule conforme à sa description et aux documents requis. Le client doit respecter les horaires, le véhicule et les règles de sécurité. Le chauffeur et les autres intervenants doivent respecter les lois et règles de circulation en vigueur au Cameroun. Tout incident doit être signalé rapidement via les outils de la plateforme."),
+        text: uiText("pages.LegalPages", "Le propriétaire doit proposer un véhicule conforme à sa description et aux documents requis. Le client doit respecter les horaires, le véhicule et les règles de sécurité. Le chauffeur et les autres intervenants doivent respecter les lois et règles de circulation en vigueur sur le lieu du trajet. Tout incident doit être signalé rapidement via les outils de la plateforme."),
       },
       {
         title: uiText("pages.LegalPages", "Responsabilité et droit applicable"),
-        text: uiText("pages.LegalPages", "Les utilisateurs restent responsables de leurs obligations légales et contractuelles liées à la location. AutoLink Pro ne limite aucune responsabilité qui ne peut être exclue par la loi. Les présentes conditions sont régies par le droit camerounais, notamment les règles applicables au commerce électronique et à la cybersécurité."),
+        text: uiText("pages.LegalPages", "Les utilisateurs restent responsables de leurs obligations légales et contractuelles liées à la location. AutoLink Pro ne limite aucune responsabilité qui ne peut être exclue par la loi. Les règles impératives applicables au service, au commerce électronique et à la protection des consommateurs restent applicables."),
       },
       {
         title: uiText("pages.LegalPages", "Contact et évolution"),
@@ -88,7 +88,7 @@ const EN_PAGES = {
     sections: [
       {
         title: uiText("pages.LegalPages", "Data controller and legal framework"),
-        text: uiText("pages.LegalPages", "AutoLink Pro is the data controller for this vehicle-rental platform operating in Cameroon. This policy takes into account Cameroon’s Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercrime and Law No. 2024/017 of 23 December 2024 on the protection of personal data."),
+        text: uiText("pages.LegalPages", "AutoLink Pro is the data controller for this chauffeur-driven vehicle rental platform. Personal data is processed under the data protection rules applicable to the services concerned."),
       },
       {
         title: uiText("pages.LegalPages", "Information we collect and how we use it"),
@@ -110,7 +110,7 @@ const EN_PAGES = {
   },
   '/terms': {
     title: uiText("pages.LegalPages", "Terms of service"),
-    intro: 'These terms govern access to AutoLink Pro and the use of its vehicle-rental and matching services in Cameroon.',
+    intro: 'These terms govern access to AutoLink Pro and the use of its chauffeur-driven vehicle rental and matching services.',
     sections: [
       {
         title: uiText("pages.LegalPages", "Role of the platform"),
@@ -126,11 +126,11 @@ const EN_PAGES = {
       },
       {
         title: uiText("pages.LegalPages", "Responsibilities of the parties"),
-        text: uiText("pages.LegalPages", "The owner must provide a vehicle that matches its description and required documentation. The client must respect the agreed times, vehicle and safety rules. Drivers and other participants must comply with the laws and traffic rules in force in Cameroon. Incidents should be reported promptly using the platform."),
+        text: uiText("pages.LegalPages", "The owner must provide a vehicle that matches its description and required documentation. The client must respect the agreed times, vehicle and safety rules. Drivers and other participants must comply with the laws and traffic rules in force at the trip location. Incidents should be reported promptly using the platform."),
       },
       {
         title: uiText("pages.LegalPages", "Liability and governing law"),
-        text: uiText("pages.LegalPages", "Users remain responsible for their legal and contractual obligations related to a rental. AutoLink Pro does not exclude liability that cannot be excluded by law. These terms are governed by the laws of Cameroon, including the rules applicable to electronic commerce and cybersecurity."),
+        text: uiText("pages.LegalPages", "Users remain responsible for their legal and contractual obligations related to a rental. AutoLink Pro does not exclude liability that cannot be excluded by law. Mandatory rules applicable to the service, electronic commerce and consumer protection continue to apply."),
       },
       {
         title: uiText("pages.LegalPages", "Contact and changes"),
@@ -170,12 +170,12 @@ export default function LegalPages() {
         <Link to="/" className="text-sm font-semibold text-primary hover:text-primary">
           {i18n.language === 'en' ? uiText("pages.LegalPages", "← Back to home") : uiText("pages.LegalPages", "← Retour à l’accueil")}
         </Link>
-        <p className="mt-8 text-xs font-bold uppercase tracking-widest text-primary">{uiText("pages.LegalPages", "AutoLink Pro · Cameroun")}</p>
+        <p className="mt-8 text-xs font-bold uppercase tracking-widest text-primary">{uiText("pages.LegalPages", "AutoLink Pro · Location avec chauffeur")}</p>
         <h1 className="mt-2 text-3xl font-black text-on-surface dark:text-white sm:text-4xl">{page.title}</h1>
         <p className="mt-5 text-on-surface-variant leading-relaxed">{page.intro}</p>
         <div className="mt-8 space-y-7">
           {page.sections.map(section => (
-            <section key={section.title}>
+            <section key={section.title} id={/annulation|cancellation/i.test(section.title) ? 'annulation' : undefined}>
               <h2 className="text-lg font-bold text-on-surface dark:text-white">{section.title}</h2>
               <p className="mt-2 leading-relaxed text-on-surface-variant">{section.text}</p>
             </section>

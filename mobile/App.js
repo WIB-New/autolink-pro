@@ -4,8 +4,8 @@
 
 import React, { useState, useEffect, useContext, createContext, useRef, useCallback } from 'react';
 import {
-  View, Text, StyleSheet, TouchableOpacity, ScrollView, FlatList,
-  TextInput, StatusBar, ActivityIndicator, Alert,
+  View, Text as NativeText, StyleSheet, TouchableOpacity, ScrollView, FlatList,
+  TextInput as NativeTextInput, StatusBar, ActivityIndicator, Alert,
   Platform, Dimensions, Animated, Modal, Switch, Image, ImageBackground,
   KeyboardAvoidingView, RefreshControl, Linking, Share,
 } from 'react-native';
@@ -14,6 +14,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { getModelPhoto } from './modelPhotos';
+import { useFonts, Poppins_300Light, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold, Poppins_900Black } from '@expo-google-fonts/poppins';
+
+const fontWeights = { 300: 'Poppins_300Light', 400: 'Poppins_400Regular', 500: 'Poppins_500Medium', 600: 'Poppins_600SemiBold', 700: 'Poppins_700Bold', 800: 'Poppins_800ExtraBold', 900: 'Poppins_900Black', bold: 'Poppins_700Bold' };
+const poppinsStyle = (style) => ({ fontFamily: fontWeights[StyleSheet.flatten(style)?.fontWeight] || 'Poppins_400Regular', fontWeight: 'normal' });
+const Text = React.forwardRef(({ style, ...props }, ref) => <NativeText {...props} ref={ref} style={[style, poppinsStyle(style)]} />);
+const TextInput = React.forwardRef(({ style, ...props }, ref) => <NativeTextInput {...props} ref={ref} style={[style, poppinsStyle(style)]} />);
 
 // ─── DIMENSIONS & CONSTANTS ───────────────────────────────────────────────────
 const { width: SW, height: SH } = Dimensions.get('window');
@@ -68,6 +74,7 @@ const api = {
   myVehicles: ()                => apiFetch('/vehicles/?mine=1&page_size=100'),
   bookings:   ()                => apiFetch('/bookings/?page_size=100'),
   newBooking: (payload)         => apiFetch('/bookings/', { method: 'POST', body: payload }),
+  quote:      (payload)         => apiFetch('/bookings/quote/', { method: 'POST', body: payload }),
   setStatus:  (id, status)      => apiFetch(`/bookings/${id}/`, { method: 'PATCH', body: { status } }),
   stats:      ()                => apiFetch('/bookings/stats/'),
   users:      ()                => apiFetch('/users/?page_size=100'),
@@ -443,7 +450,7 @@ function LoginScreen() {
               <Ionicons name="car-sport" size={38} color="#fff" />
             </View>
             <Text style={{ color:'#fff', fontSize:26, fontWeight:'900' }}>AutoLink Pro</Text>
-            <Text style={{ color:'rgba(255,255,255,0.75)', fontSize:14, marginTop:4 }}>Douala · Yaounde · Cameroun</Text>
+            <Text style={{ color:'rgba(255,255,255,0.75)', fontSize:14, marginTop:4 }}>Votre véhicule avec chauffeur professionnel</Text>
           </View>
         </View>
 
@@ -592,7 +599,7 @@ function LoginScreen() {
                 Votre vehicule vous attend.{'\n'}<Text style={{ color:'#FBBF24' }}>Reservation en 2 minutes.</Text>
               </Text>
               <Text style={{ color:'rgba(255,255,255,0.7)', fontSize:12, marginTop:6 }}>
-                Berlines, 4x4, vans — avec ou sans chauffeur, partout au Cameroun.
+                Berlines, 4x4, vans — tous nos véhicules sont loués avec chauffeur professionnel.
               </Text>
               <View style={{ flexDirection:'row', gap:8, marginTop:14, marginBottom:16 }}>
                 {[['flash','Confirmation immediate'],['shield-checkmark','Caution securisee'],['key','Sans mot de passe']].map(([ic, l]) => (
@@ -903,7 +910,7 @@ function ClientDash({ user, logout }) {
                   MTN MoMo · Orange Money · SenBid · PayBid · PayPal · Stripe
                 </Text>
               </View>
-              {[['Telephone',user.phone],['Ville','Douala, Cameroun'],['Email',user.email]].map(([k,v]) => (
+              {[['Telephone',user.phone],['Ville',user.city || 'Non renseignée'],['Email',user.email]].map(([k,v]) => (
                 <View key={k} style={{ backgroundColor:C.card, borderRadius:14, padding:14, marginBottom:10, flexDirection:'row', justifyContent:'space-between', shadowColor:'#000', shadowOpacity:0.04, elevation:2 }}>
                   <Text style={{ color:C.muted, flexShrink:0, marginRight:12 }}>{k}</Text>
                   <Text numberOfLines={1} style={{ color:C.text, fontWeight:'600', flexShrink:1, textAlign:'right' }}>{v}</Text>
@@ -1653,26 +1660,57 @@ function BookingModal({ vehicle, onClose, onDone }) {
   const [agentOk, setAgentOk] = useState(null);
   const [pay, setPay] = useState('wallet');
   const [phone, setPhone] = useState('');
-  const [driverType, setDriverType] = useState('none');
+  const [driverType, setDriverType] = useState('internal');
   const [done, setDone] = useState(false);
   const [saved, setSaved] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [quote, setQuote] = useState(null);
+  const [quoteError, setQuoteError] = useState('');
+  const [accepted, setAccepted] = useState(false);
+  const [authorized, setAuthorized] = useState(false);
+  const submitting = useRef(false);
+  const bookingPayload = React.useMemo(() => {
+    const match = date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    const start = match ? `${match[3]}-${match[2]}-${match[1]}` : date;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return null;
+    const end = new Date(`${start}T12:00:00Z`);
+    if (!Number.isFinite(end.getTime()) || end.toISOString().slice(0, 10) !== start) return null;
+    end.setUTCDate(end.getUTCDate() + (rt.id === 'longhaul' ? days : 1));
+    return { vehicle: vehicle.id, start_date: start, end_date: end.toISOString().slice(0, 10), driver_type: 'internal' };
+  }, [date, days, rt.id, vehicle.id]);
+  const quoteKey = JSON.stringify(bookingPayload);
+  const quotation = quote?.key === quoteKey ? quote.data : null;
+  const canPay = !!quotation && accepted && authorized && (pay !== 'wallet' || Number(quotation.shortfall) === 0);
+
+  useEffect(() => {
+    let active = true;
+    setQuote(null); setQuoteError('');
+    if (bookingPayload) api.quote(bookingPayload)
+      .then(data => { if (active) setQuote({ key: quoteKey, data }); })
+      .catch(() => { if (active) setQuoteError('Tarif indisponible. Vérifiez les dates, la disponibilité du véhicule et votre connexion.'); });
+    return () => { active = false; };
+  }, [bookingPayload, quoteKey]);
 
   const submit = async () => {
+    if (submitting.current || !canPay) return;
+    submitting.current = true;
     setBusy(true);
     try {
       // date JJ/MM/AAAA → AAAA-MM-JJ
-      let start = date;
-      const m = date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-      if (m) start = `${m[3]}-${m[2]}-${m[1]}`;
-      const end = new Date(start);
-      end.setDate(end.getDate() + (rt.id === 'longhaul' ? days : 1));
+      const latest = await api.quote(bookingPayload);
+      if (Number(latest.subtotal) !== Number(quotation.subtotal) || Number(latest.deposit_amount) !== Number(quotation.deposit_amount)) {
+        setQuote({ key: quoteKey, data: latest });
+        throw Object.assign(new Error('Tarif actualisé'), { data: { payment: 'Le tarif a été actualisé. Vérifiez le nouveau montant avant de confirmer.' } });
+      }
+      if (pay === 'wallet' && Number(latest.shortfall) > 0) {
+        setQuote({ key: quoteKey, data: latest });
+        throw Object.assign(new Error('Solde insuffisant'), { data: { payment: 'Rechargez votre portefeuille avant de payer.' } });
+      }
       const res = await api.newBooking({
-        vehicle: vehicle.id,
-        start_date: start,
-        end_date: end.toISOString().split('T')[0],
+        ...bookingPayload,
         pickup_address: pickup,
-        driver_type: driverType,
+        terms_accepted: accepted,
+        debit_authorized: authorized,
         payment_method: pay,
         agent_code: agentCode || '',
         notes: `Type: ${rt.label} | Tel: ${phone || '—'}`,
@@ -1687,19 +1725,20 @@ function BookingModal({ vehicle, onClose, onDone }) {
            { text: 'Plus tard', style: 'cancel' }]);
         return;
       }
-      setSaved(res?.status === 'confirmed' || !!res?.id);
+      setSaved(res?.status === 'confirmed');
       onDone?.();
     } catch (e) {
       const msg = e?.data?.payment || e?.data?.vehicle || e?.data?.driver_type;
       Alert.alert('Reservation impossible', String(msg || 'Paiement non effectue — aucune reservation creee. Verifiez votre connexion et votre solde.'));
-      setBusy(false);
       return;
+    } finally {
+      submitting.current = false;
+      setBusy(false);
     }
-    setBusy(false);
     setDone(true);
   };
 
-  const price = (() => {
+  const estimatedPrice = (() => {
     if (!vehicle) return 0;
     if (rt.id==='3h')        return Math.max(Math.round(vehicle.rate*0.15), 15000);
     if (rt.id==='8h')        return Math.max(Math.round(vehicle.rate*0.30), 25000);
@@ -1709,7 +1748,8 @@ function BookingModal({ vehicle, onClose, onDone }) {
   })();
 
   const chk = txt => { const u=txt.toUpperCase(); setAgentCode(u); setAgentOk(u ? true : null); };
-  const deposit = vehicle?.deposit || 0;
+  const price = Number(quotation?.subtotal ?? estimatedPrice);
+  const deposit = Number(quotation?.deposit_amount ?? vehicle?.deposit ?? 0);
 
   if (done) return (
     <Modal visible animationType="fade" transparent>
@@ -1725,7 +1765,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
           {agentOk && <Text style={{ color:C.success, fontSize:12, fontWeight:'600', marginTop:4 }}>Code agent {agentCode} applique</Text>}
           <Text style={{ fontSize:22, fontWeight:'900', color:C.primary, marginVertical:12 }}>{fmtNum(price)}</Text>
           <Text style={{ color:C.success, fontSize:11, marginBottom:20, textAlign:'center' }}>
-            Paiement recu — confirmee automatiquement. Le proprietaire a ete notifie.
+            {saved ? 'Paiement confirmé. Retrouvez le suivi dans vos réservations.' : 'Demande enregistrée. Consultez vos réservations pour suivre son statut.'}
           </Text>
           <TouchableOpacity onPress={onClose} style={{ backgroundColor:C.primary, borderRadius:14, paddingVertical:14, paddingHorizontal:32 }}>
             <Text style={{ color:'#fff', fontWeight:'700', fontSize:15 }}>Fermer</Text>
@@ -1795,9 +1835,9 @@ function BookingModal({ vehicle, onClose, onDone }) {
                   <TextInput value={agentCode} onChangeText={chk} placeholder="Ex: AL-4F2K9B" placeholderTextColor={C.muted} autoCapitalize="characters" style={{ borderWidth:1.5, borderColor:C.border, borderRadius:12, padding:12, fontSize:14, backgroundColor:C.card, color:C.text, paddingRight:44 }} />
                   {agentCode ? <View style={{ position:'absolute', right:12, top:13 }}><Ionicons name="pricetag" size={20} color={C.muted} /></View> : null}
                 </View>
-                <Text style={{ fontWeight:'700', color:C.text, marginBottom:8 }}>Option chauffeur</Text>
+                <Text style={{ fontWeight:'700', color:C.text, marginBottom:8 }}>Location avec chauffeur</Text>
                 <View style={{ flexDirection:'row', gap:8, marginBottom:12 }}>
-                  {[{id:'none',l:'Sans',s:'Vous conduisez'},{id:'internal',l:'AutoLink',s:'Assigne auto'},{id:'owner',l:'Du proprio',s:'Fourni',off:vehicle.api===true&&!vehicle.driverAvailable}].map(o => (
+                  {[{id:'internal',l:'Avec chauffeur professionnel',s:'Fourni avec votre véhicule'}].map(o => (
                     <TouchableOpacity key={o.id} disabled={o.off} onPress={()=>setDriverType(o.id)}
                       style={{ flex:1, borderWidth:2, borderRadius:12, padding:10, alignItems:'center', opacity:o.off?0.4:1,
                         borderColor:driverType===o.id?C.primary:C.border, backgroundColor:driverType===o.id?C.primary+'10':C.card }}>
@@ -1837,6 +1877,8 @@ function BookingModal({ vehicle, onClose, onDone }) {
               <View style={{ paddingBottom:20 }}>
                 <Text style={{ fontWeight:'700', color:C.text, marginBottom:6 }}>Numero de telephone</Text>
                 <TextInput value={phone} onChangeText={setPhone} placeholder="+237 6XX XX XX XX" placeholderTextColor={C.muted} keyboardType="phone-pad" style={{ borderWidth:1.5, borderColor:C.border, borderRadius:12, padding:12, fontSize:14, backgroundColor:C.card, color:C.text, marginBottom:16 }} />
+                {quoteError ? <Text accessibilityRole="alert" style={{ color:C.error, marginBottom:12 }}>{quoteError}</Text> : !quotation ? <Text style={{ color:C.muted, marginBottom:12 }}>Calcul du tarif avec chauffeur…</Text> : null}
+                {quotation && <Text style={{ color:C.primary, marginBottom:12 }}>Chauffeur compris dans ce total : {fmtNum(quotation.driver_fee)}. {pay === 'wallet' && Number(quotation.shortfall) > 0 ? `Solde insuffisant : ${fmtNum(quotation.shortfall)} à recharger.` : ''}</Text>}
                 <Text style={{ fontWeight:'700', color:C.text, marginBottom:10 }}>Mode de paiement</Text>
                 {[{id:'wallet',label:'Solde AutoLink',dot:'#10B981'},{id:'mtn',label:'MTN MoMo',dot:'#FCD34D'},{id:'orange',label:'Orange Money',dot:'#FB923C'},{id:'senbid',label:'SenBid',dot:'#14B8A6'},{id:'paybid',label:'PayBid',dot:'#6366F1'},{id:'stripe',label:'Carte (Stripe)',dot:'#7C3AED'}].map(pm=>(
                   <TouchableOpacity key={pm.id} onPress={()=>setPay(pm.id)} style={{ borderWidth:2, borderColor:pay===pm.id?pm.dot:C.border, borderRadius:14, padding:12, marginBottom:8, flexDirection:'row', alignItems:'center', gap:12, backgroundColor:pay===pm.id?pm.dot+'15':C.card }}>
@@ -1859,6 +1901,17 @@ function BookingModal({ vehicle, onClose, onDone }) {
                     <Text style={{ fontWeight:'900', color:C.primary, fontSize:16 }}>{fmtNum(price+deposit)}</Text>
                   </View>
                 </View>
+                <TouchableOpacity onPress={() => Linking.openURL('https://autolink-pro.worldwide-international.business/terms').catch(() => Alert.alert('Lien indisponible', 'Consultez les conditions sur le site AutoLink Pro.'))} style={{ paddingVertical:12 }}>
+                  <Text style={{ color:C.primary, textDecorationLine:'underline' }}>Lire les conditions de location</Text>
+                </TouchableOpacity>
+                <View style={{ flexDirection:'row', alignItems:'center', gap:10, marginBottom:10 }}>
+                  <Switch value={accepted} onValueChange={setAccepted} accessibilityLabel="Accepter les conditions de location" />
+                  <Text style={{ flex:1, color:C.text, fontSize:12 }}>J’accepte les conditions de location avec chauffeur.</Text>
+                </View>
+                <View style={{ flexDirection:'row', alignItems:'center', gap:10 }}>
+                  <Switch value={authorized} onValueChange={setAuthorized} accessibilityLabel="Autoriser le paiement" />
+                  <Text style={{ flex:1, color:C.text, fontSize:12 }}>J’autorise le paiement de {fmtNum(price+deposit)}, caution comprise.</Text>
+                </View>
               </View>
             )}
           </ScrollView>
@@ -1870,7 +1923,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
                 </View>
               : <View style={{ flexDirection:'row', gap:10 }}>
                   <TouchableOpacity onPress={()=>setStep(2)} style={{ flex:1, borderWidth:2, borderColor:C.muted, borderRadius:14, paddingVertical:14, alignItems:'center' }}><Text style={{ color:C.muted, fontWeight:'700' }}>Retour</Text></TouchableOpacity>
-                  <TouchableOpacity onPress={submit} disabled={busy} style={{ flex:2, backgroundColor:busy?'#94A3B8':C.primary, borderRadius:14, paddingVertical:14, alignItems:'center', flexDirection:'row', justifyContent:'center', gap:8 }}>{busy?<ActivityIndicator color="#fff" size="small"/>:<Ionicons name="shield-checkmark" size={18} color="#fff" />}<Text style={{ color:'#fff', fontWeight:'700', fontSize:15 }}>{busy?'Envoi...':`Payer — ${fmtNum(price)}`}</Text></TouchableOpacity>
+                  <TouchableOpacity onPress={submit} disabled={busy || !canPay} style={{ flex:2, backgroundColor:busy || !canPay?'#94A3B8':C.primary, borderRadius:14, paddingVertical:14, alignItems:'center', flexDirection:'row', justifyContent:'center', gap:8 }}>{busy?<ActivityIndicator color="#fff" size="small"/>:<Ionicons name="shield-checkmark" size={18} color="#fff" />}<Text style={{ color:'#fff', fontWeight:'700', fontSize:15 }}>{busy?'Envoi...':`Payer — ${fmtNum(price+deposit)}`}</Text></TouchableOpacity>
                 </View>
             }
           </View>
@@ -1983,6 +2036,9 @@ function AppInner() {
 }
 
 export default function App() {
+  const [fontsLoaded, fontError] = useFonts({ Poppins_300Light, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold, Poppins_900Black });
+  if (fontError) throw fontError;
+  if (!fontsLoaded) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={C.primary} /></View>;
   return (
     <SafeAreaProvider>
       <AppInner />

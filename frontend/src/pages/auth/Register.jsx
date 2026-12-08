@@ -35,7 +35,7 @@ export default function Register() {
   const { register, otpVerify, getDashboardPath } = useAuth();
   // ?next=/chemin : reprendre l'action initiée (ex. réservation) après inscription
   const next = params.get('next');
-  const presetRole = { client: 'CLIENT', owner: 'OWNER', driver: 'DRIVER' }[(params.get('role') || '').toLowerCase()] || 'CLIENT';
+  const presetRole = { client: 'CLIENT', owner: 'OWNER' }[(params.get('role') || '').toLowerCase()] || 'CLIENT';
   const [step, setStep] = useState(1); // 1 = formulaire, 2 = vérification OTP
   const [form, setForm] = useState({
     fullName: '', email: '', phone: '', password: '', confirmPassword: '', role: presetRole, referral: params.get('ref') || '',
@@ -244,8 +244,7 @@ export default function Register() {
               className="mt-0.5 w-4 h-4 accent-teal-600 rounded" />
             <span className="text-xs text-slate-500 leading-relaxed">
               J'accepte les <a href="/terms" target="_blank" rel="noreferrer" className="text-teal-600 font-semibold hover:underline">Conditions Générales</a> et la{' '}
-              <a href="/privacy" target="_blank" rel="noreferrer" className="text-teal-600 font-semibold hover:underline">Politique de confidentialité</a> conforme à la
-              loi 2010/012 régissant les données numériques au Cameroun.
+              <a href="/privacy" target="_blank" rel="noreferrer" className="text-teal-600 font-semibold hover:underline">Politique de confidentialité</a> relative au traitement de mes données personnelles.
             </span>
           </label>
 

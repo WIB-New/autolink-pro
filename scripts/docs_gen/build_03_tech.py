@@ -215,7 +215,7 @@ def securite_nf():
     h1(doc, '2. Données personnelles')
     bullets(doc, [
         'Collecte minimale : identité, email, téléphone — pas de données bancaires',
-        'Droit d\u2019accès/suppression via profil + admin · loi camerounaise 2010/012',
+        'Droit d\u2019accès/suppression via profil + admin · règles de protection des données applicables',
         'Logs sans secrets · backups chiffrés recommandés',
     ])
     h1(doc, '3. Non fonctionnel')

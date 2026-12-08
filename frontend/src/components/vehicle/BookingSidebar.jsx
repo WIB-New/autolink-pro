@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import {
-  Calendar, Clock, UserCheck, UserPlus, ArrowRight, ShieldCheck,
+  Calendar, Clock, UserCheck, ArrowRight, ShieldCheck,
   MessageCircle, Phone, Share2, Heart,
 } from 'lucide-react';
 import useReserve from '../../hooks/useReserve';
@@ -17,7 +17,7 @@ export default function BookingSidebar({ vehicle: v }) {
   const [fin, setFin] = useState('');
   const [heureDebut, setHeureDebut] = useState('08:30');
   const [heureFin, setHeureFin] = useState('08:30');
-  const [driver, setDriver] = useState('internal');
+  const driver = 'internal';
   const [extraDriver, setExtraDriver] = useState(false);
   const [fav, setFav] = useState(false);
 
@@ -89,21 +89,8 @@ export default function BookingSidebar({ vehicle: v }) {
       </div>
 
       {/* Chauffeur */}
-      <label className="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1.5">Conduite</label>
-      <div className="grid grid-cols-3 gap-2 mb-3">
-        {[
-          { id: 'internal', label: 'Avec chauffeur', icon: UserCheck },
-          { id: 'owner',    label: 'Chauffeur prop.', icon: UserCheck },
-          { id: 'none',     label: 'Sans chauffeur',  icon: UserPlus },
-        ].map(o => (
-          <button key={o.id} onClick={() => setDriver(o.id)}
-            className={`py-2.5 px-1 rounded-xl border-2 text-[11px] font-bold transition-all ${
-              driver === o.id ? 'border-teal-500 bg-teal-50 text-teal-700' : 'border-slate-200 text-slate-500 hover:border-slate-300'
-            }`}>
-            <o.icon size={15} className="mx-auto mb-1" />
-            {o.label}
-          </button>
-        ))}
+      <div className="flex items-center gap-2 mb-3 rounded-xl bg-teal-50 p-3 text-sm font-semibold text-teal-700">
+        <UserCheck size={18} /> Véhicule loué avec chauffeur professionnel
       </div>
 
       {driver === 'none' && (

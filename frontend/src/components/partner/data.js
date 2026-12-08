@@ -50,7 +50,7 @@ export const FAQS_OWNER = [
   },
   {
     q: 'Qu\'est-ce qui change si mon véhicule a un conducteur dédié ?',
-    a: 'En autoconduite, le locataire conduit ; avec chauffeur AutoLink Pro, notre chauffeur certifié conduit votre véhicule — usure réduite et revenus majorés d\'environ 15 %.',
+    a: 'Tous les véhicules sont loués avec chauffeur professionnel. Votre conducteur dédié peut assurer les trajets selon les modalités validées avec AutoLink Pro.',
   },
   {
     q: 'Puis-je retirer mon véhicule de la plateforme à tout moment ?',

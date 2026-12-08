@@ -117,7 +117,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 </div>
 <!-- Car snippet card -->
 <div class="flex flex-col sm:flex-row gap-5 p-4 rounded-xl bg-surface-container-low items-center sm:items-stretch">
-<img alt="Toyota RAV4 Hybrid" class="w-full sm:w-48 h-36 object-cover rounded-lg shrink-0 shadow-sm" data-alt="A modern pristine dark grey metallic Toyota RAV4 Hybrid 2022 parked in a sunny urban showroom in Douala Cameroon with reflective tinted windows and clean alloy wheels, architectural natural light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGGCNiwqQWNzhNpPZ9ItykT_vnEF9RNLehakyYV5vA5M5oato6S6az0uNjrS7GnLYRvRZLqBcpIN642mtifN9VwvBzITvXOouMuDKaSH9PZRq1kpAJ7L5FTRZvi7oORYcgOxCPLpAHObLbUO7XXYCzXiy3DsGfb1X6mbM-MuvvVYOrUhYtsw2UBYIPZV2fFsiyriYSyTRfWiC0AiUcCY1eI0DuNc_TRz74r-jlZP0ZbeWz0bn-v2hi1Q"/>
+<img alt="Toyota RAV4 Hybrid" class="w-full sm:w-48 h-36 object-cover rounded-lg shrink-0 shadow-sm" data-alt="A modern pristine dark grey metallic Toyota RAV4 Hybrid 2022 parked in a sunny urban showroom in Douala with reflective tinted windows and clean alloy wheels, architectural natural light." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBGGCNiwqQWNzhNpPZ9ItykT_vnEF9RNLehakyYV5vA5M5oato6S6az0uNjrS7GnLYRvRZLqBcpIN642mtifN9VwvBzITvXOouMuDKaSH9PZRq1kpAJ7L5FTRZvi7oORYcgOxCPLpAHObLbUO7XXYCzXiy3DsGfb1X6mbM-MuvvVYOrUhYtsw2UBYIPZV2fFsiyriYSyTRfWiC0AiUcCY1eI0DuNc_TRz74r-jlZP0ZbeWz0bn-v2hi1Q"/>
 <div class="flex flex-col justify-between w-full py-1">
 <div>
 <div class="flex items-center gap-2">

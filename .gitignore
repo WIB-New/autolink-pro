@@ -32,6 +32,9 @@ mobile/ios/
 mobile/.expo/
 mobile/dist/
 *.apk
+!frontend/public/autolink-pro.apk
+*.jks
+*.keystore
 *.aab
 *.ipa
 

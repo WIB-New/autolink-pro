@@ -158,7 +158,7 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="material-symbols-outlined text-[20px]">person_apron</span>
 </div>
 <div class="flex flex-col">
-<label class="flex items-center gap-2 font-headline-sm text-headline-sm text-on-surface cursor-pointer"><input id="opt-driver" type="checkbox" class="w-4 h-4 accent-primary"/>Chauffeur professionnel certifié bilingue</label>
+<label class="flex items-center gap-2 font-headline-sm text-headline-sm text-on-surface cursor-pointer"><input id="opt-driver" type="checkbox" checked disabled class="hidden"/>Location avec chauffeur professionnel certifié</label>
 <span class="font-body-sm text-body-sm text-on-surface-variant">Chauffeur professionnel certifié par la plateforme AutoLink Pro.</span>
 <div class="mt-1 flex items-center gap-1 text-primary font-label-sm text-label-sm font-semibold">
 <span class="material-symbols-outlined text-[14px]">verified_user</span>
@@ -188,7 +188,7 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="material-symbols-outlined text-[20px]">health_and_safety</span>
 </div>
 <div class="flex flex-col">
-<span class="font-headline-sm text-headline-sm text-on-surface">Assurance Tous Risques Activa Cameroun</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Assurance tous risques</span>
 <span class="font-body-sm text-body-sm text-on-surface-variant">Couverture obligatoire CEMAC incluse dans le tarif.</span>
 </div>
 </div>
@@ -202,7 +202,7 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="material-symbols-outlined text-primary text-[24px]">assignment_ind</span>
 <div class="flex flex-col">
 <h2 class="font-headline-md text-headline-md text-on-surface">Vérification de profil & Pièces requises</h2>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Conformité réglementaire pour la remise des clés au Cameroun</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Vérification d’identité pour votre prise en charge</span>
 </div>
 </div>
 <!-- Document 1: CNI/Passeport (Validated) -->
@@ -212,7 +212,7 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="material-symbols-outlined text-[20px]">badge</span>
 </div>
 <div class="flex flex-col">
-<span class="font-headline-sm text-headline-sm text-on-surface">Pièce d'identité (CNI Camerounaise ou Passeport)</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Pièce d'identité (carte nationale d’identité ou Passeport)</span>
 <span class="font-body-sm text-body-sm text-on-surface-variant" id="cni-holder">Vérification du document…</span>
 </div>
 </div>
@@ -236,7 +236,7 @@ const HTML = `<div class="flex flex-col w-full">
                     </span>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                    Veuillez téléverser votre permis de conduire (recto-verso) valide au Cameroun pour être autorisé à prendre le volant.
+                    Votre véhicule est loué avec chauffeur professionnel ; votre permis de conduire n’est pas requis.
                   </p>
 </div>
 </div>
@@ -403,7 +403,7 @@ export default function C2TunnelEtape1Recapitulatif() {
     const rate = Number(v.daily_rate || v.computed_rate || 0);
     const deposit = Number(v.deposit_amount || 0);
     const img = v.photos?.[0]?.image || v.image_url || '';
-    const drv = params.get('driver') === '1';
+    const drv = true;
     const opts = rate * days + (drv ? 10000 * days : 0);
     // Heures réelles passées par la fiche véhicule
     const period = (t) => { const h = parseInt(t, 10); return h < 12 ? 'Matinée' : h < 18 ? 'Après-midi' : 'Soirée'; };
@@ -446,7 +446,7 @@ export default function C2TunnelEtape1Recapitulatif() {
         next.set('end', end);
         next.set('stime', stime);
         next.set('etime', etime);
-        next.set('driver', document.getElementById('opt-driver')?.checked ? '1' : '0');
+        next.set('driver', '1');
         next.set('delivery', document.getElementById('opt-delivery')?.checked ? '1' : '0');
         const notes = document.getElementById('bookingNotes');
         if (notes) localStorage.setItem('alp_booking_notes', notes.value);
@@ -510,7 +510,7 @@ export default function C2TunnelEtape1Recapitulatif() {
       block.innerHTML = `<div class="flex flex-col gap-2">
 <div class="flex items-center gap-2 font-label-md text-label-md font-bold text-on-surface"><span class="material-symbols-outlined text-primary">check_circle</span>${cniUrl || licUrl ? 'Documents fournis — chargés depuis votre profil' : 'Documents à téléverser'}</div>
 ${docCard('id_document', 'badge', "Pièce d'identité", cniUrl)}
-${docCard('driving_license', 'directions_car', 'Permis de conduire', licUrl)}
+<p class="font-body-sm text-body-sm text-on-surface-variant">Votre chauffeur conduit le véhicule ; aucun permis de conduire ne vous est demandé pour cette location.</p>
 </div>`;
       block.querySelectorAll('input[data-docfield]').forEach((inp) => {
         inp.addEventListener('change', () => uploadDoc(inp.dataset.docfield, inp.files?.[0]));
@@ -528,7 +528,7 @@ ${docCard('driving_license', 'directions_car', 'Permis de conduire', licUrl)}
     });
     // Options : pré-cocher chauffeur si driver=1 + recalcul dynamique du total
     const rate = Number(v.daily_rate || v.computed_rate || 0);
-    const drv = params.get('driver') === '1';
+    const drv = true;
     const driverChk = document.getElementById('opt-driver');
     const deliveryChk = document.getElementById('opt-delivery');
     if (driverChk) driverChk.checked = drv;

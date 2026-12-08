@@ -20,7 +20,12 @@ const ROLE_LABELS = { CLIENT: 'Client', OWNER: 'Propriétaire', DRIVER: 'Chauffe
 
 const BOOKING_STATUS = { pending: 'En attente', confirmed: 'Confirmée', active: 'En cours', completed: 'Terminée', cancelled: 'Annulée', disputed: 'Litige' };
 
-const BOOKING_PATHS = { CLIENT: '/client/bookings/', OWNER: '/owner/bookings/', DRIVER: '/driver/bookings/', ADMIN: '/admin/bookings/' };
+const BOOKING_PATHS = {
+  CLIENT: (id) => `/client/bookings/${id}`,
+  OWNER: () => '/owner/requests',
+  DRIVER: (id) => `/driver/courses/${id}`,
+  ADMIN: (id) => `/admin/reservations/${id}`,
+};
 
 const initialsOf = (name = '') => name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'AL';
 
@@ -263,7 +268,7 @@ export default function Messaging() {
                       </span>
                     </span>
                     {BOOKING_PATHS[user?.role] && (
-                      <Link to={`${BOOKING_PATHS[user.role]}${active.related_booking}`} className="font-label-md text-label-md text-primary flex items-center gap-1 shrink-0">
+                      <Link to={BOOKING_PATHS[user.role](active.related_booking)} className="font-label-md text-label-md text-primary flex items-center gap-1 shrink-0">
                         {t('Voir le dossier')}<Icon name="arrow_forward" size={16} />
                       </Link>
                     )}

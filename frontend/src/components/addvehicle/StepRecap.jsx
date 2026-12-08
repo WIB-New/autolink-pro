@@ -15,7 +15,7 @@ const ROADMAP = [
 ];
 
 const DOCS = [
-  { key: 'doc_registration', t: 'Carte Grise Cameroun (CEMAC)' },
+  { key: 'doc_registration', t: 'Certificat d’immatriculation' },
   { key: 'doc_insurance',    t: "Attestation d'Assurance Tous Risques" },
   { key: 'doc_technical',    t: 'Certificat de Visite Technique Automobile' },
 ];
@@ -86,9 +86,7 @@ export default function StepRecap({ form, photos, certify, setCertify, preview, 
               ))}
             </div>
             <div className="flex gap-2 flex-wrap mb-4">
-              {form.driverPro !== false && (
-                <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1"><UserCheck size={10} className="text-teal-600" /> Option Chauffeur AutoLink disponible (+{fmt(driverFee)} FCFA/j)</span>
-              )}
+              <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1"><UserCheck size={10} className="text-teal-600" /> Location avec chauffeur professionnel (+{fmt(driverFee)} FCFA/j)</span>
               <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1"><Fuel size={10} className="text-teal-600" /> {form.fuel || '—'}</span>
               {form.mileage && <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1"><Gauge size={10} className="text-teal-600" /> {fmt(form.mileage)} km au compteur</span>}
             </div>

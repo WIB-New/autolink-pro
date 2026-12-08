@@ -25,7 +25,7 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
   const payload = useMemo(() => ({
     vehicle: Number(vid), start_date: start, end_date: end,
     start_time: stime, end_time: etime,
-    driver_type: params.get('driver') === '1' || params.get('driver') === 'internal' ? 'internal' : 'none',
+    driver_type: 'internal',
     delivery_requested: params.get('delivery') === '1',
   }), [vid, start, end, stime, etime, params]);
   const hours = (new Date(`${end}T${etime}`) - new Date(`${start}T${stime}`)) / 36e5;

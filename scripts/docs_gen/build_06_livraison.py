@@ -12,7 +12,9 @@ def manuel():
     numbered(doc, [
         'Créer un compte : /register (email + mot de passe) ou connexion par code email / Google.',
         'Recharger le solde : sidebar « Recharger » → montant → MTN MoMo, Orange, SenBid, PayBid, PayPal ou Stripe.',
-        'Réserver : /client/search → filtrer par gamme/type → fiche véhicule → dates + adresses → confirmer.',
+        'Réserver : /client/search → filtrer par gamme/type → fiche véhicule → dates + adresses → confirmer. Tous les véhicules sont loués avec chauffeur professionnel ; aucun permis client n’est requis pour la conduite.',
+        'L’offre est présentée sans restriction au seul marché national. La typographie par défaut du site et de l’application mobile est Poppins.',
+        'Navigation publique : catalogue, fonctionnement, tarifs, aide ; les liens légaux ouvrent /terms, /privacy et /terms#annulation. Le recrutement chauffeur n’est plus promu sur les pages publiques.',
         'Suivre : « Mes réservations » (statuts), « Statistiques » (dépenses), « Mon portefeuille » (transactions).',
         'Contacter le support : menu Messages → conversation « Support ».',
         'Après la location : noter le véhicule (1–5 étoiles).',
@@ -68,7 +70,7 @@ def legaux():
         'AutoLink Pro est une plateforme de mise en relation — non propriétaire des véhicules.',
         'Le client s\u2019engage à restituer le véhicule dans l\u2019état constaté à la prise en charge.',
         'La caution est séquestrée pendant la location et libérée après état de sortie.',
-        'Litiges arbitrés par AutoLink ; responsabilités selon la législation camerounaise.',
+        'Litiges arbitrés par AutoLink ; responsabilités selon la législation applicable au service.',
         'Commission prélevée sur chaque location (taux affiché dans les paramètres).',
     ])
     h1(doc, '2. Politique de confidentialité (extrait modèle)')
@@ -85,7 +87,7 @@ def legaux():
         'Pénalités retard, annulation, responsabilité en cas de dommage, assurances',
     ])
     callout(doc, 'Ces trames ne remplacent pas une rédaction juridique — faire valider par un avocat '
-                 'camerounais avant publication des pages légales sur le site.', bold_prefix='AVERTISSEMENT', fill='FEF3C7')
+                 'compétent pour les marchés desservis avant publication des pages légales sur le site.', bold_prefix='AVERTISSEMENT', fill='FEF3C7')
     status_block(doc, 55, 'Rédaction juridique complète par un professionnel · publication des pages /cgu /confidentialite sur le site.')
     return doc
 

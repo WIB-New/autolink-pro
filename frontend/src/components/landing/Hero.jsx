@@ -47,8 +47,8 @@ export default function Hero() {
       <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-8 lg:gap-12">
         <div className="max-w-2xl text-left">
           <h1 className="text-3xl sm:text-4xl lg:text-6xl font-black text-white leading-tight mb-5 lg:mb-6">
-            Louez un véhicule <span className="text-teal-400">vérifié</span>{' '}
-            au Cameroun
+            Louez votre véhicule{' '}
+            <span className="text-teal-400">avec chauffeur</span>
           </h1>
           <p className="text-base lg:text-lg text-slate-200 leading-relaxed mb-6 lg:mb-8">
             Fini les mauvaises surprises : chaque véhicule est inspecté avant votre

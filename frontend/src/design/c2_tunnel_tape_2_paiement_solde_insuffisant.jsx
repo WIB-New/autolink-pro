@@ -169,7 +169,7 @@ const HTML = `<div class="flex flex-col w-full">
                   </div>
 <div>
 <div class="flex items-center gap-space-xs">
-<span class="font-label-lg text-label-lg font-bold text-on-surface">Orange Money Cameroun</span>
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Orange Money</span>
 <span class="px-space-xs rounded bg-surface-container-highest text-on-surface-variant font-label-sm text-label-sm">Enregistré</span>
 </div>
 <div class="font-body-sm text-body-sm text-on-surface-variant">+237 699 •• •• 42 • Emmanuel K.</div>
@@ -348,7 +348,7 @@ const HTML = `<div class="flex flex-col w-full">
 <div class="p-space-md bg-surface-container-high text-on-surface flex items-center justify-between font-label-sm text-label-sm">
 <span class="flex items-center gap-space-xs">
 <span class="material-symbols-outlined text-[16px] text-primary">verified</span>
-              Paiement audité par l'ANIF Cameroun
+              Consultez le statut de votre paiement dans votre portefeuille
             </span>
 <span class="font-bold text-secondary">AutoLink Pro Pay</span>
 </div>

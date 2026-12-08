@@ -49,9 +49,7 @@ const PAYMENT_METHODS = [
 ];
 
 const DRIVER_OPTIONS = [
-  { value: 'none', label: 'Sans chauffeur', sub: 'Vous conduisez vous-même', icon: 'person' },
-  { value: 'internal', label: 'Chauffeur AutoLink', sub: 'Assigné automatiquement', icon: 'badge' },
-  { value: 'owner', label: 'Chauffeur du propriétaire', sub: 'Fourni avec le véhicule', icon: 'key' },
+  { value: 'internal', label: 'Avec chauffeur professionnel', sub: 'Tous nos véhicules sont loués avec chauffeur', icon: 'badge' },
 ];
 
 const chargeDiscount = (days) => (days >= 30 ? 10 : days > 3 ? 5 : 0);
@@ -69,7 +67,7 @@ function BookingFunnel({ vehicle, onClose }) {
   const [rentalType, setRentalType] = useState(() => RENTAL_TYPES.find((item) => item.id === requestedType) || RENTAL_TYPES[2]);
   const [form, setForm] = useState({
     date: query.get('start') || '', time: '08:00', pickup: '', destination: '', days: Math.max(2, requestedDays),
-    driverType: 'none', paymentMethod: 'wallet', phone: user?.phone || '',
+    driverType: 'internal', paymentMethod: 'wallet', phone: user?.phone || '',
   });
   const [configuredMethods, setConfiguredMethods] = useState(['wallet']);
   const [balance, setBalance] = useState(null);

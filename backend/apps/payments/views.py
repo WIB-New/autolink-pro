@@ -523,7 +523,7 @@ class WalletViewSet(viewsets.ViewSet):
                                 topMargin=14 * mm, bottomMargin=14 * mm)
         header = Table([[Paragraph('AutoLink Pro', brand),
                          Paragraph(f'REÇU DE TRANSACTION<br/><font size="9">{tx.reference}</font>', ref)],
-                        [Paragraph('Location de véhicules vérifiés — Cameroun', tag), '']],
+                        [Paragraph('Location de véhicules vérifiés avec chauffeur', tag), '']],
                        colWidths=[115 * mm, 60 * mm])
         header.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), teal), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),

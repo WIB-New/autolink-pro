@@ -9,6 +9,8 @@
 - Backend : `cd backend && python manage.py runserver`
 - Frontend : `cd frontend && npm start` / `npm run build`
 - Health : `GET /api/health/`
+- Tests frontend : depuis `frontend/`, `npm test -- --watchAll=false --runInBand` (paiement et cibles statiques de navigation).
+- APK Windows : `scripts\build-apk.ps1` utilise Java 17 (`JAVA_HOME` doit pointer vers un JDK existant), le SDK dans `%LOCALAPPDATA%\AndroidSdk`, puis génère et vérifie `frontend/public/autolink-pro.apk` et `mobile-release.json`. La clé privée est hors dépôt (`%LOCALAPPDATA%\AutoLinkPro-release.jks`) et son mot de passe dans le coffre Windows, ressource `AutoLinkPro.AndroidReleaseSigning`, alias `autolink-release`. Conserver une sauvegarde sécurisée de la clé et de son mot de passe pour les futures mises à jour ; ne jamais les committer.
 - Icônes client : Material Symbols est servi localement via `@fontsource/material-symbols-outlined` ; déclaration CSS dans `frontend/src/index.css` et préchargement WOFF2 dans `frontend/src/index.jsx` (aucun accès Google Fonts nécessaire pour les icônes).
 - Tests utilisateurs sous Windows : depuis `backend/`, `venv\Scripts\python.exe manage.py test apps.users --noinput` (crée une base de test et vérifie aussi les migrations à neuf).
 - Génération des docs : nécessite `python-docx` et `matplotlib` dans l'environnement Python utilisé ; depuis la racine, `backend\venv\Scripts\python.exe scripts/docs_gen/build.py` permet d'utiliser le venv backend.
