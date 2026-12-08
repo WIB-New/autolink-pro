@@ -280,10 +280,10 @@ export default function DesignPage({ html, links = {}, modalHtml = null, role = 
         menu.className = 'dp-ctx-menu absolute right-0 z-[90] w-56 bg-surface-container-lowest rounded-xl shadow-elevation-3 border border-outline-variant/30 py-1.5';
         menu.style.top = 'calc(100% + 6px)';
         const opts = [
-          ['visibility', role === 'driver' ? 'Voir la course' : 'Voir le dossier', role === 'driver' ? '/driver/dashboard' : '/client/bookings/1'],
-          ['chat_bubble', 'Ouvrir la conversation', role === 'driver' ? '/driver/messages' : '/messages'],
+          ['visibility', 'Voir mes réservations', '/client/bookings'],
+          ['chat_bubble', 'Ouvrir la conversation', '/messages'],
           ['archive', 'Archiver le dossier', null],
-          ['flag', 'Signaler un problème', '/help'],
+          ['flag', 'Signaler un problème', '/client/help'],
         ];
         opts.forEach(([ic, label, to]) => {
           const b = document.createElement('button');

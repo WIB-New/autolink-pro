@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, MapPin, MessageCircle, Clock } from 'lucide-react';
 import AutoLinkLogo from '../AutoLinkLogo';
-import { NAV_LINKS } from './data';
+import { NAV_LINKS, APK_URL } from './data';
 
 /* Footer partagé — landing & pages publiques */
 export default function Footer() {

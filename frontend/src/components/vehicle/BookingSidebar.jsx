@@ -7,7 +7,6 @@ import useReserve from '../../hooks/useReserve';
 import { vehiclesAPI } from '../../services/api';
 
 const DRIVER_FEE = 5000;      // chauffeur AutoLink / jour
-const EXTRA_DRIVER_FEE = 2000; // conducteur additionnel (autoconduite)
 
 /* Sidebar « Réserver ce véhicule » — calcul du total + entrée dans
    le flux de réservation (compte requis si non connecté). */
@@ -33,8 +32,7 @@ export default function BookingSidebar({ vehicle: v }) {
   const base = v.price * days;
 
   const driverFee = driver === 'internal' ? DRIVER_FEE * days : 0;
-  const extraFee  = driver === 'none' && extraDriver ? EXTRA_DRIVER_FEE : 0;
-  const total     = Math.round(base + driverFee + extraFee);
+  const total     = Math.round(base + driverFee);
   const deposit   = v.deposit || Math.round(v.price * 2);
 
   return (
@@ -93,16 +91,6 @@ export default function BookingSidebar({ vehicle: v }) {
         <UserCheck size={18} /> Véhicule loué avec chauffeur professionnel
       </div>
 
-      {driver === 'none' && (
-        <label className="flex items-center gap-2.5 mb-3 cursor-pointer">
-          <input type="checkbox" checked={extraDriver} onChange={e => setExtraDriver(e.target.checked)}
-            className="w-4 h-4 accent-teal-600 rounded" />
-          <span className="text-xs text-slate-600">
-            Conducteur additionnel <span className="font-bold text-slate-800">+{EXTRA_DRIVER_FEE.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
-          </span>
-        </label>
-      )}
-
       {/* Décomposition du prix */}
       <div className="bg-slate-50 rounded-xl p-4 mb-4 space-y-2 text-xs">
         <div className="flex justify-between text-slate-600">
@@ -113,12 +101,6 @@ export default function BookingSidebar({ vehicle: v }) {
           <div className="flex justify-between text-slate-600">
             <span>Chauffeur AutoLink</span>
             <span className="font-semibold text-slate-800">+{driverFee.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
-          </div>
-        )}
-        {extraFee > 0 && (
-          <div className="flex justify-between text-slate-600">
-            <span>Conducteur additionnel</span>
-            <span className="font-semibold text-slate-800">+{extraFee.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
           </div>
         )}
         <div className="flex justify-between text-slate-500">

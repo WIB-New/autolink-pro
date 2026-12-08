@@ -33,10 +33,8 @@ try {
     $env:CI = '1'
     Push-Location $mobile
     try {
-        if (!(Test-Path 'android\gradlew.bat')) {
-            & npx --no-install expo prebuild --platform android --no-install
-            if ($LASTEXITCODE -ne 0) { throw 'Échec de la génération du projet Android.' }
-        }
+        & node (Join-Path $mobile 'node_modules\expo\bin\cli') prebuild --platform android --no-install
+        if ($LASTEXITCODE -ne 0) { throw 'Échec de la génération du projet Android.' }
         Push-Location 'android'
         try {
             & .\gradlew.bat :app:assembleRelease --no-daemon --max-workers=2 '-PreactNativeArchitectures=arm64-v8a,armeabi-v7a'
@@ -51,6 +49,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Échec de la signature Android.' }
     & $signer verify --verbose --print-certs $output
     if ($LASTEXITCODE -ne 0) { throw 'La signature Android est invalide.' }
+    $legacyDownloads = Join-Path $public 'downloads'
+    if (Test-Path $legacyDownloads) { Copy-Item $output (Join-Path $legacyDownloads 'autolink-pro.apk') -Force }
     $app = (Get-Content (Join-Path $mobile 'app.json') -Raw | ConvertFrom-Json).expo
     $info = Get-Item $output
     [ordered]@{

@@ -162,12 +162,6 @@ export default function Register() {
           ))}
         </div>
 
-        {form.role === 'DRIVER' && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 mb-5 text-xs text-amber-800">
-            <strong>Note :</strong> les chauffeurs passent par notre processus de recrutement — votre demande sera examinée par notre équipe.
-          </div>
-        )}
-
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
             <label className="label">Nom complet <span className="text-red-500">*</span></label>

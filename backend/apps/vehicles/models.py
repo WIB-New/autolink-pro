@@ -15,7 +15,7 @@ from decimal import Decimal
 # Le propriétaire n'ajuste QUE le prix affiché, dans une marge encadrée (±20 %).
 # ═══════════════════════════════════════════════════════════════════════════
 
-# Standing de marque — pèse plus que toute autre variable (marché camerounais)
+# Standing de marque — pèse plus que toute autre variable (marché local)
 PRESTIGE_BRANDS = {
     'bentley', 'aston martin', 'maserati', 'porsche', 'rolls-royce',
     'ferrari', 'lamborghini', 'maybach',
@@ -34,7 +34,7 @@ MODEL_STANDING = {
     'sprinter': 'standard', 'hiace': 'standard', 'h-1': 'standard',
     'starlet': 'economy', 'yaris': 'economy', 'polo': 'economy',
     'golf': 'economy', 'civic': 'economy', 'vitara': 'standard',
-    # modèles à forte valeur marchande au Cameroun : standing relevé
+    # modèles à forte valeur marchande locale : standing relevé
     'land cruiser': 'premium', 'prado': 'premium', 'patrol': 'premium',
     'touareg': 'premium', 'highlander': 'premium', 'sienna': 'premium',
 }

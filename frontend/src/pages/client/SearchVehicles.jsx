@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import DesignShell from '../../design/DesignShell';
 import ListToolbar from '../../components/ListToolbar';
 import Icon from '../../components/Icon';
@@ -293,12 +293,10 @@ function BookingFunnel({ vehicle, onClose }) {
                       ))}
                     </div>
                   </section>
-                  {user?.kyc_status !== 'approved' && form.driverType === 'none' && (
-                    <div className="rounded-xl p-4 bg-tertiary-fixed text-on-tertiary-fixed-variant flex items-start justify-between gap-3">
-                      <span className="flex gap-2 font-body-md text-body-md"><Icon name="badge" />{t('Vous conduisez vous-même : votre permis de conduire sera vérifié à la prise en charge. Déposez-le dès maintenant pour gagner du temps.')}</span>
-                      <Link to="/profile" className="shrink-0 font-label-md text-label-md underline">{t('Mes documents')}</Link>
-                    </div>
-                  )}
+                  <div className="rounded-xl p-4 bg-primary-fixed/30 text-on-primary-fixed-variant flex items-start gap-3">
+                    <Icon name="badge" />
+                    <span className="font-body-md text-body-md">{t('Tous nos véhicules sont loués avec chauffeur : vous voyagez en passager, aucun permis requis.')}</span>
+                  </div>
                   <div className="flex gap-3">
                     <button onClick={onClose} className="btn-secondary">{t('Annuler')}</button>
                     <button onClick={() => setStep(2)} disabled={!form.date} className="btn-primary flex-1">{t('Continuer vers le paiement')}<Icon name="arrow_forward" size={18} /></button>

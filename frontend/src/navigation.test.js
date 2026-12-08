@@ -7,8 +7,8 @@ const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entr
   return entry.isDirectory() ? walk(file) : /\.(js|jsx)$/.test(file) && !/\.test\./.test(file) ? [file] : [];
 });
 const app = fs.readFileSync(path.join(sourceRoot, 'App.jsx'), 'utf8');
-const routes = [...app.matchAll(/<Route\s+path="([^"]+)"/g)].map((match) => match[1]);
-const routeMatches = (url) => routes.some((route) => route !== '*' && new RegExp(`^${route.replace(/:[^/]+/g, '[^/]+')}/?$`, 'i').test(url.split(/[?#]/)[0]));
+const routes = [...app.matchAll(/<Route\s+path="([^"]+)"/g), ...app.matchAll(/\[\s*['"](\/[^'"]*)['"]\s*,\s*['"]\/[^'"]*['"]\s*\]/g)].map((match) => match[1]);
+const routeMatches = (url) => routes.some((route) => route !== '*' && new RegExp(`^${route.replace(/:[^/]+/g, '[^/]+').replace(/\*/g, '.*')}/?$`, 'i').test(url.split(/[?#]/)[0]));
 const assetExists = (url) => fs.existsSync(path.join(sourceRoot, '..', 'public', url.split(/[?#]/)[0].slice(1)));
 
 test('all literal internal navigation targets resolve to a declared page', () => {

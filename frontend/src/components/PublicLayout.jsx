@@ -10,11 +10,11 @@ import LanguageSwitcher from './LanguageSwitcher';
 const t = (text, options) => uiText('components.PublicLayout', text, options);
 
 export const PUBLIC_LINKS = [
-  { to: '/catalog', label: 'Catalogue' },
-  { to: '/how-it-works', label: 'Comment ça marche' },
-  { to: '/pricing', label: 'Tarifs' },
-  { to: '/become-owner', label: 'Devenir propriétaire' },
-  { to: '/help', label: 'Aide' },
+  { to: '/Nos-vehicules', label: 'Catalogue' },
+  { to: '/comment-ca-marche', label: 'Comment ça marche' },
+  { to: '/tarifs', label: 'Tarifs' },
+  { to: '/devenir-proprietaire', label: 'Devenir propriétaire' },
+  { to: '/aide', label: 'Aide' },
 ];
 
 let siteConfigPromise = null;

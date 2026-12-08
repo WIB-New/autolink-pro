@@ -280,7 +280,7 @@ class AdminActivityView(APIView):
                 'at': booking.created_at, 'kind': 'booking', 'status': booking.status,
                 'title': f'Réservation BK-{booking.pk:04d} · {booking.vehicle}',
                 'detail': f'{booking.client.get_full_name()} — {booking.start_date} → {booking.end_date}',
-                'link': f'/admin/bookings/{booking.pk}',
+                'link': f'/admin/reservations/{booking.pk}',
             })
         for payment in Payment.objects.select_related('payer').exclude(paid_at=None).order_by('-paid_at')[:10]:
             events.append({
@@ -301,7 +301,7 @@ class AdminActivityView(APIView):
                 'at': withdrawal.created_at, 'kind': 'withdrawal', 'status': withdrawal.status,
                 'title': f'Retrait {withdrawal.amount:.0f} FCFA ({withdrawal.get_method_display()})',
                 'detail': f'{withdrawal.user.get_full_name()} — {withdrawal.reference}',
-                'link': '/admin/owners',
+                'link': '/admin/partenaires',
             })
         for user in User.objects.exclude(kyc_submitted_at=None).order_by('-kyc_submitted_at')[:10]:
             events.append({

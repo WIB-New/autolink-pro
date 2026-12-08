@@ -294,10 +294,10 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 </span>
 </div>
 <div class="flex flex-wrap items-center gap-4 w-full sm:w-auto">
-<a class="w-full sm:w-auto text-center px-6 py-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-colors" href="#">
+<a class="w-full sm:w-auto text-center px-6 py-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-lg text-label-lg transition-colors" href="/client/dashboard">
           Retour au tableau de bord
         </a>
-<a class="w-full sm:w-auto text-center px-8 py-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-transform active:scale-95 shadow-sm" href="#">
+<a class="w-full sm:w-auto text-center px-8 py-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-transform active:scale-95 shadow-sm" href="/client/bookings">
           Voir mes réservations
         </a>
 </div>

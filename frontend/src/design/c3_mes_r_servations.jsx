@@ -57,7 +57,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
       </p>
 </div>
 <div class="flex items-center gap-3">
-<a class="px-6 py-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md hover:shadow-lg transition-all flex items-center gap-2 active:scale-95" href="#">
+<a class="px-6 py-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md hover:shadow-lg transition-all flex items-center gap-2 active:scale-95" href="/client/search">
 <span class="material-symbols-outlined text-[20px]">add_circle</span>
         Nouvelle réservation
       </a>
@@ -287,11 +287,6 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 const LINKS = {
   'Nouvelle réservation': '/client/search',
   'Réserver à nouveau': '/client/search',
-  'Voir en détail': '/client/bookings/1',
-  'Modifier': '/client/bookings/1',
-  'Prolonger': '/client/bookings/1',
-  'Check-out': '/client/bookings/1',
-  'Motif': '/client/bookings/1',
   'Contacter': '/messages',
 };
 

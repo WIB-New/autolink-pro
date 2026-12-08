@@ -17,7 +17,7 @@ const DOC_STATUS = {
   rejected: ['Refusé', 'bg-red-100 text-red-600'],
 };
 const ROLE = { CLIENT: 'Client', OWNER: 'Propriétaire', DRIVER: 'Chauffeur', ADMIN: 'Admin', CONTROLLER: 'Contrôleur' };
-const detailPath = u => (u.role === 'OWNER' ? `/admin/partenaires/${u.id}` : u.role === 'CLIENT' ? `/admin/clients/${u.id}` : u.role === 'DRIVER' ? '/admin/drivers' : '/admin/users');
+const detailPath = u => (u.role === 'OWNER' ? `/admin/partenaires/${u.id}` : u.role === 'CLIENT' ? `/admin/clients/${u.id}` : '/admin/users');
 
 export default function AdminKyc() {
   const navigate = useNavigate();

@@ -148,7 +148,7 @@ export default function BookingDetail() {
                 </>
               )}
               {isOwnerView && ['confirmed', 'active'].includes(booking.status) && <button onClick={finish} disabled={busy} className="btn-primary py-2 px-3"><Icon name="task_alt" size={18} />{t('Véhicule récupéré — terminer')}</button>}
-              {role === 'ADMIN' && booking.status === 'disputed' && <Link to="/admin/disputes" className="btn-danger py-2 px-3"><Icon name="gavel" size={18} />{t('Arbitrer le litige')}</Link>}
+              {role === 'ADMIN' && booking.status === 'disputed' && <Link to="/admin/litiges" className="btn-danger py-2 px-3"><Icon name="gavel" size={18} />{t('Arbitrer le litige')}</Link>}
             </div>
           </div>
         </section>
@@ -248,7 +248,7 @@ export default function BookingDetail() {
                   <label><span className="label">{t('Date de fin')}</span><input className="input-field" type="date" name="end_date" value={form.end_date || ''} onChange={setField} disabled={!walletPaid} /></label>
                   <label><span className="label">{t('Lieu de prise en charge')}</span><input className="input-field" name="pickup_address" value={form.pickup_address || ''} onChange={setField} /></label>
                   <label><span className="label">{t('Lieu de retour')}</span><input className="input-field" name="dropoff_address" value={form.dropoff_address || ''} onChange={setField} /></label>
-                  <label><span className="label">{t('Chauffeur')}</span><select className="input-field" name="driver_type" value={form.driver_type || 'none'} onChange={setField} disabled={!walletPaid}>{Object.entries(DRIVER).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
+                  <label><span className="label">{t('Chauffeur')}</span><select className="input-field" name="driver_type" value={form.driver_type || 'internal'} onChange={setField} disabled={!walletPaid}>{Object.entries(DRIVER).filter(([value]) => value !== 'none').map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
                   <label className="sm:col-span-2"><span className="label">{t('Notes')}</span><textarea className="input-field" rows="3" name="notes" value={form.notes || ''} onChange={setField} /></label>
                 </div>
                 <button className="btn-primary w-fit" disabled={busy}><Icon name="save" size={18} />{t('Enregistrer')}</button>

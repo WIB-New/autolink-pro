@@ -2,7 +2,7 @@
   "expo": {
     "name": "AutoLink Pro",
     "slug": "autolink-pro",
-    "version": "1.1.0",
+    "version": "3.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -22,7 +22,7 @@
         "backgroundColor": "#0f766e"
       },
       "package": "com.autolink.pro",
-      "versionCode": 2,
+      "versionCode": 33,
       "permissions": [
         "CAMERA",
         "READ_EXTERNAL_STORAGE",

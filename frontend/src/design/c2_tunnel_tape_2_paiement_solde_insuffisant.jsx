@@ -136,7 +136,7 @@ const HTML = `<div class="flex flex-col w-full">
               </button>
 </div>
 </div>
-<!-- 1-Click Cameroon Payment Gateways List -->
+<!-- 1-Click Payment Gateways List -->
 <div class="flex flex-col gap-space-sm">
 <span class="font-label-md text-label-md text-on-surface font-semibold">Choisissez le compte de débit express :</span>
 <div class="space-y-space-sm">
@@ -220,7 +220,7 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="material-symbols-outlined text-secondary text-[22px]">tune</span>
 <div class="flex flex-col">
 <span class="font-label-md text-label-md text-on-surface font-bold">Ajuster vos options pour réduire le prix ?</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Désactiver le chauffeur ou réduire les heures de location.</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Réduire les heures de location ou changer de formule.</span>
 </div>
 </div>
 <button class="shrink-0 px-space-md py-space-sm rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md font-semibold" type="button">
@@ -228,13 +228,13 @@ const HTML = `<div class="flex flex-col w-full">
           </button>
 </div>
 <div class="flex items-center justify-between">
-<a class="inline-flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+<a class="inline-flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" href="/client/search">
 <span class="material-symbols-outlined text-[18px]">arrow_back</span>
 <span>Revenir au catalogue sans perdre ma sélection</span>
 </a>
 <span class="font-label-sm text-label-sm text-outline">Ref dossier : #AL-DLA-8924</span>
 </div>
-<!-- 24/7 WHATSAPP CAMEROON ASSISTANCE BANNER -->
+<!-- 24/7 WHATSAPP ASSISTANCE BANNER -->
 <div class="rounded-xl p-space-md bg-surface-container-lowest flex items-center justify-between gap-space-md shadow-xs">
 <div class="flex items-center gap-space-md">
 <div class="w-10 h-10 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
