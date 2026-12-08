@@ -39,7 +39,7 @@ try {
         }
         Push-Location 'android'
         try {
-            & .\gradlew.bat assembleRelease --no-daemon --max-workers=2 '-PreactNativeArchitectures=arm64-v8a,armeabi-v7a'
+            & .\gradlew.bat :app:assembleRelease --no-daemon --max-workers=2 '-PreactNativeArchitectures=arm64-v8a,armeabi-v7a'
             if ($LASTEXITCODE -ne 0) { throw 'Échec de la compilation Android.' }
         } finally { Pop-Location }
     } finally { Pop-Location }

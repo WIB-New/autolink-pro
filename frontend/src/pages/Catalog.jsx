@@ -11,6 +11,7 @@ import { getVehicleImage } from '../utils/carImages';
 import { mediaUrl, vehicleCover } from '../utils/media';
 import { normalizeVehicle, vehicleBrand } from '../utils/vehicleMeta';
 import { vehiclesAPI } from '../services/api';
+import { useAuth } from '../contexts/AuthContext';
 
 const SORTS = [
   { id: 'reco',   label: 'Recommandés' },
@@ -44,6 +45,7 @@ const mapApiVehicle = (v) => normalizeVehicle({
 });
 
 export default function Catalog() {
+  const { isAuthenticated } = useAuth();
   const [params, setParams] = useSearchParams();
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
