@@ -7,7 +7,6 @@ mobile/.expo
 backend/venv
 .git
 *.apk
-!frontend/public/autolink-pro.apk
 !frontend/public/downloads/*.apk
 *.docx
 __pycache__

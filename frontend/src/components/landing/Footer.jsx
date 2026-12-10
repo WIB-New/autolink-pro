@@ -77,7 +77,7 @@ export default function Footer() {
               <li><Link to="/terms" className="hover:text-teal-400 transition-colors">Conditions générales</Link></li>
               <li><Link to="/privacy" className="hover:text-teal-400 transition-colors">Politique de confidentialité</Link></li>
               <li><Link to="/terms#annulation" className="hover:text-teal-400 transition-colors">Politique d'annulation</Link></li>
-              <li><a href="/autolink-pro.apk" download className="hover:text-teal-400 transition-colors">Télécharger l’application Android</a></li>
+              <li><a href={APK_URL} download className="hover:text-teal-400 transition-colors">Télécharger l’application Android</a></li>
               {/* <li><Link to="/login" className="hover:text-teal-400 transition-colors">Espace client</Link></li> */}
             </ul>
           </div>
