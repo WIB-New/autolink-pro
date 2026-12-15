@@ -16,7 +16,9 @@ export default function Footer() {
               <AutoLinkLogo size="sm" />
             </div>
             <p className="text-sm leading-relaxed mb-5">
-              Votre plateforme de location de véhicules vérifiés avec chauffeur professionnel.
+              La référence de la location de voiture avec chauffeur professionnel :
+              véhicules vérifiés, tarifs transparents, paiement mobile sécurisé —
+              disponible 24h/24 et 7j/7.
             </p>
             <div className="flex gap-3">
               <Link to="/aide#contact" aria-label="Contacter AutoLink"

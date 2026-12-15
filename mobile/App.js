@@ -70,8 +70,8 @@ const STATUS_COLOR = {
   active: C.info, confirmed: C.primary, cancelled: C.error, disputed: C.error,
 };
 const STATUS_LABEL = {
-  approved: 'Approuve', pending: 'Attente paiement', rented: 'En location',
-  completed: 'Termine', active: 'En cours', confirmed: 'Confirme', cancelled: 'Annule', disputed: 'Litige',
+  approved: 'Approuvé', pending: 'Attente paiement', rented: 'En location',
+  completed: 'Terminé', active: 'En cours', confirmed: 'Confirmé', cancelled: 'Annulé', disputed: 'Litige',
 };
 
 // ─── API — backend partage web + mobile ────────────────────────────────────────
@@ -158,7 +158,7 @@ const RENTAL_TYPES = [
   { id:'8h',        label:'8 heures',    icon:'sunny-outline',    mult:0.30, minP:25000, km:200 },
   { id:'24h',       label:'24 heures',   icon:'calendar-outline', mult:1.0,  minP:25000, km:300 },
   { id:'intercity', label:'Interurbain', icon:'navigate-outline', mult:1.5,  minP:60000, km:500 },
-  { id:'longhaul',  label:'Longue duree',icon:'moon-outline',     mult:null, minP:0,     km:500 },
+  { id:'longhaul',  label:'Longue durée',icon:'moon-outline',     mult:null, minP:0,     km:500 },
 ];
 
 // ─── MOCK DATA — mêmes données que la version web ─────────────────────────────
@@ -351,7 +351,7 @@ function Splash({ onDone }) {
         <Ionicons name="car-sport" size={46} color="#fff" />
       </View>
       <Text style={{ color:'#fff', fontSize:30, fontWeight:'900', letterSpacing:-0.5 }}>AutoLink Pro</Text>
-      <Text style={{ color:'rgba(255,255,255,0.7)', fontSize:16, marginTop:8 }}>Votre mobilite, notre mission</Text>
+      <Text style={{ color:'rgba(255,255,255,0.7)', fontSize:16, marginTop:8 }}>Votre mobilité, notre mission</Text>
       <ActivityIndicator color="rgba(255,255,255,0.6)" size="large" style={{ position:'absolute', bottom:80 }} />
     </LinearGradient>
   );
@@ -396,7 +396,7 @@ function GoogleButton() {
             <TextInput value={gmail} onChangeText={setGmail} placeholder="prenom.nom@gmail.com" placeholderTextColor={C.muted}
               keyboardType="email-address" autoCapitalize="none"
               style={{ borderWidth:1.5, borderColor:C.border, borderRadius:12, padding:12, backgroundColor:C.card, color:C.text, marginBottom:10 }} />
-            <Text style={{ fontSize:12, fontWeight:'600', color:C.muted, marginBottom:4 }}>Nom complet (1ere connexion)</Text>
+            <Text style={{ fontSize:12, fontWeight:'600', color:C.muted, marginBottom:4 }}>Nom complet (1ère connexion)</Text>
             <TextInput value={gname} onChangeText={setGname} placeholder="Prenom Nom" placeholderTextColor={C.muted}
               style={{ borderWidth:1.5, borderColor:C.border, borderRadius:12, padding:12, backgroundColor:C.card, color:C.text, marginBottom:14 }} />
             <TouchableOpacity onPress={submit} disabled={busy}
@@ -404,7 +404,7 @@ function GoogleButton() {
               {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color:'#fff', fontWeight:'700' }}>Continuer</Text>}
             </TouchableOpacity>
             <Text style={{ color:C.muted, fontSize:10, textAlign:'center', marginTop:10 }}>
-              Compte cree automatiquement si inexistant (role Client).
+              Compte créé automatiquement si inexistant (role Client).
             </Text>
           </View>
         </View>
@@ -457,14 +457,14 @@ function LoginScreen() {
     setLoading(true);
     const r = await register({ email, password: pwd, firstName: reg.firstName, lastName: reg.lastName, phone: reg.phone });
     if (!r.success) { setLoading(false); Alert.alert('Inscription echouee', r.error); return; }
-    // Compte cree → envoi du code de validation par email, ecran de saisie
+    // Compte créé → envoi du code de validation par email, écran de saisie
     try {
       await api.otpRequest({ email: email.trim(), first_name: reg.firstName.trim(), last_name: reg.lastName.trim() });
       setOtpStep(2);
       setMode('otp');
-      Alert.alert('Compte cree', 'Un code a 6 chiffres a ete envoye a ' + email.trim() + '. Entrez-le pour activer votre compte.');
+      Alert.alert('Compte créé', 'Un code à 6 chiffres a été envoyé à ' + email.trim() + '. Entrez-le pour activer votre compte.');
     } catch (_) {
-      Alert.alert('Compte cree', "Le code email n'a pas pu etre envoye — connectez-vous avec vos identifiants.");
+      Alert.alert('Compte créé', "Le code email n'a pas pu être envoyé — connectez-vous avec vos identifiants.");
     }
     setLoading(false);
   };
@@ -524,9 +524,9 @@ function LoginScreen() {
             <>
               <View style={{ backgroundColor:C.primary+'10', borderRadius:12, padding:12, marginBottom:14, flexDirection:'row', alignItems:'center', gap:8 }}>
                 <Ionicons name="mail" size={18} color={C.primary} />
-                <Text style={{ color:C.text, fontSize:12, flex:1 }}>Code envoye a <Text style={{ fontWeight:'800' }}>{email}</Text></Text>
+                <Text style={{ color:C.text, fontSize:12, flex:1 }}>Code envoyé à <Text style={{ fontWeight:'800' }}>{email}</Text></Text>
               </View>
-              <Text style={{ fontSize:13, fontWeight:'600', color:C.muted, marginBottom:6 }}>Code a 6 chiffres</Text>
+              <Text style={{ fontSize:13, fontWeight:'600', color:C.muted, marginBottom:6 }}>Code à 6 chiffres</Text>
               <TextInput value={otpCode} onChangeText={v => setOtpCode(v.replace(/\D/g, '').slice(0, 6))}
                 placeholder="——————" placeholderTextColor={C.muted}
                 keyboardType="number-pad" autoFocus maxLength={6}
@@ -597,7 +597,7 @@ function LoginScreen() {
           )}
           {mode === 'otp' && (
             <TouchableOpacity onPress={() => { setMode('login'); setOtpStep(1); setOtpCode(''); }} style={{ marginTop:6 }}>
-              <Text style={{ color:C.muted, fontWeight:'600', fontSize:12, textAlign:'center' }}>← Retour a la connexion classique</Text>
+              <Text style={{ color:C.muted, fontWeight:'600', fontSize:12, textAlign:'center' }}>← Retour à la connexion classique</Text>
             </TouchableOpacity>
           )}
 
@@ -630,13 +630,13 @@ function LoginScreen() {
             </LinearGradient>
             <View style={{ padding:22 }}>
               <Text style={{ color:'#fff', fontSize:20, fontWeight:'900', lineHeight:30 }}>
-                Votre vehicule vous attend.{'\n'}<Text style={{ color:'#FBBF24' }}>Reservation en 2 minutes.</Text>
+                Votre véhicule vous attend.{'\n'}<Text style={{ color:'#FBBF24' }}>Réservation en 2 minutes.</Text>
               </Text>
               <Text style={{ color:'rgba(255,255,255,0.7)', fontSize:12, marginTop:6 }}>
                 Berlines, 4x4, vans — tous nos véhicules sont loués avec chauffeur professionnel.
               </Text>
               <View style={{ flexDirection:'row', gap:8, marginTop:14, marginBottom:16 }}>
-                {[['flash','Confirmation immediate'],['shield-checkmark','Caution securisee'],['key','Sans mot de passe']].map(([ic, l]) => (
+                {[['flash','Confirmation immédiate'],['shield-checkmark','Caution sécurisée'],['key','Sans mot de passe']].map(([ic, l]) => (
                   <View key={l} style={{ flex:1, backgroundColor:'rgba(255,255,255,0.06)', borderWidth:1,
                     borderColor:'rgba(255,255,255,0.1)', borderRadius:12, padding:10, alignItems:'center' }}>
                     <Ionicons name={ic} size={16} color="#FBBF24" />
@@ -646,7 +646,7 @@ function LoginScreen() {
               </View>
               <TouchableOpacity onPress={() => { setPromo(false); setMode('register'); }}
                 style={{ backgroundColor:C.primary, borderRadius:14, paddingVertical:14, alignItems:'center', marginBottom:10 }}>
-                <Text style={{ color:'#fff', fontWeight:'800', fontSize:15 }}>Reserver mon vehicule</Text>
+                <Text style={{ color:'#fff', fontWeight:'800', fontSize:15 }}>Réserver mon véhicule</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => { setPromo(false); setMode('otp'); setOtpStep(1); }}
                 style={{ borderWidth:1.5, borderColor:'rgba(255,255,255,0.2)', borderRadius:14, paddingVertical:12,
@@ -666,7 +666,7 @@ function LoginScreen() {
 }
 
 // Role-based dashboards
-// Mappe un vehicule API vers le format des cartes mobiles
+// Mappe un véhicule API vers le format des cartes mobiles
 const mapApiVehicle = (v) => {
   const m = (v.model || '').toLowerCase();
   // Photo réelle du modèle (Wikimedia, ~30-60 Ko) en priorité
@@ -757,7 +757,7 @@ function ClientDash({ user, logout }) {
                 <Image source={{ uri:IMG.hero }} style={{ width:'100%', height:150 }} resizeMode="cover" />
                 <View style={{ position:'absolute', top:0,left:0,right:0,bottom:0, backgroundColor:'rgba(0,0,0,0.42)' }} />
                 <View style={{ position:'absolute', bottom:14, left:14, right:14 }}>
-                  <Text numberOfLines={2} style={{ color:'#fff', fontWeight:'900', fontSize:17, lineHeight:24, marginBottom:8 }}>Reservez votre vehicule</Text>
+                  <Text numberOfLines={2} style={{ color:'#fff', fontWeight:'900', fontSize:17, lineHeight:24, marginBottom:8 }}>Réservez votre véhicule</Text>
                   <View style={{ backgroundColor:C.primary, borderRadius:10, paddingHorizontal:12, paddingVertical:7, flexDirection:'row', alignItems:'center', gap:6, alignSelf:'flex-start' }}>
                     <Ionicons name="car-sport" size={15} color="#fff" />
                     <Text style={{ color:'#fff', fontWeight:'700', fontSize:13 }}>Voir catalogue</Text>
@@ -783,7 +783,7 @@ function ClientDash({ user, logout }) {
                   </View>
                 ))}
               </View>
-              <SectionTitle title="Dernieres reservations" action="Voir tout" onAction={() => setTab('bookings')} />
+              <SectionTitle title="Dernieres réservations" action="Voir tout" onAction={() => setTab('bookings')} />
               {bookings.slice(0,2).map(b => (
                 <View key={b.id} style={{ backgroundColor:C.card, borderRadius:16, padding:14, marginBottom:10, flexDirection:'row', alignItems:'center', gap:10, shadowColor:'#000', shadowOpacity:0.05, elevation:2 }}>
                   <View style={{ width:42, height:42, borderRadius:13, backgroundColor:C.primary+'18', alignItems:'center', justifyContent:'center' }}>
@@ -796,7 +796,7 @@ function ClientDash({ user, logout }) {
                   <View style={{ alignItems:'flex-end' }}>
                     <Text style={{ fontWeight:'800', color:C.text }}>{fmtNum(b.amount)}</Text>
                     <View style={{ backgroundColor:(b.status==='completed'?C.success:C.warning)+'20', borderRadius:20, paddingHorizontal:8, paddingVertical:2, marginTop:3 }}>
-                      <Text style={{ color:b.status==='completed'?C.success:C.warning, fontSize:10, fontWeight:'700' }}>{b.status==='completed'?'Termine':'Attente'}</Text>
+                      <Text style={{ color:b.status==='completed'?C.success:C.warning, fontSize:10, fontWeight:'700' }}>{b.status==='completed'?'Terminé':'Attente'}</Text>
                     </View>
                   </View>
                 </View>
@@ -808,7 +808,7 @@ function ClientDash({ user, logout }) {
           <View style={{ flex:1 }}>
             <LinearGradient colors={[C.dark, C.primary]} style={{ padding:20, paddingTop:14, paddingBottom:14 }}>
               <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
-              <Text style={{ color:'#fff', fontWeight:'900', fontSize:18, marginBottom:10 }}>Catalogue vehicules</Text>
+              <Text style={{ color:'#fff', fontWeight:'900', fontSize:18, marginBottom:10 }}>Catalogue véhicules</Text>
               <View style={{ backgroundColor:'rgba(255,255,255,0.15)', borderRadius:12, flexDirection:'row', alignItems:'center', paddingHorizontal:12 }}>
                 <Ionicons name="search" size={18} color="rgba(255,255,255,0.7)" />
                 <TextInput value={search} onChangeText={setSearch} placeholder="Marque, modele..." placeholderTextColor="rgba(255,255,255,0.6)" style={{ flex:1, paddingVertical:10, paddingLeft:8, color:'#fff', fontSize:14 }} />
@@ -827,7 +827,7 @@ function ClientDash({ user, logout }) {
             </View>
             <ScrollView style={{ padding:16, paddingTop:6 }}
               refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} />}>
-              <Text style={{ color:C.muted, fontSize:11, marginBottom:10 }}>{vehicles.filter(v=>(!search||v.name.toLowerCase().includes(search.toLowerCase()))&&(!tier||v.tier===tier)).length} vehicule(s) — chauffeur certifie inclus</Text>
+              <Text style={{ color:C.muted, fontSize:11, marginBottom:10 }}>{vehicles.filter(v=>(!search||v.name.toLowerCase().includes(search.toLowerCase()))&&(!tier||v.tier===tier)).length} véhicule(s) — chauffeur certifié inclus</Text>
               {vehicles.filter(v => (!search || v.name.toLowerCase().includes(search.toLowerCase())) && (!tier || v.tier === tier)).map(v => <VehicleCard key={v.id} v={v} onPress={() => setSelV(v)} />)}
               <View style={{ height:20 }} />
             </ScrollView>
@@ -837,33 +837,33 @@ function ClientDash({ user, logout }) {
           <View style={{ flex:1 }}>
             <LinearGradient colors={[C.dark, C.primary]} style={{ padding:20, paddingTop:14, paddingBottom:20 }}>
               <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
-              <Text style={{ color:'#fff', fontWeight:'900', fontSize:18 }}>Mes reservations</Text>
+              <Text style={{ color:'#fff', fontWeight:'900', fontSize:18 }}>Mes réservations</Text>
             </LinearGradient>
             <ScrollView style={{ padding:16 }}
               refreshControl={<RefreshControl refreshing={false} onRefresh={refresh} />}>
               {bookings.length === 0 && (
-                <Text style={{ color:C.muted, textAlign:'center', marginTop:40 }}>Aucune reservation pour le moment.</Text>
+                <Text style={{ color:C.muted, textAlign:'center', marginTop:40 }}>Aucune réservation pour le moment.</Text>
               )}
               {bookings.map(b => {
                 const B_STATUS = {
                   pending:   { l:'Attente paiement', c:C.warning },
-                  confirmed: { l:'Confirmee',        c:C.info },
+                  confirmed: { l:'Confirmée',        c:C.info },
                   active:    { l:'En cours',         c:'#7C3AED' },
-                  completed: { l:'Termine',          c:C.success },
-                  cancelled: { l:'Annulee',          c:C.error },
+                  completed: { l:'Terminé',          c:C.success },
+                  cancelled: { l:'Annulée',          c:C.error },
                   disputed:  { l:'Litige en cours',  c:C.error },
                 };
                 const st = B_STATUS[b.status] || B_STATUS.pending;
                 const reportProblem = () => {
-                  Alert.alert('Signaler un probleme', 'La caution du proprietaire sera gelee et un admin AutoLink arbitrera votre dossier.', [
+                  Alert.alert('Signaler un problème', 'La caution du propriétaire sera gelée et un admin AutoLink arbitrera votre dossier.', [
                     { text:'Annuler', style:'cancel' },
-                    { text:'Panne mecanique', onPress:() => api.dispute(b.rawId, 'Panne mecanique').then(refresh).catch(()=>Alert.alert('Erreur','API injoignable')) },
-                    { text:'Vehicule non conforme', onPress:() => api.dispute(b.rawId, 'Vehicule non conforme').then(refresh).catch(()=>Alert.alert('Erreur','API injoignable')) },
-                    { text:'Autre probleme', style:'destructive', onPress:() => api.dispute(b.rawId, 'Autre probleme signale par le client').then(refresh).catch(()=>Alert.alert('Erreur','API injoignable')) },
+                    { text:'Panne mécanique', onPress:() => api.dispute(b.rawId, 'Panne mécanique').then(refresh).catch(()=>Alert.alert('Erreur','API injoignable')) },
+                    { text:'Véhicule non conforme', onPress:() => api.dispute(b.rawId, 'Véhicule non conforme').then(refresh).catch(()=>Alert.alert('Erreur','API injoignable')) },
+                    { text:'Autre problème', style:'destructive', onPress:() => api.dispute(b.rawId, 'Autre problème signale par le client').then(refresh).catch(()=>Alert.alert('Erreur','API injoignable')) },
                   ]);
                 };
                 const cancelBooking = () => {
-                  Alert.alert('Annuler la reservation', 'Le paiement sera integralement rembourse sur votre solde AutoLink.', [
+                  Alert.alert('Annuler la réservation', 'Le paiement sera intégralement remboursé sur votre solde AutoLink.', [
                     { text:'Non', style:'cancel' },
                     { text:'Oui, annuler', style:'destructive', onPress:() => api.setStatus(b.rawId, 'cancelled').then(refresh).catch(()=>Alert.alert('Erreur','Annulation impossible')) },
                   ]);
@@ -887,18 +887,18 @@ function ClientDash({ user, logout }) {
                     <View><Text style={{ color:C.muted, fontSize:10 }}>Dates</Text><Text style={{ color:C.text, fontSize:12, fontWeight:'600' }}>{b.date} → {b.endDate || '—'}</Text></View>
                     <View style={{ alignItems:'flex-end' }}><Text style={{ color:C.muted, fontSize:10 }}>Montant</Text><Text style={{ color:C.primary, fontSize:15, fontWeight:'900' }}>{fmtNum(b.amount)}</Text></View>
                   </View>
-                  {b.escrow === 'held' && <Text style={{ color:C.muted, fontSize:10, marginTop:6 }}>Paiement securise — caution bloquee jusqu'a la fin</Text>}
-                  {b.escrow === 'disputed' && <Text style={{ color:C.error, fontSize:10, marginTop:6 }}>Caution gelee — arbitrage AutoLink en cours</Text>}
+                  {b.escrow === 'held' && <Text style={{ color:C.muted, fontSize:10, marginTop:6 }}>Paiement sécurisé — caution bloquée jusqu'à la fin</Text>}
+                  {b.escrow === 'disputed' && <Text style={{ color:C.error, fontSize:10, marginTop:6 }}>Caution gelée — arbitrage AutoLink en cours</Text>}
                   <View style={{ flexDirection:'row', gap:8, marginTop:10 }}>
                     {['pending','confirmed'].includes(b.status) && (
                       <TouchableOpacity onPress={cancelBooking} style={{ flex:1, backgroundColor:C.error+'15', borderRadius:10, paddingVertical:8, alignItems:'center' }}>
-                        <Text style={{ color:C.error, fontSize:11, fontWeight:'700' }}>Annuler (rembourse)</Text>
+                        <Text style={{ color:C.error, fontSize:11, fontWeight:'700' }}>Annuler (remboursé)</Text>
                       </TouchableOpacity>
                     )}
                     {['confirmed','active'].includes(b.status) && (
                       <TouchableOpacity onPress={reportProblem} style={{ flex:1, backgroundColor:C.warning+'20', borderRadius:10, paddingVertical:8, alignItems:'center', flexDirection:'row', justifyContent:'center', gap:4 }}>
                         <Ionicons name="warning" size={13} color="#B45309" />
-                        <Text style={{ color:'#B45309', fontSize:11, fontWeight:'700' }}>Signaler un probleme</Text>
+                        <Text style={{ color:'#B45309', fontSize:11, fontWeight:'700' }}>Signaler un problème</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -952,7 +952,7 @@ function ClientDash({ user, logout }) {
               ))}
               <TouchableOpacity onPress={logout} style={{ borderWidth:2, borderColor:C.error, borderRadius:14, paddingVertical:14, alignItems:'center', marginTop:8, flexDirection:'row', justifyContent:'center', gap:8 }}>
                 <Ionicons name="log-out-outline" size={18} color={C.error} />
-                <Text style={{ color:C.error, fontWeight:'700', fontSize:15 }}>Se deconnecter</Text>
+                <Text style={{ color:C.error, fontWeight:'700', fontSize:15 }}>Se déconnecter</Text>
               </TouchableOpacity>
             </View>
           </ScrollView>
@@ -980,7 +980,7 @@ function ClientDash({ user, logout }) {
               <View style={{ flex:1 }}>
                 <View style={{ padding:12, borderBottomWidth:1, borderBottomColor:C.border, backgroundColor:C.card }}>
                   <Text style={{ fontWeight:'800', color:C.text, fontSize:13 }}>{activeThread?.name}</Text>
-                  <Text style={{ color:C.muted, fontSize:11 }}>Canal securise</Text>
+                  <Text style={{ color:C.muted, fontSize:11 }}>Canal sécurisé</Text>
                 </View>
                 <ScrollView style={{ flex:1, padding:10, backgroundColor:C.bg }}>
                   {activeThread?.msgs.map((m,i) => (
@@ -1029,9 +1029,9 @@ function TopUpModal({ onClose, onDone }) {
       // sur AutoLink — le solde est crédité après vérification serveur.
       if (d.payment_url) {
         onClose?.();
-        Alert.alert('Paiement securise',
-          'Vous allez etre redirige vers la page de paiement ' + method.toUpperCase() +
-          '. Votre solde sera credite automatiquement apres le paiement.',
+        Alert.alert('Paiement sécurisé',
+          'Vous allez être redirigé vers la page de paiement ' + method.toUpperCase() +
+          '. Votre solde sera crédité automatiquement après le paiement.',
           [{ text: 'Continuer', onPress: () => Linking.openURL(d.payment_url) }]);
         return;
       }
@@ -1210,7 +1210,7 @@ function OwnerDash({ user, logout }) {
           <View style={{ flex:1 }}>
             <View style={{ padding:12, borderBottomWidth:1, borderBottomColor:C.border, backgroundColor:C.card }}>
               <Text style={{ fontWeight:'800', color:C.text, fontSize:13 }}>{activeOwnerThread?.name}</Text>
-              <Text style={{ color:C.muted, fontSize:11 }}>{activeOwnerThread?.tag} · canal securise</Text>
+              <Text style={{ color:C.muted, fontSize:11 }}>{activeOwnerThread?.tag} · canal sécurisé</Text>
             </View>
             <ScrollView style={{ flex:1, padding:10, backgroundColor:C.bg }}>
               {activeOwnerThread?.msgs.map((m,i) => (
@@ -1268,7 +1268,7 @@ function OwnerDash({ user, logout }) {
                   <Text style={{ fontWeight:'800', color:C.text }}>{b.client || b.vehicle_name}</Text>
                   <Text style={{ color:C.muted, fontSize:11 }}>{b.vehicle || b.dates || ''}</Text>
                 </View>
-                <Badge label={b.status==='pending'?'En attente':'Confirme'} color={b.status==='pending'?C.warning:C.success} />
+                <Badge label={b.status==='pending'?'En attente':'Confirmé'} color={b.status==='pending'?C.warning:C.success} />
               </View>
               {b.amount > 0 && <Text style={{ color:C.primary, fontWeight:'900', fontSize:15, marginTop:10, textAlign:'right' }}>{fmtNum(b.amount)} FCFA</Text>}
             </View>
@@ -1277,7 +1277,7 @@ function OwnerDash({ user, logout }) {
       )}
       {ownerTab === 'vehicles' && (
         <ScrollView style={{ padding:16 }} refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
-          <Text style={{ fontWeight:'900', fontSize:18, color:C.text, marginBottom:14 }}>Mes vehicules</Text>
+          <Text style={{ fontWeight:'900', fontSize:18, color:C.text, marginBottom:14 }}>Mes véhicules</Text>
           {vehicles.map(v => <VehicleCard key={v.id} v={v} onPress={() => {}} />)}
         </ScrollView>
       )}
@@ -1294,7 +1294,7 @@ function OwnerDash({ user, logout }) {
         </View>
         <View style={{ backgroundColor:'#F0FDF4', borderRadius:14, padding:12, marginBottom:14, flexDirection:'row', alignItems:'center', gap:8 }}>
           <Ionicons name="shield-checkmark" size={20} color={C.success} />
-          <Text style={{ color:'#166534', fontSize:11, flex:1 }}>Votre part : 50% — bloquee en caution pendant la location, versee automatiquement au retour du vehicule.</Text>
+          <Text style={{ color:'#166534', fontSize:11, flex:1 }}>Votre part : 50% — bloquee en caution pendant la location, versee automatiquement au retour du véhicule.</Text>
         </View>
         {notifs.length > 0 && (
           <>
@@ -1328,8 +1328,8 @@ function OwnerDash({ user, logout }) {
             </View>
           </View>
         ))}
-        <SectionTitle title="Mes vehicules" />
-        {vehicles.length === 0 && <Text style={{ color:C.muted, fontSize:12 }}>{online?'Aucun vehicule enregistre.':'API injoignable.'}</Text>}
+        <SectionTitle title="Mes véhicules" />
+        {vehicles.length === 0 && <Text style={{ color:C.muted, fontSize:12 }}>{online?'Aucun véhicule enregistré.':'API injoignable.'}</Text>}
         {vehicles.map(v => {
           const st = V_ST[v.status] || V_ST.pending;
           return (
@@ -1350,7 +1350,7 @@ function OwnerDash({ user, logout }) {
         })}
         <TouchableOpacity onPress={logout} style={{ borderWidth:2, borderColor:C.error, borderRadius:14, paddingVertical:14, alignItems:'center', marginTop:8, flexDirection:'row', justifyContent:'center', gap:8 }}>
           <Ionicons name="log-out-outline" size={18} color={C.error} />
-          <Text style={{ color:C.error, fontWeight:'700', fontSize:15 }}>Se deconnecter</Text>
+          <Text style={{ color:C.error, fontWeight:'700', fontSize:15 }}>Se déconnecter</Text>
         </TouchableOpacity>
       </ScrollView>
       )}
@@ -1379,7 +1379,7 @@ function DriverRetired({ user, logout }) {
         <Text style={{ color:'#fff', fontWeight:'700', fontSize:14 }}>Contacter le support</Text>
       </TouchableOpacity>
       <TouchableOpacity onPress={logout} style={{ paddingVertical:10 }}>
-        <Text style={{ color:'rgba(255,255,255,0.5)', fontSize:12 }}>Se deconnecter</Text>
+        <Text style={{ color:'rgba(255,255,255,0.5)', fontSize:12 }}>Se déconnecter</Text>
       </TouchableOpacity>
     </SafeAreaView>
   );
@@ -1479,7 +1479,7 @@ function AdminDash({ user, logout }) {
               <>
                 <View style={{ backgroundColor:'#FEE2E2', borderRadius:14, padding:12, marginBottom:10, flexDirection:'row', alignItems:'center', gap:8 }}>
                   <Ionicons name="warning" size={20} color={C.error} />
-                  <Text style={{ color:'#991B1B', fontWeight:'600', fontSize:12, flex:1 }}>{disputed.length} litige(s) a arbitrer — caution gelee</Text>
+                  <Text style={{ color:'#991B1B', fontWeight:'600', fontSize:12, flex:1 }}>{disputed.length} litige(s) à arbitrer — caution gelée</Text>
                 </View>
                 {disputed.map(b => (
                   <View key={b.id} style={{ backgroundColor:'#FFF5F5', borderRadius:14, padding:12, marginBottom:10, borderWidth:1, borderColor:'#FECACA' }}>
@@ -1501,8 +1501,8 @@ function AdminDash({ user, logout }) {
               </>
             )}
             <SectionTitle title="Reservations en direct" />
-            <Text style={{ color:C.muted, fontSize:10, marginBottom:10 }}>Confirmees automatiquement apres paiement — supervision uniquement.</Text>
-            {bookings.length === 0 && <Text style={{ color:C.muted, textAlign:'center', marginTop:20 }}>{online ? 'Aucune reservation.' : 'API injoignable.'}</Text>}
+            <Text style={{ color:C.muted, fontSize:10, marginBottom:10 }}>Confirmées automatiquement après paiement — supervision uniquement.</Text>
+            {bookings.length === 0 && <Text style={{ color:C.muted, textAlign:'center', marginTop:20 }}>{online ? 'Aucune réservation.' : 'API injoignable.'}</Text>}
             {bookings.slice(0, 30).map(b => (
               <View key={b.id} style={{ backgroundColor:C.card, borderRadius:14, padding:12, marginBottom:10, shadowColor:'#000', shadowOpacity:0.04, elevation:2 }}>
                 <View style={{ flexDirection:'row', alignItems:'center', justifyContent:'space-between', marginBottom:4 }}>
@@ -1518,7 +1518,7 @@ function AdminDash({ user, logout }) {
                   <Text style={{ fontWeight:'900', color:C.primary, fontSize:14 }}>{Number(b.subtotal).toLocaleString()} F</Text>
                   {b.escrow_status ? (
                     <Text style={{ color:C.muted, fontSize:9 }}>
-                      {b.escrow_status==='held'?'Caution bloquee':b.escrow_status==='released'?'Proprio paye':b.escrow_status==='refunded'?'Client rembourse':'Caution gelee'}
+                      {b.escrow_status==='held'?'Caution bloquee':b.escrow_status==='released'?'Proprio payé':b.escrow_status==='refunded'?'Client remboursé':'Caution gelée'}
                     </Text>
                   ) : null}
                 </View>
@@ -1602,11 +1602,11 @@ function ControllerDash({ user, logout }) {
         </View>
         <SectionTitle title="Dernieres inspections" />
         <View style={{ backgroundColor:C.card, borderRadius:14, padding:18, alignItems:'center' }}>
-          <Text style={{ color:C.muted, fontSize:12, textAlign:'center' }}>Aucune inspection enregistree pour le moment.</Text>
+          <Text style={{ color:C.muted, fontSize:12, textAlign:'center' }}>Aucune inspection enregistrée pour le moment.</Text>
         </View>
         <TouchableOpacity onPress={logout} style={{ borderWidth:2, borderColor:C.error, borderRadius:14, paddingVertical:14, alignItems:'center', marginTop:8, flexDirection:'row', justifyContent:'center', gap:8 }}>
           <Ionicons name="log-out-outline" size={18} color={C.error} />
-          <Text style={{ color:C.error, fontWeight:'700', fontSize:15 }}>Se deconnecter</Text>
+          <Text style={{ color:C.error, fontWeight:'700', fontSize:15 }}>Se déconnecter</Text>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
@@ -1625,10 +1625,10 @@ function IntermediaryDash({ user, logout }) {
   const code = user.referral_code || '—';
   const earned = bookings.filter(b => ['confirmed','active','completed'].includes(b.status))
     .reduce((s,b) => s + Number(b.intermediary_commission || 0), 0);
-  const B_ST = { pending:'En attente', confirmed:'Confirme', active:'En cours', completed:'Termine', cancelled:'Annule', disputed:'Litige' };
+  const B_ST = { pending:'En attente', confirmed:'Confirmé', active:'En cours', completed:'Terminé', cancelled:'Annulé', disputed:'Litige' };
 
   const copyCode = () => {
-    Share.share({ message: `Mon code intermediaire AutoLink Pro : ${code}\nInscrivez-vous avec ce code pour soutenir mon activite.` })
+    Share.share({ message: `Mon code intermediaire AutoLink Pro : ${code}\nInscrivez-vous avec ce code pour soutenir mon activité.` })
       .catch(() => {});
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -1666,7 +1666,7 @@ function IntermediaryDash({ user, logout }) {
         <SectionTitle title="Reservations attribuees" />
         {bookings.length === 0 ? (
           <View style={{ backgroundColor:C.card, borderRadius:14, padding:18, alignItems:'center' }}>
-            <Text style={{ color:C.muted, fontSize:12, textAlign:'center' }}>Partagez votre code pour commencer a gagner des commissions.</Text>
+            <Text style={{ color:C.muted, fontSize:12, textAlign:'center' }}>Partagez votre code pour commencer à gagner des commissions.</Text>
           </View>
         ) : bookings.map(b => (
           <View key={b.id} style={{ backgroundColor:C.card, borderRadius:14, padding:14, marginBottom:10, borderWidth:1, borderColor:C.border }}>
@@ -1749,12 +1749,12 @@ function BookingModal({ vehicle, onClose, onDone }) {
         agent_code: agentCode || '',
         notes: `Type: ${rt.label} | Tel: ${phone || '—'}`,
       });
-      // Stripe / PayPal : la reservation attend le paiement externe
+      // Stripe / PayPal : la réservation attend le paiement externe
       if (res?.payment_url) {
         setBusy(false);
         onClose?.();
         Alert.alert('Paiement requis',
-          'Votre reservation est enregistree. Finalisez le paiement dans le navigateur pour la confirmer automatiquement.',
+          'Votre réservation est enregistrée. Finalisez le paiement dans le navigateur pour la confirmer automatiquement.',
           [{ text: 'Payer maintenant', onPress: () => Linking.openURL(res.payment_url) },
            { text: 'Plus tard', style: 'cancel' }]);
         return;
@@ -1763,7 +1763,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
       onDone?.();
     } catch (e) {
       const msg = e?.data?.payment || e?.data?.vehicle || e?.data?.driver_type;
-      Alert.alert('Reservation impossible', String(msg || 'Paiement non effectue — aucune reservation creee. Verifiez votre connexion et votre solde.'));
+      Alert.alert('Réservation impossible', String(msg || 'Paiement non effectue — aucune réservation créée. Verifiez votre connexion et votre solde.'));
       return;
     } finally {
       submitting.current = false;
@@ -1791,11 +1791,11 @@ function BookingModal({ vehicle, onClose, onDone }) {
         <View style={{ backgroundColor:C.bg, borderRadius:24, padding:28, alignItems:'center' }}>
           <Ionicons name="checkmark-circle" size={64} color={C.success} />
           <Text style={{ fontSize:20, fontWeight:'900', color:C.text, lineHeight:28, marginTop:12, marginBottom:8, textAlign:'center' }}>
-            {saved ? 'Reservation confirmee' : 'Reservation enregistree'}
+            {saved ? 'Réservation confirmée' : 'Réservation enregistrée'}
           </Text>
           <Text style={{ color:C.muted, textAlign:'center' }}>{vehicle.name} — {rt.label}</Text>
           {driverType === 'internal' && <Text style={{ color:C.info, fontSize:12, fontWeight:'600', marginTop:4 }}>Un chauffeur AutoLink vous est assigne automatiquement.</Text>}
-          {driverType === 'owner' && <Text style={{ color:C.info, fontSize:12, fontWeight:'600', marginTop:4 }}>Le proprietaire se presentera avec son chauffeur.</Text>}
+          {driverType === 'owner' && <Text style={{ color:C.info, fontSize:12, fontWeight:'600', marginTop:4 }}>Le propriétaire se présentera avec son chauffeur.</Text>}
           {agentOk && <Text style={{ color:C.success, fontSize:12, fontWeight:'600', marginTop:4 }}>Code agent {agentCode} applique</Text>}
           <Text style={{ fontSize:22, fontWeight:'900', color:C.primary, marginVertical:12 }}>{fmtNum(price)}</Text>
           <Text style={{ color:C.success, fontSize:11, marginBottom:20, textAlign:'center' }}>
@@ -1846,7 +1846,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
                         <Text style={{ fontWeight:'700', color:C.text, fontSize:13 }}>{r.label}</Text>
                         <Text style={{ color:C.muted, fontSize:10 }}>{r.km} km inclus</Text>
                       </View>
-                      <Text style={{ fontWeight:'800', color:C.primary, fontSize:12 }}>{r.id==='longhaul'?`${vehicle.rate.toLocaleString()} F/j`:r.id==='3h'?`des ${Math.max(Math.round(vehicle.rate*0.15),15000).toLocaleString()} F`:r.id==='8h'?`des ${Math.max(Math.round(vehicle.rate*0.30),25000).toLocaleString()} F`:r.id==='intercity'?`des ${Math.max(Math.round(vehicle.rate*1.5),60000).toLocaleString()} F`:`${vehicle.rate.toLocaleString()} F`}</Text>
+                      <Text style={{ fontWeight:'800', color:C.primary, fontSize:12 }}>{r.id==='longhaul'?`${vehicle.rate.toLocaleString()} F/j`:r.id==='3h'?`dès ${Math.max(Math.round(vehicle.rate*0.15),15000).toLocaleString()} F`:r.id==='8h'?`dès ${Math.max(Math.round(vehicle.rate*0.30),25000).toLocaleString()} F`:r.id==='intercity'?`dès ${Math.max(Math.round(vehicle.rate*1.5),60000).toLocaleString()} F`:`${vehicle.rate.toLocaleString()} F`}</Text>
                     </TouchableOpacity>
                   );
                 })}
@@ -1856,7 +1856,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
                   <TouchableOpacity onPress={()=>setDays(d=>Math.min(30,d+1))} style={{ width:38,height:38,borderRadius:10,backgroundColor:C.primary,alignItems:'center',justifyContent:'center' }}><Ionicons name="add" size={20} color="#fff" /></TouchableOpacity>
                   <Text style={{ color:C.muted }}>jours</Text>
                 </View>}
-                <Text style={{ fontWeight:'700', color:C.text, marginTop:12, marginBottom:6 }}>Date de depart</Text>
+                <Text style={{ fontWeight:'700', color:C.text, marginTop:12, marginBottom:6 }}>Date de départ</Text>
                 <TextInput value={date} onChangeText={setDate} placeholder="JJ/MM/AAAA" placeholderTextColor={C.muted} style={{ borderWidth:1.5, borderColor:C.border, borderRadius:12, padding:12, fontSize:14, backgroundColor:C.card, color:C.text }} />
               </View>
             )}
@@ -1924,7 +1924,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
                 <View style={{ backgroundColor:C.card, borderRadius:14, padding:14, borderWidth:1, borderColor:C.border, marginTop:8 }}>
                   <View style={{ flexDirection:'row', alignItems:'center', gap:6, paddingBottom:8, borderBottomWidth:1, borderBottomColor:C.border }}>
                     <Ionicons name="shield-checkmark" size={14} color={C.success} />
-                    <Text style={{ color:C.muted, fontSize:11, flex:1 }}>Paiement securise — caution bloquee jusqu'a la fin de la location</Text>
+                    <Text style={{ color:C.muted, fontSize:11, flex:1 }}>Paiement sécurisé — caution bloquée jusqu'à la fin de la location</Text>
                   </View>
                   {deposit>0 && <View style={{ flexDirection:'row', justifyContent:'space-between', paddingTop:8 }}>
                     <Text style={{ color:'#B45309', fontSize:12 }}>Caution client (restituee au retour)</Text>

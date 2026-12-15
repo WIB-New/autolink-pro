@@ -2,6 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check } from 'lucide-react';
 import { FORMULES } from './data';
+import Reveal from './Reveal';
 
 /* « Des formules adaptées à votre rythme » — grille tarifaire */
 export default function Formules() {
@@ -10,19 +11,20 @@ export default function Formules() {
   return (
     <section className="py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
+        <Reveal className="text-center mb-12">
           <h2 className="text-2xl md:text-4xl font-black text-slate-700 mb-3">
-            Des formules adaptées à votre rythme
+            Des formules calibrées pour chaque besoin
           </h2>
           <p className="text-slate-500 max-w-2xl mx-auto">
-            De la course express à la location longue durée — choisissez la durée,
+            De la course express de 3 heures à la location longue durée —
+            chauffeur professionnel toujours inclus, vous choisissez la durée,
             nous nous occupons du reste.
           </p>
-        </div>
+        </Reveal>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {FORMULES.map(f => (
-            <div key={f.name}
+          {FORMULES.map((f, i) => (
+            <Reveal key={f.name} delay={i * 100}
               className={`relative bg-white rounded-2xl border p-6 flex flex-col transition-all duration-300 hover:shadow-xl hover:-translate-y-1 ${
                 f.popular ? 'border-teal-500 shadow-lg shadow-teal-100' : 'border-slate-100 shadow-sm'
               }`}>
@@ -53,7 +55,7 @@ export default function Formules() {
                 }`}>
                 Choisir
               </button>
-            </div>
+            </Reveal>
           ))}
         </div>
 

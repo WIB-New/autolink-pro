@@ -4,7 +4,7 @@ import AnimatedCounter from './AnimatedCounter';
 /* Bande de statistiques (teal) */
 export default function StatsBand() {
   return (
-    <section className="py-14 bg-gradient-to-r from-teal-700 via-teal-600 to-teal-700">
+    <section className="py-14 bg-gradient-to-r from-teal-800 via-teal-600 to-teal-800 animate-gradient-pan">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
           <div>

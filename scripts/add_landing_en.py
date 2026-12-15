@@ -1,0 +1,157 @@
+# -*- coding: utf-8 -*-
+"""Ajoute les traductions EN des nouvelles phrases landing dans design-dict.json."""
+import json, io, collections
+
+PATH = r'frontend/src/i18n/design-dict.json'
+d = json.load(io.open(PATH, encoding='utf-8'), object_pairs_hook=collections.OrderedDict)
+
+NEW = [
+  # Hero
+  ("N°1 de la location de voiture avec chauffeur", "No. 1 in chauffeur-driven car rental"),
+  ("Location de voiture", "Chauffeur-driven car rental"),
+  ("avec chauffeur professionnel", "with a professional chauffeur"),
+  ("Fini les mauvaises surprises : chaque véhicule est inspecté en 50 points, chaque chauffeur est certifié et le prix affiché est le prix payé. Du rendez-vous d'affaires au week-end en famille, voyagez l'esprit tranquille — une équipe locale veille sur vous à toute heure.",
+   "No more nasty surprises: every vehicle passes a 50-point inspection, every driver is certified and the price shown is the price paid. From business meetings to family weekends, travel with peace of mind — a local team looks after you around the clock."),
+  ("Chauffeurs certifiés", "Certified drivers"),
+  ("Assurance incluse", "Insurance included"),
+  ("Paiement Mobile Money", "Mobile Money payment"),
+  # Standings
+  ("Une gamme pour chaque occasion", "A range for every occasion"),
+  ("De la citadine agile au véhicule de prestige, quatre catégories et une seule exigence : propreté impeccable, sécurité vérifiée, ponctualité garantie.",
+   "From the nimble city car to the prestige vehicle, four categories and a single standard: immaculate cleanliness, verified safety, guaranteed punctuality."),
+  ("Compactes et économiques : la solution maligne pour vos rendez-vous et courses en ville.", "Compact and economical: the smart choice for your city appointments and errands."),
+  ("Confort haut de gamme et coffre généreux, au juste prix — la référence des trajets professionnels et familiaux.", "Premium comfort and a generous boot at a fair price — the benchmark for business and family trips."),
+  ("Puissance, garde au sol et tenue de route : conçus pour l'interurbain, les pistes et les longues distances.", "Power, ground clearance and road handling: built for intercity travel, rough roads and long distances."),
+  ("Véhicules d'exception, vitres teintées et chauffeur en tenue — pour vos mariages, réceptions et protocoles.", "Exceptional vehicles, tinted windows and suited chauffeurs — for your weddings, receptions and formal events."),
+  # Fleet
+  ("Une sélection actualisée de véhicules inspectés, assurés et disponibles dès aujourd'hui dans votre ville.",
+   "An up-to-date selection of inspected, insured vehicles available today in your city."),
+  # Formules
+  ("Des formules calibrées pour chaque besoin", "Packages tailored to every need"),
+  ("De la course express de 3 heures à la location longue durée — chauffeur professionnel toujours inclus, vous choisissez la durée, nous nous occupons du reste.",
+   "From the 3-hour express run to long-term rental — a professional driver is always included; you pick the duration, we handle the rest."),
+  ("Vos rendez-vous en ville, sans attendre", "Your city appointments, without the wait"),
+  ("Une journée entière, à votre rythme", "A whole day, at your own pace"),
+  ("Une à plusieurs journées, en toute liberté", "One to several days, in complete freedom"),
+  ("Du vendredi au dimanche, l'esprit léger", "Friday to Sunday, with peace of mind"),
+  ("Rendez-vous, courses et démarches", "Appointments, errands and admin runs"),
+  ("La formule préférée de nos clients", "Our customers' favourite package"),
+  ("Chauffeur professionnel inclus", "Professional driver included"),
+  ("Kilométrage adapté à votre trajet", "Mileage tailored to your trip"),
+  ("Tarif dégressif dès 3 jours", "Decreasing rate from 3 days"),
+  ("2 à 3 jours avec chauffeur", "2 to 3 days with driver"),
+  ("Idéal escapades & événements", "Ideal for getaways & events"),
+  ("Assistance 24/7 incluse", "24/7 assistance included"),
+  ("Assurance tous risques", "Comprehensive insurance"),
+  ("3 heures de location", "3-hour rental"),
+  ("8 heures de location", "8-hour rental"),
+  ("Déplacements illimités en ville", "Unlimited city travel"),
+  ("Urbain & interurbain", "City & intercity"),
+  # Steps
+  ("Réservez en 4 étapes,", "Book in 4 steps,"),
+  ("laissez-vous conduire", "sit back and be driven"),
+  ("De la recherche à la prise en charge, tout se fait depuis votre téléphone — sans compte bancaire, sans paperasse.",
+   "From search to pick-up, everything happens on your phone — no bank account, no paperwork."),
+  ("Dates, lieux de départ et de retour : comparez en un clin d'œil les véhicules vérifiés disponibles près de chez vous.",
+   "Dates, pick-up and drop-off points: compare verified vehicles available near you at a glance."),
+  ("Citadine, berline, SUV ou prestige : sélectionnez le véhicule et la formule qui correspondent à votre besoin et à votre budget.",
+   "City car, sedan, SUV or prestige: select the vehicle and package matching your need and budget."),
+  ("Confirmez en ligne et payez en toute sécurité par MTN Mobile Money, Orange Money ou carte bancaire.",
+   "Confirm online and pay securely via MTN Mobile Money, Orange Money or bank card."),
+  ("Votre chauffeur certifié vous prend en charge à l'heure et au lieu convenus — vous n'avez plus qu'à profiter du trajet.",
+   "Your certified driver picks you up at the agreed time and place — all that's left is to enjoy the ride."),
+  ("Recherchez", "Search"), ("Choisissez", "Choose"), ("Réservez", "Book"),
+  ("Laissez-vous conduire", "Sit back and be driven"),
+  ("Modification gratuite jusqu'à 15 minutes avant le départ.", "Free changes up to 15 minutes before departure."),
+  ("Réserver mon véhicule", "Book my vehicle"),
+  # Why
+  ("Pourquoi des milliers de voyageurs nous font confiance", "Why thousands of travellers trust us"),
+  ("Parce qu'un trajet réussi ne doit rien au hasard : nous contrôlons chaque véhicule, certifions chaque chauffeur et garantissons chaque prix.",
+   "Because a successful trip leaves nothing to chance: we inspect every vehicle, certify every driver and guarantee every price."),
+  ("Véhicules inspectés", "Inspected vehicles"),
+  ("Chaque véhicule franchit une inspection technique complète avant d'entrer dans notre catalogue — vous ne montez que dans des voitures fiables.",
+   "Every vehicle passes a full technical inspection before joining our catalogue — you only ride in reliable cars."),
+  ("Chauffeurs certifiés", "Certified drivers"),
+  ("Professionnels formés, contrôlés et notés après chaque course. La discrétion et la courtoisie font partie du service.",
+   "Trained, vetted professionals rated after every ride. Discretion and courtesy are part of the service."),
+  ("Paiement 100 % sécurisé", "100% secure payment"),
+  ("Mobile Money, Orange Money ou carte bancaire : vos fonds sont conservés par la plateforme jusqu'à la bonne fin du trajet.",
+   "Mobile Money, Orange Money or bank card: your funds are held by the platform until the trip is properly completed."),
+  ("Tarifs transparents", "Transparent pricing"),
+  ("Le prix affiché est le prix payé : chauffeur, carburant urbain et assurance compris. Aucun frais caché, aucune surprise.",
+   "The price shown is the price paid: driver, city fuel and insurance included. No hidden fees, no surprises."),
+  ("Assistance 24/7", "24/7 assistance"),
+  ("Une équipe locale joignable jour et nuit, avant, pendant et après votre location — en français comme en anglais.",
+   "A local team reachable day and night, before, during and after your rental — in French and English."),
+  ("Flexibilité totale", "Total flexibility"),
+  ("De 3 heures à plusieurs semaines : nos formules s'adaptent à votre agenda, pas l'inverse.",
+   "From 3 hours to several weeks: our packages adapt to your schedule, not the other way round."),
+  ("Passagers et véhicule sont couverts pendant toute la durée de la location, sans supplément.",
+   "Passengers and vehicle are covered for the whole rental period, at no extra cost."),
+  ("Excellence reconnue", "Proven excellence"),
+  ("4,9/5 de moyenne sur plus de 3 400 locations réussies — la note de ceux qui nous font confiance chaque jour.",
+   "4.9/5 average across 3,400+ successful rentals — the rating of those who trust us every day."),
+  # Testimonials
+  ("Ils voyagent avec AutoLink Pro", "They travel with AutoLink Pro"),
+  ("Plus de 3 400 locations réussies — la preuve par l'expérience.", "3,400+ successful rentals — proof by experience."),
+  ("Réservation bouclée en cinq minutes pour un mariage à Bonapriso. Chauffeur ponctuel, voiture impeccable, invités impressionnés. Je recommande sans réserve.",
+   "Booking wrapped up in five minutes for a wedding in Bonapriso. Punctual driver, spotless car, impressed guests. I recommend it wholeheartedly."),
+  ("AutoLink Pro est devenu mon réflexe pour tous mes déplacements professionnels. Le paiement par Orange Money simplifie tout, et je connais le prix avant de monter.",
+   "AutoLink Pro has become my go-to for all business travel. Orange Money payment makes everything simple, and I know the price before getting in."),
+  ("Un trajet interurbain parfait : véhicule confortable, chauffeur prudent et tarif annoncé respecté au centime près. On voyage enfin l'esprit tranquille.",
+   "A perfect intercity trip: comfortable vehicle, careful driver and the quoted fare honoured to the last franc. Finally, travelling with peace of mind."),
+  # Partner CTA
+  ("Votre voiture dort au garage ?", "Is your car sitting in the garage?"),
+  ("Transformez-la en source de revenus.", "Turn it into a source of income."),
+  ("Confiez votre véhicule à AutoLink Pro : nous l'inspectons, le photographions, trouvons les clients et sécurisons chaque paiement. Vous touchez vos revenus après chaque course — sans lever le petit doigt.",
+   "Entrust your vehicle to AutoLink Pro: we inspect it, photograph it, find the clients and secure every payment. You receive your earnings after each ride — without lifting a finger."),
+  ("Revenus jusqu'à 400 000 FCFA/mois", "Earnings up to 400,000 FCFA/month"),
+  ("Véhicule assuré pendant toutes les locations", "Vehicle insured during every rental"),
+  ("Paiement sous 24h après chaque course", "Payment within 24h of each ride"),
+  ("Devenir partenaire", "Become a partner"),
+  # FAQ
+  ("Vos questions, nos réponses", "Your questions, our answers"),
+  ("Tout ce qu'il faut savoir avant de réserver votre véhicule avec chauffeur.", "Everything you need to know before booking your chauffeur-driven vehicle."),
+  ("Comment fonctionne la location de voiture avec chauffeur ?", "How does chauffeur-driven car rental work?"),
+  ("Vous choisissez votre véhicule, vos dates et votre trajet en ligne. Un chauffeur professionnel certifié AutoLink Pro vous prend en charge à l'heure convenue. Le chauffeur et le carburant urbain sont compris dans le tarif affiché — aucun supplément à prévoir.",
+   "You choose your vehicle, dates and trip online. A certified AutoLink Pro professional driver picks you up at the agreed time. Driver and city fuel are included in the displayed price — no extras to expect."),
+  ("Quels moyens de paiement acceptez-vous ?", "Which payment methods do you accept?"),
+  ("Nous acceptons MTN Mobile Money, Orange Money et les cartes bancaires. Votre paiement est sécurisé : les fonds sont conservés par la plateforme et ne sont reversés qu'après la bonne fin de votre trajet.",
+   "We accept MTN Mobile Money, Orange Money and bank cards. Your payment is secure: funds are held by the platform and only released once your trip is properly completed."),
+  ("Toutes les locations incluent-elles un chauffeur ?", "Do all rentals include a driver?"),
+  ("Oui. Chaque véhicule AutoLink Pro est loué avec un chauffeur professionnel, pour votre sécurité et votre confort. Choisissez le véhicule et les dates, nous nous occupons de tout le reste.",
+   "Yes. Every AutoLink Pro vehicle is rented with a professional driver, for your safety and comfort. Pick the vehicle and dates — we take care of everything else."),
+  ("Que se passe-t-il en cas de retard ou d'imprévu ?", "What happens in case of delay or the unexpected?"),
+  ("La modification est gratuite jusqu'à 15 minutes avant le départ. En cas de retard de votre part, les 30 premières minutes d'attente sont offertes. Notre assistance reste joignable 24h/24 et 7j/7.",
+   "Changes are free up to 15 minutes before departure. If you are late, the first 30 minutes of waiting are free. Our support remains reachable 24/7."),
+  ("Que couvre l'assurance incluse dans le prix ?", "What does the included insurance cover?"),
+  ("Toutes nos locations incluent une assurance responsabilité civile et une couverture passagers. Les locations longue durée bénéficient d'une assurance tous risques sans supplément.",
+   "All our rentals include liability insurance and passenger coverage. Long-term rentals get comprehensive insurance at no extra cost."),
+  ("Comment mettre mon véhicule en location sur AutoLink Pro ?", "How do I list my vehicle on AutoLink Pro?"),
+  ("Votre véhicule est en bon état ? Inscrivez-vous comme partenaire : notre équipe l'inspecte gratuitement, le photographie et le met en location. Vous êtes payé après chaque course, en toute transparence.",
+   "Is your vehicle in good condition? Sign up as a partner: our team inspects it for free, photographs it and lists it. You get paid after each ride, in full transparency."),
+  # Footer
+  ("La référence de la location de voiture avec chauffeur professionnel : véhicules vérifiés, tarifs transparents, paiement mobile sécurisé — disponible 24h/24 et 7j/7.",
+   "The reference for chauffeur-driven car rental: verified vehicles, transparent pricing, secure mobile payment — available 24/7."),
+  ("Télécharger l’application Android", "Download the Android app"),
+  ("Voir tout le catalogue", "See the full catalogue"),
+  ("Voir tous les véhicules", "See all vehicles"),
+  ("À partir de ", "From "),
+  ("/jour", "/day"),
+  ("Choisir", "Choose"),
+  ("Voir toutes nos gammes et le détail des tarifs →", "See all our ranges and price details →"),
+  ("Consulter le centre d'aide complet →", "Visit the full help centre →"),
+  ("OFFRE DE LANCEMENT", "LAUNCH OFFER"),
+  ("Réserver maintenant", "Book now"),
+]
+
+added = skipped = 0
+for fr, en in NEW:
+    if fr in d:
+        skipped += 1
+        continue
+    d[fr] = en
+    added += 1
+
+io.open(PATH, 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, indent=2) + '\n')
+print(f'{added} ajoutées, {skipped} déjà présentes — total {len(d)} clés')
