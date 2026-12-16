@@ -6,6 +6,7 @@ import { vehicleCover, mediaUrl } from '../../utils/media';
 import { getVehicleImage } from '../../utils/carImages';
 import { normalizeVehicle } from '../../utils/vehicleMeta';
 import VehicleCard from './VehicleCard';
+import Reveal from './Reveal';
 
 /* « Véhicules prêts à partir » — vraie flotte approuvée (max 4 cartes). */
 export default function Fleet() {
@@ -36,18 +37,22 @@ export default function Fleet() {
   return (
     <section id="vehicules" className="py-20 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
+        <Reveal className="text-center mb-12">
           <h2 className="text-2xl md:text-4xl font-black text-slate-700 mb-3">
             Véhicules prêts à partir
           </h2>
           <p className="text-slate-500 max-w-2xl mx-auto">
-            Une sélection de véhicules inspectés et disponibles dès aujourd'hui
-            à Douala et Yaoundé.
+            Une sélection actualisée de véhicules inspectés, assurés
+            et disponibles dès aujourd'hui dans votre ville.
           </p>
-        </div>
+        </Reveal>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {vehicles.map(v => <VehicleCard key={v.id} v={v} />)}
+          {vehicles.map((v, i) => (
+            <Reveal key={v.id} delay={i * 100} variant="scale">
+              <VehicleCard v={v} />
+            </Reveal>
+          ))}
         </div>
         {!loading && !vehicles.length && (
           <p className="text-center text-slate-400 text-sm">Aucun véhicule disponible pour le moment.</p>

@@ -2,18 +2,58 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { messagingAPI } from '../services/api';
 import useApiData from '../utils/useApiData';
+import { mediaUrl } from '../utils/media';
 
 const ini = (s) => (s || '?').split(' ').map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
 const hh = (iso) => (iso ? new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
-const ROLE_LABEL = { CLIENT: 'Client AutoLink', DRIVER: 'Chauffeur certifié AutoLink', OWNER: 'Propriétaire AutoLink', ADMIN: 'Support AutoLink' };
-const EMOJIS = ['😊', '😂', '😍', '👍', '🙏', '😉', '🔥', '❤️', '🎉', '😢', '😮', '🤝'];
-const FILTERS = [['', 'Tous'], ['CLIENT', 'Clients'], ['DRIVER', 'Chauffeurs'], ['OWNER', 'Propriétaires'], ['ADMIN', 'Support']];
+const ROLE_LABEL = { CLIENT: 'Client AutoLink', DRIVER: 'Chauffeur certifié AutoLink', OWNER: 'Propriétaire AutoLink', ADMIN: 'Support AutoLink', CONTROLLER: 'Contrôleur AutoLink' };
 
-// participants exclut déjà l'utilisateur courant côté API
-const convName = (c) => c.subject || c.title || c.name
-  || (c.participants || []).map((p) => p.name || p.username).filter(Boolean).join(', ')
-  || 'Conversation';
+/* Badge de certification officielle affiché à côté du nom de l'admin —
+   repère visuel "compte vérifié" façon WhatsApp/Instagram. */
+const isStaff = (c, p) => p?.role === 'ADMIN' || c?.kind === 'support';
+const VerifiedBadge = ({ size = 15 }) => (
+  <span className="material-symbols-outlined text-primary align-middle leading-none shrink-0"
+    style={{ fontSize: size, fontVariationSettings: "'FILL' 1" }}
+    title="Compte officiel AutoLink certifié">verified</span>
+);
+const EMOJIS = ['😊', '😂', '😍', '👍', '🙏', '😉', '🔥', '❤️', '🎉', '😢', '😮', '🤝'];
+const FILTERS = [['', 'Tous'], ['CLIENT', 'Clients'], ['DRIVER', 'Chauffeurs'], ['OWNER', 'Propriétaires'], ['CONTROLLER', 'Contrôleurs'], ['ADMIN', 'Support']];
+
+// participants exclut déjà l'utilisateur courant côté API. Pour les 'direct',
+// le subject contient les noms vus par le créateur (ex. "Brice Mballa") —
+// chaque destinataire y verrait son propre nom : on privilégie participants.
+const convName = (c) => {
+  const names = (c.participants || []).map((p) => p.name || p.username).filter(Boolean).join(', ');
+  if (c.kind === 'direct') return names || c.subject || 'Conversation';
+  return c.subject || c.title || c.name || names || 'Conversation';
+};
 const other = (c) => (c.participants || [])[0] || null;
+
+/* Extensions affichables nativement par le navigateur ; tout le reste
+ * (docx, xlsx, zip…) est servi en téléchargement par le backend. */
+const PREVIEWABLE = ['.pdf', '.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg', '.txt'];
+const attExt = (u) => { const n = String(u).split('?')[0]; return n.slice(n.lastIndexOf('.')).toLowerCase(); };
+const attName = (u) => decodeURIComponent(String(u).split('?')[0].split('/').pop() || 'Pièce jointe');
+const attIcon = (ext) => {
+  if (['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp', '.svg'].includes(ext)) return 'image';
+  if (ext === '.pdf') return 'picture_as_pdf';
+  if (['.doc', '.docx'].includes(ext)) return 'article';
+  if (['.xls', '.xlsx', '.csv'].includes(ext)) return 'table';
+  return 'description';
+};
+const AttachmentLink = ({ url, mine }) => {
+  const ext = attExt(url);
+  const preview = PREVIEWABLE.includes(ext);
+  return (
+    <a href={url} target={preview ? '_blank' : undefined} rel="noreferrer"
+      download={preview ? undefined : attName(url)}
+      className={`flex items-center gap-2 mt-1.5 px-2.5 py-2 rounded-xl transition-colors ${mine ? 'bg-white/15 hover:bg-white/25' : 'bg-surface-container-high hover:bg-surface-container-highest'}`}>
+      <span className="material-symbols-outlined text-[22px] shrink-0">{attIcon(ext)}</span>
+      <span className="flex-1 min-w-0 font-label-sm truncate">{attName(url)}</span>
+      <span className="material-symbols-outlined text-[16px] shrink-0 opacity-80">{preview ? 'open_in_new' : 'download'}</span>
+    </a>
+  );
+};
 
 /* UI messagerie complète (conversations, messages, pièces jointes, nouvel
  * échange) — partagée entre les espaces client, propriétaire, chauffeur et
@@ -45,6 +85,10 @@ export default function MessagingUI({ scope, basePath = '/messages', isAdmin = f
   const peer = activeConv ? other(activeConv) : null;
   const name = activeConv ? convName(activeConv) : '';
   const unread = convs.reduce((a, c) => a + (c.unread_count || 0), 0);
+  // scope='all' (admin) : les conversations des autres utilisateurs sont
+  // lisibles — il faut le repasser à chaque appel sinon le backend filtre
+  // sur participants=admin et renvoie 404 pour les fils où il n'est pas.
+  const scopeParams = scope === 'all' ? { scope: 'all' } : undefined;
 
   useEffect(() => {
     const wanted = Number(params.get('conv'));
@@ -54,30 +98,30 @@ export default function MessagingUI({ scope, basePath = '/messages', isAdmin = f
 
   useEffect(() => {
     if (!active) return undefined;
-    messagingAPI.messages(active)
+    messagingAPI.messages(active, scopeParams)
       .then(({ data: d }) => setMsgs(Array.isArray(d) ? d : d?.results || []))
       .catch(() => setMsgs([]));
     return undefined;
-  }, [active]);
+  }, [active, scope]); // eslint-disable-line
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [msgs]);
 
   const refresh = () => {
     messagingAPI.conversations(scope === 'all' ? { scope: 'all' } : undefined)
       .then(({ data: d }) => setConvs(d?.results || d || [])).catch(() => {});
-    if (active) messagingAPI.messages(active).then(({ data: d }) => setMsgs(Array.isArray(d) ? d : d?.results || [])).catch(() => {});
+    if (active) messagingAPI.messages(active, scopeParams).then(({ data: d }) => setMsgs(Array.isArray(d) ? d : d?.results || [])).catch(() => {});
   };
   const send = () => {
     const content = text.trim();
     if (!content || !active) return;
-    messagingAPI.send(active, { content }).then(() => { setText(''); refresh(); }).catch(() => {});
+    messagingAPI.send(active, { content }, scopeParams).then(() => { setText(''); refresh(); }).catch(() => {});
   };
   const sendFiles = (files) => {
     if (!active || !files?.length) return;
     [...files].reduce((p, f) => p.then(() => {
       const fd = new FormData();
       fd.append('attachment', f); fd.append('content', f.name);
-      return messagingAPI.send(active, fd).catch(() => {});
+      return messagingAPI.send(active, fd, scopeParams).catch(() => {});
     }), Promise.resolve()).then(refresh);
   };
   const loadUsers = (q, r) => messagingAPI.users({ search: q, role: r }).then((res) => setUsers(res.data || [])).catch(() => setUsers([]));
@@ -121,9 +165,11 @@ export default function MessagingUI({ scope, basePath = '/messages', isAdmin = f
             {filtered.map((c) => (
               <button key={c.id} type="button" onClick={() => setActive(c.id)}
                 className={`w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all ${active === c.id ? 'bg-surface-container-high' : 'hover:bg-surface-container-low'}`}>
-                <span className="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-[14px] shrink-0">{ini(convName(c))}</span>
+                {other(c)?.avatar
+                  ? <img src={mediaUrl(other(c).avatar)} alt="" className="w-11 h-11 rounded-full object-cover shrink-0" />
+                  : <span className="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-[14px] shrink-0">{ini(convName(c))}</span>}
                 <span className="flex-1 min-w-0">
-                  <span className="flex justify-between"><span className="font-label-md text-label-md font-bold text-on-surface truncate">{convName(c)}</span>
+                  <span className="flex justify-between"><span className="font-label-md text-label-md font-bold text-on-surface truncate">{convName(c)}{isStaff(c, other(c)) && <> <VerifiedBadge /></>}</span>
                     <span className="font-label-sm text-[10px] text-primary font-bold shrink-0">{hh(c.last_message?.created_at || c.updated_at)}</span></span>
                   {c.booking_label && <span className="block font-label-sm text-[10px] text-on-surface-variant truncate"><span className="material-symbols-outlined text-[11px] align-middle">directions_car</span> {c.booking_label}</span>}
                   <span className="block font-body-sm text-body-sm text-on-surface-variant truncate">{c.last_message?.content || ''}</span>
@@ -143,10 +189,13 @@ export default function MessagingUI({ scope, basePath = '/messages', isAdmin = f
                 <button type="button" onClick={() => setActive(null)} className="lg:hidden w-9 h-9 rounded-xl hover:bg-surface-container-high text-on-surface flex items-center justify-center shrink-0" title="Retour">
                   <span className="material-symbols-outlined text-[20px]">arrow_back</span>
                 </button>
-                <span className="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold shrink-0">{ini(name)}</span>
+                {peer?.avatar
+                  ? <img src={mediaUrl(peer.avatar)} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />
+                  : <span className="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold shrink-0">{ini(name)}</span>}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-headline-sm text-headline-sm font-bold text-on-surface truncate">{name}</span>
+                    {isStaff(activeConv, peer) && <VerifiedBadge size={18} />}
                     <span className="px-2 py-0.5 rounded-full bg-primary-fixed text-primary text-[10px] font-bold">{ROLE_LABEL[peer?.role] || (activeConv.kind === 'support' ? 'Support AutoLink' : 'Contact')}</span>
                   </div>
                   {peer?.phone && <p className="font-body-sm text-[12px] text-on-surface-variant"><span className="material-symbols-outlined text-[13px] align-middle">call</span> {peer.phone}</p>}
@@ -166,7 +215,7 @@ export default function MessagingUI({ scope, basePath = '/messages', isAdmin = f
                       <div className={`max-w-[75%] px-3.5 py-2.5 rounded-2xl shadow-sm font-body-md text-body-md ${mine ? 'bg-primary text-on-primary rounded-br-sm' : 'bg-surface-container-low text-on-surface rounded-bl-sm'}`}>
                         {!mine && <span className="block font-label-sm text-[11px] font-bold opacity-70">{m.sender_name || ''}</span>}
                         {m.content && <span className="whitespace-pre-wrap break-words">{m.content}</span>}
-                        {m.attachment && <a href={m.attachment} target="_blank" rel="noreferrer" className="block mt-1 underline font-label-sm">{String(m.attachment).split('/').pop() || 'Pièce jointe'}</a>}
+                        {m.attachment && <AttachmentLink url={m.attachment} mine={mine} />}
                         <span className={`block text-right font-label-sm text-[10px] mt-1 ${mine ? 'opacity-70' : 'text-outline'}`}>{hh(m.created_at)}</span>
                       </div>
                     </div>
@@ -219,10 +268,10 @@ export default function MessagingUI({ scope, basePath = '/messages', isAdmin = f
                 return (
                   <button key={u.id} type="button" onClick={() => setPicked((p) => (on ? p.filter((x) => x !== u.id) : [...p, u.id]))}
                     className={`flex items-center gap-3 p-2.5 rounded-xl text-left ${on ? 'bg-primary/10 ring-1 ring-primary' : 'hover:bg-surface-container-low'}`}>
-                    {u.photo ? <img src={u.photo} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
+                    {(u.photo || u.avatar) ? <img src={mediaUrl(u.photo || u.avatar)} alt="" className="w-9 h-9 rounded-full object-cover shrink-0" />
                       : <span className="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold text-[13px] shrink-0">{ini(u.name)}</span>}
                     <span className="min-w-0 flex-1">
-                      <span className="block font-label-md text-label-md font-semibold text-on-surface truncate">{u.name}</span>
+                      <span className="block font-label-md text-label-md font-semibold text-on-surface truncate">{u.name}{u.role === 'ADMIN' && <> <VerifiedBadge size={13} /></>}</span>
                       <span className="block font-body-sm text-[11px] text-on-surface-variant truncate">{u.email} · {u.role}</span>
                     </span>
                     {on && <span className="material-symbols-outlined text-primary text-[18px]">check_circle</span>}

@@ -6,7 +6,7 @@ const fmt = n => Math.round(Number(n || 0)).toLocaleString((localStorage.getItem
 const METHODS = [
   { id: 'mtn',    icon: Smartphone, name: 'MTN MoMo',       sub: '+237 670 ·· ·· 90 — Marc T.', badge: 'Compte vérifié' },
   { id: 'orange', icon: Smartphone, name: 'Orange Money',   sub: '+237 699 ·· ·· 34 — Marc T.', badge: 'Actif (Tier 2)' },
-  { id: 'uba',    icon: Landmark,   name: 'UBA Cameroun',   sub: 'RIB 0400 1300 1304 — MARC T.', badge: 'Virement 24 h' },
+  { id: 'uba',    icon: Landmark,   name: 'UBA',   sub: 'RIB 0400 1300 1304 — MARC T.', badge: 'Virement 24 h' },
 ];
 
 const STEPS = ['Méthode', 'Montant', 'Confirmation'];

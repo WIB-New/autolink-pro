@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import {
   PublicNavbar, Hero, Standings, Fleet, Formules, Steps,
-  Why, StatsBand, Testimonials, PartnerCta, DriverCta, Faq, Footer,
+  Why, StatsBand, Testimonials, PartnerCta, Faq, Footer,
 } from '../components/landing';
 
 /* Page d'accueil — composition des sections réutilisables
@@ -29,7 +29,6 @@ export default function Landing() {
       <StatsBand />
       <Testimonials />
       <PartnerCta />
-      <DriverCta />
       <Faq />
       <Footer />
     </div>

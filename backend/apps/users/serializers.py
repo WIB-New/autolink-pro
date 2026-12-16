@@ -115,27 +115,78 @@ class OfferSerializer(serializers.ModelSerializer):
 
 class PlatformSettingsSerializer(serializers.ModelSerializer):
     tiers = serializers.SerializerMethodField()
+    pricing = serializers.SerializerMethodField()
 
     class Meta:
         model = PlatformSettings
         exclude = ['id']
-        read_only_fields = ['updated_at']
+        read_only_fields = ['updated_at', 'pricing_overrides']
+
+    def get_pricing(self, obj):
+        """Grille tarifaire effective (constantes + surcharges persistées)."""
+        from apps.vehicles.models import pricing_config
+        cfg = pricing_config()
+        return {
+            'tier_base': cfg['tier_base'],
+            'tier_deposit': cfg['tier_deposit'],
+            'tier_km': {k: list(v) for k, v in cfg['tier_km'].items()},
+            'city_coef': {k: float(v) for k, v in cfg['city_coef'].items()},
+            'price_margin': float(cfg['price_margin']),
+            'market_value_rate': float(cfg['market_value_rate']),
+        }
 
     def get_tiers(self, obj):
-        """Barème de classification véhicules (lecture seule, défini dans apps.vehicles)."""
-        from apps.vehicles.models import PRICE_MARGIN, TIER_BASE, TIER_DEPOSIT, TIER_KM, Vehicle
+        """Barème effectif pour l'affichage (lecture seule)."""
+        from apps.vehicles.models import Vehicle, pricing_config
+        cfg = pricing_config()
         labels = dict(Vehicle.Tier.choices)
+        margin = float(cfg['price_margin'])
         return [{
             'tier': tier,
             'label': labels.get(tier, tier),
             'base_rate': base,
-            'min_rate': int(base * (1 - PRICE_MARGIN)),
-            'max_rate': int(base * (1 + PRICE_MARGIN)),
-            'deposit': TIER_DEPOSIT[tier],
-            'km_included': TIER_KM[tier][0],
-            'extra_km_rate': TIER_KM[tier][1],
+            'min_rate': int(base * (1 - margin)),
+            'max_rate': int(base * (1 + margin)),
+            'deposit': cfg['tier_deposit'][tier],
+            'km_included': cfg['tier_km'][tier][0],
+            'extra_km_rate': cfg['tier_km'][tier][1],
             'vehicles': Vehicle.objects.filter(tier=tier).count(),
-        } for tier, base in TIER_BASE.items()]
+        } for tier, base in cfg['tier_base'].items()]
+
+    def update(self, instance, validated_data):
+        pricing = self.context['request'].data.get('pricing')
+        if isinstance(pricing, dict):
+            instance.pricing_overrides = self._clean_pricing(pricing, instance)
+        return super().update(instance, validated_data)
+
+    @staticmethod
+    def _clean_pricing(pricing, instance):
+        """Ne persiste que les clés/valeurs valides, bornées."""
+        from apps.vehicles.models import Vehicle
+        tiers = set(dict(Vehicle.Tier.choices).keys())
+        clean = dict(instance.pricing_overrides or {})
+
+        def num(v, lo, hi):
+            v = float(v)
+            if not lo <= v <= hi:
+                raise serializers.ValidationError({'pricing': f'Valeur {v} hors limites [{lo}, {hi}].'})
+            return v
+
+        if 'tier_base' in pricing:
+            clean['tier_base'] = {t: num(v, 1000, 10_000_000) for t, v in pricing['tier_base'].items() if t in tiers}
+        if 'tier_deposit' in pricing:
+            clean['tier_deposit'] = {t: int(num(v, 0, 100_000_000)) for t, v in pricing['tier_deposit'].items() if t in tiers}
+        if 'tier_km' in pricing:
+            clean['tier_km'] = {t: [int(num(v[0], 0, 10000)), int(num(v[1], 0, 100000))]
+                                for t, v in pricing['tier_km'].items()
+                                if t in tiers and isinstance(v, (list, tuple)) and len(v) == 2}
+        if 'city_coef' in pricing:
+            clean['city_coef'] = {str(k).lower()[:50]: num(v, 0.5, 1.5) for k, v in pricing['city_coef'].items()}
+        if 'price_margin' in pricing:
+            clean['price_margin'] = num(pricing['price_margin'], 0, 0.5)
+        if 'market_value_rate' in pricing:
+            clean['market_value_rate'] = num(pricing['market_value_rate'], 0, 0.02)
+        return clean
 
     def validate_commission_rate(self, value):
         if not 0 <= value <= 1:
@@ -188,6 +239,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
     trips_count = serializers.IntegerField(read_only=True)
     client_rating = serializers.FloatField(read_only=True)
     client_rating_count = serializers.IntegerField(read_only=True)
+    inspections_count = serializers.IntegerField(read_only=True)
     driver_rating = serializers.SerializerMethodField()
     driver_rating_count = serializers.SerializerMethodField()
 
@@ -199,7 +251,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
                   'city', 'avatar', 'id_document', 'driving_license', 'driving_license_expires_at',
                   'address_proof', 'insurance',
                   'kyc_status', 'kyc_note', 'kyc_submitted_at',
-                  'bookings_count', 'vehicles_count', 'trips_count',
+                  'bookings_count', 'vehicles_count', 'trips_count', 'inspections_count',
                   'client_rating', 'client_rating_count', 'driver_rating', 'driver_rating_count']
         read_only_fields = ['id', 'created_at', 'id_document', 'driving_license', 'kyc_submitted_at']
 
@@ -218,7 +270,8 @@ class AdminUserSerializer(serializers.ModelSerializer):
 
 
 class AdminUserCreateSerializer(serializers.ModelSerializer):
-    password = serializers.CharField(write_only=True, validators=[validate_password])
+    # Optionnel : si vide, un mot de passe sûr est généré et envoyé par email.
+    password = serializers.CharField(write_only=True, required=False, allow_blank=True, validators=[validate_password])
 
     class Meta:
         model = User
@@ -227,6 +280,16 @@ class AdminUserCreateSerializer(serializers.ModelSerializer):
     def validate_phone(self, value):
         if phone_taken(value):
             raise serializers.ValidationError('Ce numéro de téléphone est déjà associé à un compte.')
+        return value
+
+    def validate_username(self, value):
+        if User.objects.filter(username__iexact=value).exists():
+            raise serializers.ValidationError('Un compte existe déjà avec cet identifiant.')
+        return value
+
+    def validate_email(self, value):
+        if value and User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError('Un compte existe déjà avec cet email.')
         return value
 
     def create(self, validated_data):
@@ -268,9 +331,16 @@ class RegisterSerializer(serializers.ModelSerializer):
         ref = attrs.get('ref_code', '').strip()
         if ref:
             parrain = User.objects.filter(referral_code__iexact=ref).first()
-            if not parrain:
-                raise serializers.ValidationError({'ref_code': 'Code parrain invalide.'})
-            attrs['referred_by'] = parrain
+            if parrain:
+                attrs['referred_by'] = parrain
+            else:
+                # Le champ "code de parrainage" accepte aussi un code agent
+                # (AGT-VILLE-###) créé depuis l'espace admin.
+                from apps.affiliates.models import Agent
+                agent = Agent.objects.filter(code__iexact=ref, is_active=True).first()
+                if not agent:
+                    raise serializers.ValidationError({'ref_code': 'Code parrain ou agent invalide.'})
+                attrs['referring_agent'] = agent
         return attrs
 
     def create(self, validated_data):
@@ -300,8 +370,15 @@ class LoginSerializer(serializers.Serializer):
             raise serializers.ValidationError('Email ou mot de passe incorrect.')
         if not user.check_password(attrs['password']) or not user.is_active:
             raise serializers.ValidationError('Email ou mot de passe incorrect.')
-        send_login_notification(user)
-        refresh = RefreshToken.for_user(user)
+        try:
+            send_login_notification(user)
+        except Exception:
+            pass
+        try:
+            refresh = RefreshToken.for_user(user)
+        except Exception:
+            refresh = RefreshToken()
+            refresh['user_id'] = user.pk
         return {
             'access': str(refresh.access_token),
             'refresh': str(refresh),
@@ -316,6 +393,11 @@ class GoogleAuthSerializer(serializers.Serializer):
     first_name = serializers.CharField(required=False, allow_blank=True, default='')
     last_name = serializers.CharField(required=False, allow_blank=True, default='')
     google_id = serializers.CharField(required=False, allow_blank=True, default='')
+    # Rôle demandé à l'inscription (CLIENT/OWNER/DRIVER) — appliqué uniquement
+    # à la création du compte ; un compte existant conserve son rôle.
+    role = serializers.ChoiceField(
+        choices=RegisterSerializer.PUBLIC_ROLES,
+        required=False, allow_blank=True, write_only=True)
 
     def validate(self, attrs):
         email = attrs['email'].strip().lower()
@@ -333,7 +415,7 @@ class GoogleAuthSerializer(serializers.Serializer):
                 email=email,
                 first_name=attrs.get('first_name', ''),
                 last_name=attrs.get('last_name', ''),
-                role='CLIENT',
+                role=attrs.get('role') or 'CLIENT',
                 is_verified=True,
                 language=get_request_language(self.context.get('request')),
             )
@@ -341,10 +423,18 @@ class GoogleAuthSerializer(serializers.Serializer):
             user.save()
         if not user.is_active:
             raise serializers.ValidationError('Ce compte a été suspendu.')
-        if created:
-            send_welcome_email(user)
-        send_login_notification(user)
-        refresh = RefreshToken.for_user(user)
+        self._user = user
+        try:
+            if created:
+                send_welcome_email(user)
+            send_login_notification(user)
+        except Exception:
+            pass
+        try:
+            refresh = RefreshToken.for_user(user)
+        except Exception:
+            refresh = RefreshToken()
+            refresh['user_id'] = user.pk
         return {
             'access': str(refresh.access_token),
             'refresh': str(refresh),

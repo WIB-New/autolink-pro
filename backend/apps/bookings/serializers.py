@@ -36,7 +36,10 @@ class BookingSerializer(serializers.ModelSerializer):
                             'driver_fee', 'delivery_fee', 'terms_accepted_at', 'debit_authorized_at', 'terms_version',
                             'commission_amount', 'owner_amount', 'discount_percent',
                             'deposit_amount',
-                            'dispute_reason', 'dispute_opened_at', 'driver_response',
+                            'dispute_reason', 'dispute_opened_at',
+                            'dispute_owner_response', 'dispute_owner_responded_at',
+                            'dispute_decision', 'dispute_resolution_note',
+                            'dispute_resolved_at', 'driver_response',
                             'owner_response', 'owner_responded_at',
                             'created_at', 'updated_at']
 
@@ -78,6 +81,10 @@ class BookingSerializer(serializers.ModelSerializer):
             errors = {field: 'Votre accord est obligatoire.' for field in ('terms_accepted', 'debit_authorized') if not attrs.get(field)}
             if errors:
                 raise serializers.ValidationError(errors)
+        vehicle = attrs.get('vehicle', getattr(self.instance, 'vehicle', None))
+        if vehicle and start and end and (not self.instance or {'vehicle', 'start_date', 'end_date'} & attrs.keys()):
+            if vehicle.unavailable_periods.filter(start_date__lte=end, end_date__gte=start).exists():
+                raise serializers.ValidationError({'vehicle': 'Le propriétaire a bloqué ce véhicule sur cette période.'})
         return attrs
 
     def create(self, validated_data):

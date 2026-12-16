@@ -13,7 +13,7 @@ export default function HowHero() {
           <span className="inline-block bg-teal-600 text-white text-[11px] font-black uppercase tracking-widest px-4 py-1.5 rounded-full mb-5">
             Comment ça marche
           </span>
-          <h1 className="text-4xl md:text-5xl font-black text-slate-900 leading-tight mb-5">
+          <h1 className="text-4xl md:text-5xl font-black text-slate-900 leading-tight mb-5 animate-fade-in-up">
             Louer en toute sérénité à <span className="text-teal-600">Douala et Yaoundé</span>
           </h1>
           <p className="text-slate-500 text-lg leading-relaxed mb-8 max-w-xl">

@@ -280,10 +280,10 @@ export default function DesignPage({ html, links = {}, modalHtml = null, role = 
         menu.className = 'dp-ctx-menu absolute right-0 z-[90] w-56 bg-surface-container-lowest rounded-xl shadow-elevation-3 border border-outline-variant/30 py-1.5';
         menu.style.top = 'calc(100% + 6px)';
         const opts = [
-          ['visibility', role === 'driver' ? 'Voir la course' : 'Voir le dossier', role === 'driver' ? '/driver/dashboard' : '/client/bookings/1'],
-          ['chat_bubble', 'Ouvrir la conversation', role === 'driver' ? '/driver/messages' : '/messages'],
+          ['visibility', 'Voir mes réservations', '/client/bookings'],
+          ['chat_bubble', 'Ouvrir la conversation', '/messages'],
           ['archive', 'Archiver le dossier', null],
-          ['flag', 'Signaler un problème', '/help'],
+          ['flag', 'Signaler un problème', '/client/help'],
         ];
         opts.forEach(([ic, label, to]) => {
           const b = document.createElement('button');
@@ -380,12 +380,23 @@ export default function DesignPage({ html, links = {}, modalHtml = null, role = 
       cleanups.push(() => customInput.removeEventListener('input', handler));
     }
 
-    // 5) Suppression de favoris + badge
+    // 5) Suppression de favoris + badge — DELETE API réel : la carte ne
+    // disparaît qu'après le 204, sinon elle reviendrait au prochain chargement.
     root.querySelectorAll('.remove-fav-btn, [data-remove-id]').forEach((btn) => {
-      on(btn, (e) => {
+      on(btn, async (e) => {
         e.stopPropagation();
         const card = btn.closest('.fav-card, article');
-        if (!card) return;
+        const id = btn.dataset.removeId || card?.dataset.cardId;
+        if (!card || !id || btn.disabled) return;
+        btn.disabled = true;
+        try {
+          const { vehiclesAPI } = await import('../services/api');
+          await vehiclesAPI.removeFavorite(id);
+        } catch (_) {
+          btn.disabled = false;
+          alert('La suppression a échoué — le véhicule reste dans vos favoris.');
+          return;
+        }
         card.style.transition = 'all .25s ease';
         card.style.opacity = '0';
         card.style.transform = 'scale(0.95)';

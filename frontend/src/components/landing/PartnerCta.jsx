@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle, Car, ThumbsUp, Zap } from 'lucide-react';
+import Reveal from './Reveal';
 
 /* CTA partenaire — « Votre voiture dort au garage ? » */
 export default function PartnerCta() {
@@ -12,18 +13,18 @@ export default function PartnerCta() {
         <div className="bg-white rounded-3xl px-8 py-14 lg:px-16 grid lg:grid-cols-2 gap-10 items-center overflow-hidden relative">
           <div className="absolute -right-24 -top-24 w-72 h-72 bg-teal-600/20 rounded-full blur-3xl" />
           <div className="absolute -left-16 -bottom-16 w-56 h-56 bg-teal-600/10 rounded-full blur-3xl" />
-          <div className="relative">
+          <Reveal className="relative">
             <h2 className="text-2xl md:text-2xl font-black text-black mb-4 leading-tight">
               Votre voiture dort au garage ?<br />
-              <span className="text-teal-400">Faites-la travailler en toute sécurité.</span>
+              <span className="text-teal-400">Transformez-la en source de revenus.</span>
             </h2>
             <p className="text-slate-400 leading-relaxed mb-6 max-w-lg">
-              Rejoignez AutoLink Pro en tant que partenaire : nous vérifions votre
-              véhicule, trouvons les clients et sécurisons chaque paiement.
-              Vous êtes payé après chaque course.
+              Confiez votre véhicule à AutoLink Pro : nous l'inspectons, le photographions,
+              trouvons les clients et sécurisons chaque paiement. Vous touchez vos revenus
+              après chaque course — sans lever le petit doigt.
             </p>
             <ul className="space-y-2.5 mb-8">
-              {['Revenus jusqu\'à 400 000 FCFA/mois', 'Véhicule assuré pendant les locations', 'Paiement sous 24h après chaque course'].map(f => (
+              {['Revenus jusqu\'à 400 000 FCFA/mois', 'Véhicule assuré pendant toutes les locations', 'Paiement sous 24h après chaque course'].map(f => (
                 <li key={f} className="flex items-center gap-2.5 text-sm text-slate-400">
                   <CheckCircle size={16} className="text-teal-400 shrink-0" />
                   {f}
@@ -31,10 +32,10 @@ export default function PartnerCta() {
               ))}
             </ul>
             <button onClick={() => navigate('/devenir-proprietaire')}
-              className="inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-white font-bold py-3.5 px-8 rounded-xl transition-colors shadow-lg text-sm">
+              className="btn-shine inline-flex items-center gap-2 bg-teal-500 hover:bg-teal-400 text-white font-bold py-3.5 px-8 rounded-xl transition-all duration-300 shadow-lg hover:shadow-teal-500/30 hover:-translate-y-0.5 text-sm">
               Devenir partenaire <ArrowRight size={16} />
             </button>
-          </div>
+          </Reveal>
           <div className="relative hidden lg:flex flex-col gap-4">
             {[
               { icon: Car,      t: 'Véhicule inspecté en 50 points', s: 'Gratuit et sans engagement' },

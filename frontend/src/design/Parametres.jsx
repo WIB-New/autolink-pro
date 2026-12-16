@@ -73,6 +73,27 @@ export default function Parametres({ role = 'client' }) {
   const [sessList, setSessList] = useState([]);
   const [sessBusy, setSessBusy] = useState(false);
   const [sessErr, setSessErr] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+
+  const exportData = async () => {
+    setExporting(true); setExportError('');
+    try {
+      const res = await usersAPI.exportData();
+      const url = URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `autolink-mes-donnees-${new Date().toISOString().slice(0, 10)}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      setExportError("L'export a échoué — réessayez dans un instant.");
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const parseAgent = (ua = '') => {
     const b = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Navigateur';
@@ -117,7 +138,7 @@ export default function Parametres({ role = 'client' }) {
         <div className="flex flex-col gap-space-xs">
           <span className="font-label-sm text-label-sm uppercase tracking-wider text-primary font-bold">Compte &amp; Application</span>
           <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight">Paramètres</h1>
-          <p className="font-body-md text-body-md text-on-surface-variant">Préférences de votre espace client — données d'exemple, aucune synchronisation serveur.</p>
+          <p className="font-body-md text-body-md text-on-surface-variant">{role === 'controller' ? 'Préférences de votre espace contrôleur.' : role === 'owner' ? 'Préférences de votre espace propriétaire.' : role === 'driver' ? 'Préférences de votre espace chauffeur.' : 'Préférences de votre espace client.'}</p>
         </div>
 
         <section className="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md">
@@ -130,9 +151,11 @@ export default function Parametres({ role = 'client' }) {
           <Row icon="payments" title="Devise" desc="Franc CFA zone CEMAC">
             <span className="font-label-md text-label-md font-bold text-on-surface">FCFA (XAF)</span>
           </Row>
-          <Row icon="location_on" title="Ville de prédilection" desc="Pré-remplie lors des recherches">
-            <div className="flex gap-1"><Opt label="Douala" active={city === 'douala'} onClick={() => setCity('douala')} /><Opt label="Yaoundé" active={city === 'yaounde'} onClick={() => setCity('yaounde')} /></div>
-          </Row>
+          {role !== 'controller' && (
+            <Row icon="location_on" title="Ville de prédilection" desc="Pré-remplie lors des recherches">
+              <div className="flex gap-1"><Opt label="Douala" active={city === 'douala'} onClick={() => setCity('douala')} /><Opt label="Yaoundé" active={city === 'yaounde'} onClick={() => setCity('yaounde')} /></div>
+            </Row>
+          )}
           <Row icon="dark_mode" title="Mode sombre" desc="Thème de l'interface">
             <Toggle on={dark} setOn={toggleDark} />
           </Row>
@@ -167,11 +190,16 @@ export default function Parametres({ role = 'client' }) {
             <span className="material-symbols-outlined text-tertiary text-[20px]">download</span> Données personnelles
           </h2>
           <Row icon="folder_shared" title="Exporter mes données (CEMAC)" desc="Historique réservations, factures et documents">
-            <button type="button" className="px-3.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-colors" onClick={() => window.print()}>PDF</button>
+            <button type="button" disabled={exporting} className="px-3.5 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md transition-colors disabled:opacity-50" onClick={exportData}>
+              {exporting ? 'Export…' : 'PDF'}
+            </button>
           </Row>
-          <Row icon="delete_forever" title="Supprimer mon compte" desc="Irréversible — exportez vos données d'abord">
-            <button type="button" className="px-3.5 py-1.5 rounded-lg bg-error-container text-error hover:bg-error hover:text-on-error font-label-md text-label-md font-semibold transition-colors" onClick={save}>Supprimer</button>
-          </Row>
+          {exportError && <p className="font-label-md text-label-md text-error">{exportError}</p>}
+          {role !== 'controller' && (
+            <Row icon="delete_forever" title="Supprimer mon compte" desc="Irréversible — exportez vos données d'abord">
+              <button type="button" className="px-3.5 py-1.5 rounded-lg bg-error-container text-error hover:bg-error hover:text-on-error font-label-md text-label-md font-semibold transition-colors" onClick={save}>Supprimer</button>
+            </Row>
+          )}
         </section>
 
         <div className="flex items-center justify-between">

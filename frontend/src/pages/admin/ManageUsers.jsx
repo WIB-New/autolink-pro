@@ -43,7 +43,7 @@ export default function ManageUsers() {
     DRIVER: users.filter(u => u.role === 'DRIVER' && u.is_active).length,
   };
 
-  const detailPath = (u) => u.role === 'CLIENT' ? `/admin/clients/${u.id}` : u.role === 'OWNER' ? `/admin/partenaires/${u.id}` : u.role === 'DRIVER' ? '/admin/drivers' : null;
+  const detailPath = (u) => u.role === 'CLIENT' ? `/admin/clients/${u.id}` : u.role === 'OWNER' ? `/admin/partenaires/${u.id}` : null;
 
   const toggleActive = async (u) => {
     const suspend = u.is_active;

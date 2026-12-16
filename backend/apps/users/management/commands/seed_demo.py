@@ -1,6 +1,5 @@
 import json
 import os
-import secrets
 
 from decouple import config
 from django.conf import settings
@@ -15,8 +14,22 @@ from apps.vehicles.models import Vehicle
 # Identifiants du super admin — configurables via les variables
 # d'environnement Dokploy (ADMIN_USERNAME / ADMIN_EMAIL / ADMIN_PASSWORD).
 ADMIN_USERNAME = config('ADMIN_USERNAME', default='admin')
-ADMIN_EMAIL = config('ADMIN_EMAIL', default='admin@autolink.com')
+ADMIN_EMAIL = config('ADMIN_EMAIL', default='demo.admin@autolink.com')
 ADMIN_PASSWORD = config('ADMIN_PASSWORD', default='')
+# Mot de passe de démonstration quand ADMIN_PASSWORD n'est pas défini —
+# identifiants documentés, à changer depuis le profil admin si besoin.
+ADMIN_DEFAULT_PASSWORD = 'Demo2026!'
+
+# Propriétaire de la flotte plateforme — les véhicules seedés et tous ceux
+# encore rattachés à un compte ADMIN lui sont réassignés pour que la flotte
+# soit gérable depuis l'espace propriétaire. Identifiants configurables via
+# OWNER_USERNAME / OWNER_EMAIL / OWNER_PASSWORD dans Dokploy.
+OWNER_USERNAME = config('OWNER_USERNAME', default='proprietaire')
+OWNER_EMAIL = config('OWNER_EMAIL', default='proprietaire@autolink.cm')
+OWNER_PASSWORD = config('OWNER_PASSWORD', default='')
+# Mot de passe de démonstration quand OWNER_PASSWORD n'est pas défini —
+# identifiants documentés, à changer depuis le profil propriétaire si besoin.
+OWNER_DEFAULT_PASSWORD = 'Autolink2026!'
 
 # Anciens comptes démo — supprimés au démarrage : en production, chaque
 # utilisateur doit être une personne réelle enregistrée via le site/l'app.
@@ -26,7 +39,7 @@ DEMO_IDENTITIES = [
     'driver3@autolink.com', 'owner@autolink.com', 'controller@autolink.com',
 ]
 
-# 60+ véhicules réels parmi les plus utilisés au Cameroun
+# 60+ véhicules réels parmi les plus utilisés sur le marché
 # La catégorie (tier) est ATTRIBUÉE AUTOMATIQUEMENT par le barème objectif :
 # marque/modèle + année + kilométrage + état + valeur marchande.
 # `tier` passé ici = catégorie attendue (vérification) ; le modèle recalcule.
@@ -155,18 +168,11 @@ class Command(BaseCommand):
             ),
         )
         if created:
-            if ADMIN_PASSWORD:
-                admin.set_password(ADMIN_PASSWORD)
-            else:
-                generated = secrets.token_urlsafe(16)
-                admin.set_password(generated)
-                self.stdout.write(self.style.WARNING(
-                    f'ADMIN_PASSWORD non défini — mot de passe généré : {generated}\n'
-                    'Définissez ADMIN_PASSWORD dans Dokploy puis redéployez.'))
+            admin.set_password(ADMIN_PASSWORD or ADMIN_DEFAULT_PASSWORD)
             admin.save()
         else:
             # Répare les droits admin si le compte existait déjà, et applique
-            # ADMIN_PASSWORD si la variable est explicitement définie.
+            # le mot de passe (ADMIN_PASSWORD ou démo documenté).
             fixed = False
             for attr, val in (('role', 'ADMIN'), ('email', ADMIN_EMAIL),
                               ('is_staff', True), ('is_superuser', True),
@@ -174,9 +180,8 @@ class Command(BaseCommand):
                 if getattr(admin, attr) != val:
                     setattr(admin, attr, val)
                     fixed = True
-            if ADMIN_PASSWORD:
-                admin.set_password(ADMIN_PASSWORD)
-                fixed = True
+            admin.set_password(ADMIN_PASSWORD or ADMIN_DEFAULT_PASSWORD)
+            fixed = True
             if fixed:
                 admin.save()
         # Si un username custom est utilisé, désactive l'ancien 'admin'
@@ -186,16 +191,43 @@ class Command(BaseCommand):
                 is_active=False, is_staff=False, is_superuser=False)
         self.stdout.write(f'Admin: {admin.username} ready')
 
-        # Nettoyage des anciens comptes démo : les véhicules sont réassignés à
-        # l'admin AVANT (FK protégée), puis les réservations/paiements/payouts
-        # démo liés (PROTECT) sont supprimés, puis les comptes eux-mêmes.
+        # Compte propriétaire de la flotte plateforme.
+        owner, owner_created = User.objects.get_or_create(
+            username=OWNER_USERNAME,
+            defaults=dict(
+                email=OWNER_EMAIL, first_name='Propriétaire', last_name='AutoLink',
+                role='OWNER', is_verified=True,
+            ),
+        )
+        if owner.pk == admin.pk:
+            # Cas dégénéré : OWNER_USERNAME == ADMIN_USERNAME → pas de compte
+            # séparé, la flotte reste au compte admin.
+            owner = admin
+        else:
+            fixed = False
+            for attr, val in (('role', 'OWNER'), ('email', OWNER_EMAIL),
+                              ('is_verified', True), ('is_active', True)):
+                if getattr(owner, attr) != val:
+                    setattr(owner, attr, val)
+                    fixed = True
+            # Mot de passe déterministe : OWNER_PASSWORD en priorité, sinon le
+            # mot de passe de démonstration documenté (modifiable dans le profil).
+            owner.set_password(OWNER_PASSWORD or OWNER_DEFAULT_PASSWORD)
+            fixed = True
+            if fixed:
+                owner.save()
+        self.stdout.write(f'Owner: {owner.username} ready')
+
+        # Nettoyage des anciens comptes démo : les véhicules sont réassignés au
+        # compte propriétaire AVANT (FK protégée), puis les réservations/
+        # paiements/payouts démo liés (PROTECT) sont supprimés, puis les comptes.
         from apps.bookings.models import Booking
         from apps.payments.models import Payment, Payout
         demo_qs = User.objects.filter(
             Q(username__in=DEMO_IDENTITIES) | Q(email__in=DEMO_IDENTITIES)
-        ).exclude(pk=admin.pk)
+        ).exclude(pk__in=(admin.pk, owner.pk))
         if demo_qs.exists():
-            Vehicle.objects.filter(owner__in=demo_qs).update(owner=admin)
+            Vehicle.objects.filter(owner__in=demo_qs).update(owner=owner)
             Booking.objects.filter(Q(client__in=demo_qs) | Q(driver__in=demo_qs)).delete()
             Payment.objects.filter(payer__in=demo_qs).delete()
             Payout.objects.filter(recipient__in=demo_qs).delete()
@@ -203,7 +235,12 @@ class Command(BaseCommand):
             demo_qs.delete()
             self.stdout.write(f'Demo cleanup: {count} comptes supprimés')
 
-        owner = admin  # la flotte plateforme appartient au compte admin
+        # Tous les véhicules rattachés à un compte ADMIN passent au compte
+        # propriétaire — ils deviennent éditables depuis l'espace propriétaire.
+        reassigned = (Vehicle.objects.filter(owner__role='ADMIN')
+                      .exclude(owner__pk=owner.pk).update(owner=owner))
+        if reassigned:
+            self.stdout.write(f'Vehicles reassignés au propriétaire : {reassigned}')
         # Photos réelles par modèle (vignettes allégées Wikimedia Commons)
         images = {}
         img_path = os.path.join(
@@ -230,5 +267,37 @@ class Command(BaseCommand):
                 obj.km_included_per_day = None
                 obj.extra_km_rate = None
                 obj.save()  # reclassifie + recalcule prix indicatif
+        # Véhicules sans image_url (créés hors seed : plaque différente,
+        # ajout propriétaire…) — on leur attribue une photo réaliste de leur
+        # catégorie pour éviter le placeholder générique côté frontend.
+        cat_img = {}
+        for v in DEMO_VEHICLES:
+            url = images.get(f"{v['brand']}|{v['model']}")
+            if url and v['category'] not in cat_img:
+                cat_img[v['category']] = url
+        generic = next(iter(images.values()), '')
+        filled = 0
+        for veh in Vehicle.objects.filter(image_url=''):
+            url = cat_img.get(veh.category) or generic
+            if url:
+                veh.image_url = url
+                veh.save(update_fields=['image_url'])
+                filled += 1
+        if filled:
+            self.stdout.write(f'image_url remplie sur {filled} véhicule(s)')
+
+        # Offres promotionnelles de base — section « Offres actives » de la
+        # page parrainage (idempotent, modifiables depuis l'admin).
+        from apps.users.models import Offer
+        for offer in (
+            dict(title='-10 % week-end', code='WEEKEND10',
+                 description='Locations de vendredi à dimanche sur la gamme Économique.',
+                 terms='Valable pour toute réservation payée via le portefeuille, vendredi à dimanche.'),
+            dict(title='1 jour offert', code='LONG7',
+                 description='Un jour de location offert dès 7 jours réservés sur la gamme Standard et Premium.',
+                 terms='Applicable aux réservations de 7 jours ou plus, hors caution.'),
+        ):
+            Offer.objects.get_or_create(code=offer['code'], defaults=offer)
+
         self.stdout.write(f'Vehicles: {Vehicle.objects.count()} ready')
         self.stdout.write(self.style.SUCCESS('Seed termine'))

@@ -2,80 +2,168 @@ import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
-import { uiText } from '../i18n';
 
+/* Section : title + texte intro + items (puces facultatives) */
 const PAGES = {
   '/privacy': {
-    title: uiText("pages.LegalPages", "Politique de confidentialité"),
-    intro: 'AutoLink Pro protège les données confiées par ses utilisateurs et les traite uniquement pour fournir et sécuriser ses services de mobilité.',
+    title: 'Politique de confidentialité',
+    intro: 'La protection de vos données personnelles est au cœur du fonctionnement d\'AutoLink Pro. Cette politique décrit, en toute transparence, quelles informations nous collectons, pourquoi, combien de temps nous les conservons et comment exercer vos droits.',
+    updated: 'Dernière mise à jour : décembre 2025',
     sections: [
       {
-        title: uiText("pages.LegalPages", "Responsable et cadre légal"),
-        text: uiText("pages.LegalPages", "Le responsable du traitement est AutoLink Pro, plateforme de location de véhicules opérant au Cameroun. Cette politique tient compte de la loi n° 2010/012 du 21 décembre 2010 relative à la cybersécurité et à la cybercriminalité ainsi que de la loi n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel."),
+        title: '1. Responsable du traitement',
+        text: 'Le responsable du traitement des données personnelles collectées via le site et l\'application AutoLink Pro est la société AutoLink Pro, plateforme de location de véhicules avec chauffeur professionnel.',
+        items: [
+          'Contact : via le formulaire de contact de la page Aide ou contact@autolink.cm',
+          'Adresse : Akwa, Douala',
+          'Téléphone : +237 656 789 000',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Données collectées et utilisations"),
-        text: uiText("pages.LegalPages", "Selon votre rôle et les fonctionnalités utilisées, nous traitons notamment vos nom, adresse e-mail, téléphone, informations de compte, pièces justificatives de vérification, réservations, paiements et échanges avec notre équipe. Ces données servent à gérer les comptes, vérifier les profils, organiser les locations, traiter les paiements et litiges, prévenir la fraude et répondre aux demandes."),
+        title: '2. Données que nous collectons',
+        text: 'Selon votre rôle (client, propriétaire partenaire ou chauffeur) et les fonctionnalités utilisées, nous traitons les catégories de données suivantes :',
+        items: [
+          'Identité : nom, prénom, date de naissance, photographie de profil ;',
+          'Coordonnées : adresse e-mail, numéro de téléphone, ville de résidence ;',
+          'Vérification (KYC) : pièce d\'identité, permis de conduire pour les chauffeurs, documents d\'immatriculation et d\'assurance pour les propriétaires ;',
+          'Réservations : dates, lieux de prise en charge et de retour, itinéraires, options choisies ;',
+          'Paiements : moyen de paiement utilisé (MTN MoMo, Orange Money, carte), montants et références de transaction — nous ne stockons jamais vos codes secrets ni vos données complètes de carte ;',
+          'Communications : messages échangés via la messagerie interne, échanges avec notre assistance ;',
+          'Données techniques : adresse IP, type d\'appareil et de navigateur, journaux de connexion nécessaires à la sécurité.',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Partage et conservation"),
-        text: uiText("pages.LegalPages", "Les informations nécessaires à une réservation sont communiquées au client, au propriétaire ou au chauffeur concerné. Les données peuvent aussi être accessibles aux prestataires qui hébergent ou sécurisent la plateforme, dans la limite de leurs missions. Elles sont conservées pendant la durée nécessaire aux services, au traitement des réclamations et au respect des obligations légales applicables."),
+        title: '3. Finalités et bases du traitement',
+        text: 'Vos données sont utilisées exclusivement pour :',
+        items: [
+          'Créer et gérer votre compte (exécution du contrat) ;',
+          'Vérifier l\'identité et la fiabilité des utilisateurs — sécurité de la communauté (intérêt légitime et obligation légale) ;',
+          'Organiser les locations : mise en relation client–propriétaire–chauffeur, planification et suivi des trajets (exécution du contrat) ;',
+          'Traiter les paiements, cautions et remboursements (exécution du contrat et obligations comptables) ;',
+          'Prévenir la fraude, les usages abusifs et les litiges (intérêt légitime) ;',
+          'Vous informer sur vos réservations et, avec votre accord, vous adresser nos offres (consentement, retirable à tout moment) ;',
+          'Répondre à vos demandes et à nos obligations légales, fiscales et réglementaires.',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Vos droits et sécurité"),
-        text: uiText("pages.LegalPages", "Vous pouvez demander l’accès, la rectification ou la suppression des données vous concernant, sous réserve des obligations de conservation applicables, en utilisant le formulaire de contact ou l’adresse indiquée sur la page d’accueil. AutoLink Pro applique des mesures raisonnables pour limiter les accès non autorisés et protéger les données ; aucun échange sur Internet ne peut toutefois être garanti comme absolument sûr."),
+        title: '4. Destinataires des données',
+        text: 'Nous ne vendons jamais vos données personnelles. Elles ne sont communiquées qu\'aux personnes et organismes strictement nécessaires au service :',
+        items: [
+          'Le chauffeur ou le client concerné par votre réservation (nom, lieu de rendez-vous, coordonnées utiles au trajet) ;',
+          'Le propriétaire du véhicule réservé ;',
+          'Nos prestataires techniques : hébergement, paiement, envoi d\'e-mails et de SMS — dans la seule limite de leurs missions et sous engagement de confidentialité ;',
+          'Les autorités compétentes, uniquement lorsque la loi l\'exige.',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Mises à jour"),
-        text: uiText("pages.LegalPages", "Cette politique peut évoluer pour refléter les changements de service ou de réglementation. La version publiée sur cette page indique les règles en vigueur."),
+        title: '5. Durées de conservation',
+        text: 'Les données sont conservées pour la durée strictement nécessaire aux finalités décrites :',
+        items: [
+          'Compte actif : pendant toute la durée d\'utilisation du service ;',
+          'Réservations, paiements et factures : durée légale de conservation comptable et fiscale applicable ;',
+          'Documents de vérification : durée de la relation contractuelle, puis archivage limité pour la prévention de la fraude ;',
+          'Messages et réclamations : le temps nécessaire au traitement puis archivage proportionné ;',
+          'Prospection commerciale : jusqu\'à 3 ans après votre dernier contact, sauf opposition plus tôt.',
+        ],
+      },
+      {
+        title: '6. Sécurité',
+        text: 'Nous mettons en œuvre des mesures techniques et organisationnelles adaptées : connexions chiffrées (HTTPS/TLS), mots de passe hachés, accès aux données restreint aux personnes habilitées, journalisation des opérations sensibles et sauvegardes régulières. Aucun système ne pouvant être garanti à 100 %, nous vous invitons à protéger votre mot de passe et à nous signaler toute activité suspecte.',
+      },
+      {
+        title: '7. Vos droits',
+        text: 'Conformément à la réglementation applicable en matière de protection des données, vous disposez des droits suivants :',
+        items: [
+          'Accès : obtenir une copie des données vous concernant ;',
+          'Rectification : corriger des informations inexactes ou incomplètes ;',
+          'Suppression : demander l\'effacement de vos données, sous réserve des obligations légales de conservation ;',
+          'Opposition et limitation : vous opposer à certains traitements (dont la prospection) ou en demander la limitation ;',
+          'Portabilité : recevoir vos données dans un format couramment utilisé, lorsque applicable.',
+        ],
+        footer: 'Pour exercer ces droits, utilisez le formulaire de contact ou écrivez à contact@autolink.cm. Nous répondons dans un délai raisonnable, au plus tard 30 jours après réception d\'une demande complète.',
+      },
+      {
+        title: '8. Cookies et traceurs',
+        text: 'Le site et l\'application utilisent des technologies de stockage indispensables au fonctionnement (session, sécurité, choix de consentement). Le détail complet figure dans notre Politique relative aux cookies, accessible depuis le pied de page.',
+      },
+      {
+        title: '9. Mineurs',
+        text: 'Nos services s\'adressent aux personnes majeures. Nous ne collectons pas sciemment de données concernant des mineurs ; si un tel cas nous est signalé, les données sont supprimées dans les meilleurs délais.',
+      },
+      {
+        title: '10. Réclamations',
+        text: 'Si vous estimez que le traitement de vos données ne respecte pas la réglementation, vous pouvez nous contacter pour trouver une solution amiable, puis saisir l\'autorité de protection des données compétente sur votre territoire.',
+      },
+      {
+        title: '11. Modifications de la présente politique',
+        text: 'Cette politique peut être mise à jour pour refléter l\'évolution de nos services ou de la réglementation. En cas de changement important, nous vous en informons par les moyens appropriés (notification, e-mail ou bandeau). La version en vigueur est celle publiée sur cette page, avec sa date de mise à jour.',
       },
     ],
   },
   '/terms': {
-    title: uiText("pages.LegalPages", "Conditions générales d’utilisation"),
-    intro: 'Les présentes conditions encadrent l’accès à AutoLink Pro et l’utilisation de ses services de mise en relation et de location de véhicules au Cameroun.',
+    title: 'Conditions générales d’utilisation',
+    intro: 'Les présentes conditions générales encadrent l’accès à la plateforme AutoLink Pro et l’utilisation de ses services de mise en relation et de location de véhicules avec chauffeur professionnel. Toute utilisation du service vaut acceptation pleine et entière de ces conditions.',
+    updated: 'Dernière mise à jour : décembre 2025',
     sections: [
       {
-        title: uiText("pages.LegalPages", "Rôle de la plateforme"),
-        text: uiText("pages.LegalPages", "AutoLink Pro permet aux clients, propriétaires de véhicules et chauffeurs de gérer des demandes de location. Sauf indication contraire dans une offre, la plateforme facilite la mise en relation et le suivi de la réservation ; les conditions précises du trajet et du véhicule sont présentées avant confirmation."),
+        title: '1. Rôle de la plateforme',
+        text: 'AutoLink Pro est une plateforme d\'intermédiation qui permet aux clients de réserver des véhicules avec chauffeur professionnel et aux propriétaires partenaires de mettre leurs véhicules en location. Sauf mention contraire d\'une offre, AutoLink Pro organise la mise en relation, la planification, le paiement et le suivi ; les conditions précises de chaque trajet sont présentées avant confirmation.',
       },
       {
-        title: uiText("pages.LegalPages", "Compte et exactitude des informations"),
-        text: uiText("pages.LegalPages", "Chaque utilisateur doit fournir des informations exactes, protéger ses identifiants et utiliser un compte personnel. Les documents demandés pour la vérification doivent être valides et appartenir à la personne concernée. AutoLink Pro peut suspendre un compte en cas d’informations frauduleuses ou d’usage contraire à ces conditions."),
+        title: '2. Compte et exactitude des informations',
+        text: 'Chaque utilisateur doit :',
+        items: [
+          'Fournir des informations exactes et les maintenir à jour ;',
+          'Utiliser un compte personnel et préserver la confidentialité de ses identifiants ;',
+          'Soumettre des documents de vérification valides et à son nom.',
+        ],
+        footer: 'AutoLink Pro peut suspendre ou résilier un compte en cas d\'informations frauduleuses, d\'usurpation ou d\'usage contraire aux présentes conditions.',
       },
       {
-        title: uiText("pages.LegalPages", "Réservations, paiement et annulation"),
-        text: uiText("pages.LegalPages", "Une réservation est soumise à la disponibilité du véhicule et à la confirmation affichée dans l’application. Le prix, les frais, la caution éventuelle, les modalités de paiement et les règles d’annulation sont présentés avant validation. Les remboursements suivent les conditions indiquées lors de la réservation et les règles applicables au moyen de paiement utilisé."),
+        title: '3. Réservations, paiement et annulation',
+        text: 'Une réservation est soumise à la disponibilité du véhicule et à la confirmation affichée dans l\'application. Le prix, les frais de service, la caution éventuelle, les moyens de paiement et les règles d\'annulation sont présentés avant validation.',
+        items: [
+          'Le paiement est sécurisé ; les fonds sont conservés par la plateforme jusqu\'à la bonne fin de la prestation ;',
+          'La modification est gratuite jusqu\'à 15 minutes avant le départ ;',
+          'Les remboursements suivent les conditions indiquées lors de la réservation et les règles du moyen de paiement utilisé ;',
+          'Les locations sont systématiquement assorties d\'un chauffeur professionnel : le client ne prend pas le volant.',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Obligations des parties"),
-        text: uiText("pages.LegalPages", "Le propriétaire doit proposer un véhicule conforme à sa description et aux documents requis. Le client doit respecter les horaires, le véhicule et les règles de sécurité. Le chauffeur et les autres intervenants doivent respecter les lois et règles de circulation en vigueur au Cameroun. Tout incident doit être signalé rapidement via les outils de la plateforme."),
+        title: '4. Obligations des parties',
+        text: 'Le propriétaire propose un véhicule conforme à sa description et aux documents requis. Le client respecte les horaires, le véhicule et les règles de sécurité, et s\'abstient de tout usage illicite. Le chauffeur respecte les lois et règles de circulation en vigueur sur le lieu du trajet. Tout incident doit être signalé sans délai via les outils de la plateforme.',
       },
       {
-        title: uiText("pages.LegalPages", "Responsabilité et droit applicable"),
-        text: uiText("pages.LegalPages", "Les utilisateurs restent responsables de leurs obligations légales et contractuelles liées à la location. AutoLink Pro ne limite aucune responsabilité qui ne peut être exclue par la loi. Les présentes conditions sont régies par le droit camerounais, notamment les règles applicables au commerce électronique et à la cybersécurité."),
+        title: '5. Responsabilité et droit applicable',
+        text: 'Les utilisateurs restent responsables de leurs obligations légales et contractuelles liées à la location. AutoLink Pro n\'exclut aucune responsabilité qui ne peut l\'être par la loi ; les règles impératives relatives au service, au commerce électronique et à la protection des consommateurs demeurent applicables. Tout litige sera d\'abord soumis à une recherche de solution amiable via notre assistance.',
       },
       {
-        title: uiText("pages.LegalPages", "Contact et évolution"),
-        text: uiText("pages.LegalPages", "Pour toute question relative à ces conditions, utilisez le formulaire de contact. Les conditions peuvent être mises à jour ; la version publiée s’applique à compter de sa mise en ligne."),
+        title: '6. Contact et évolution',
+        text: 'Pour toute question relative à ces conditions, utilisez le formulaire de contact. Les conditions peuvent être mises à jour ; la version publiée sur cette page s\'applique à compter de sa mise en ligne.',
       },
     ],
   },
   '/cookies': {
-    title: uiText("pages.LegalPages", "Politique relative aux cookies"),
-    intro: 'AutoLink Pro utilise des technologies de stockage nécessaires au fonctionnement de la plateforme et au respect de vos choix.',
+    title: 'Politique relative aux cookies',
+    intro: 'AutoLink Pro utilise des technologies de stockage nécessaires au fonctionnement de la plateforme, à la sécurité de votre compte et au respect de vos choix. Cette politique explique ce que nous utilisons et comment les gérer.',
+    updated: 'Dernière mise à jour : décembre 2025',
     sections: [
       {
-        title: uiText("pages.LegalPages", "Stockage nécessaire"),
-        text: uiText("pages.LegalPages", "La plateforme utilise le stockage local du navigateur pour conserver les informations de session nécessaires à la connexion et votre choix relatif au bandeau de consentement. Ces éléments permettent de sécuriser votre compte et d’éviter de réafficher le bandeau après votre choix."),
+        title: '1. Stockage strictement nécessaire',
+        text: 'Ces éléments sont indispensables au service et ne peuvent pas être désactivés :',
+        items: [
+          'Session et authentification : maintien de votre connexion sécurisée ;',
+          'Sécurité : protection contre les accès frauduleux ;',
+          'Consentement : mémorisation de votre choix relatif au bandeau de confidentialité.',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Mesure d’audience et publicité"),
-        text: uiText("pages.LegalPages", "Cette version du site n’active pas de cookies publicitaires ou de mesure d’audience tiers. Si de nouvelles technologies non nécessaires sont ajoutées, AutoLink Pro vous informera et recueillera votre choix lorsque la réglementation l’exige."),
+        title: '2. Mesure d’audience et publicité',
+        text: 'La version actuelle du site n\'active aucun cookie publicitaire ni traceur de mesure d\'audience tiers. Si des technologies non essentielles venaient à être ajoutées, elles seraient présentées dans ce document et soumises à votre consentement préalable lorsque la réglementation l\'exige.',
       },
       {
-        title: uiText("pages.LegalPages", "Gérer vos choix"),
-        text: uiText("pages.LegalPages", "Vous pouvez supprimer les données locales du site dans les réglages de votre navigateur. Cela peut vous déconnecter et réinitialiser votre choix de consentement. Pour toute question, utilisez le formulaire de contact."),
+        title: '3. Gérer vos choix',
+        text: 'Vous pouvez supprimer à tout moment les données locales du site via les réglages de votre navigateur ; cela peut vous déconnecter et réinitialiser votre choix de consentement. La plupart des navigateurs permettent aussi de bloquer ou d\'être alerté sur les traceurs : consultez le menu d\'aide de votre navigateur. Pour toute question, utilisez le formulaire de contact.',
       },
     ],
   },
@@ -83,76 +171,164 @@ const PAGES = {
 
 const EN_PAGES = {
   '/privacy': {
-    title: uiText("pages.LegalPages", "Privacy policy"),
-    intro: 'AutoLink Pro protects the information entrusted to us by users and processes it only to provide and secure our mobility services.',
+    title: 'Privacy Policy',
+    intro: 'Protecting your personal data is central to how AutoLink Pro works. This policy transparently describes what information we collect, why, how long we keep it and how you can exercise your rights.',
+    updated: 'Last updated: December 2025',
     sections: [
       {
-        title: uiText("pages.LegalPages", "Data controller and legal framework"),
-        text: uiText("pages.LegalPages", "AutoLink Pro is the data controller for this vehicle-rental platform operating in Cameroon. This policy takes into account Cameroon’s Law No. 2010/012 of 21 December 2010 on cybersecurity and cybercrime and Law No. 2024/017 of 23 December 2024 on the protection of personal data."),
+        title: '1. Data controller',
+        text: 'The controller of personal data collected through the AutoLink Pro website and application is AutoLink Pro, a chauffeur-driven vehicle rental platform.',
+        items: [
+          'Contact: via the contact form on the Help page or contact@autolink.cm',
+          'Address: Akwa, Douala',
+          'Phone: +237 656 789 000',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Information we collect and how we use it"),
-        text: uiText("pages.LegalPages", "Depending on your role and the features you use, we may process your name, email address, phone number, account details, identity-verification documents, bookings, payments and communications with our team. We use this information to manage accounts, verify profiles, arrange rentals, process payments and disputes, prevent fraud and respond to requests."),
+        title: '2. Data we collect',
+        text: 'Depending on your role (client, partner owner or driver) and the features you use, we process the following categories of data:',
+        items: [
+          'Identity: name, surname, date of birth, profile photograph;',
+          'Contact details: email address, phone number, city of residence;',
+          'Verification (KYC): ID document, driving licence for drivers, registration and insurance documents for owners;',
+          'Bookings: dates, pick-up and drop-off locations, routes, selected options;',
+          'Payments: payment method used (MTN MoMo, Orange Money, card), amounts and transaction references — we never store your PIN codes or full card data;',
+          'Communications: messages sent through the in-app messenger and exchanges with our support;',
+          'Technical data: IP address, device and browser type, connection logs required for security.',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Sharing and retention"),
-        text: uiText("pages.LegalPages", "Information needed for a booking is shared with the relevant client, vehicle owner or driver. Information may also be accessible to service providers that host or secure the platform, only to the extent required for their work. We retain information for as long as needed to provide our services, handle claims and meet applicable legal obligations."),
+        title: '3. Purposes and legal bases',
+        text: 'Your data is used exclusively to:',
+        items: [
+          'Create and manage your account (performance of the contract);',
+          'Verify user identity and reliability — community safety (legitimate interest and legal obligation);',
+          'Organise rentals: matching client–owner–driver, trip scheduling and tracking (performance of the contract);',
+          'Process payments, deposits and refunds (performance of the contract and accounting obligations);',
+          'Prevent fraud, abuse and disputes (legitimate interest);',
+          'Inform you about your bookings and, with your consent, send you our offers (consent, revocable at any time);',
+          'Answer your requests and meet our legal, tax and regulatory obligations.',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Your rights and security"),
-        text: uiText("pages.LegalPages", "Subject to applicable retention obligations, you may request access to, correction of or deletion of your personal information using the contact form or the address shown on our home page. AutoLink Pro takes reasonable measures to prevent unauthorised access and protect information; however, no transmission over the Internet can be guaranteed to be completely secure."),
+        title: '4. Recipients of your data',
+        text: 'We never sell your personal data. It is only shared with the people and organisations strictly necessary to provide the service:',
+        items: [
+          'The driver or client involved in your booking (name, meeting point, details needed for the trip);',
+          'The owner of the booked vehicle;',
+          'Our technical providers: hosting, payment processing, email and SMS delivery — strictly within their missions and under confidentiality commitments;',
+          'Competent authorities, only where required by law.',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Updates"),
-        text: uiText("pages.LegalPages", "We may update this policy to reflect changes to our services or applicable regulations. The version published on this page describes the rules currently in force."),
+        title: '5. Retention periods',
+        text: 'Data is kept only for as long as strictly needed for the purposes described:',
+        items: [
+          'Active account: for the whole duration of your use of the service;',
+          'Bookings, payments and invoices: the statutory accounting and tax retention period;',
+          'Verification documents: for the duration of the contractual relationship, then limited archiving for fraud prevention;',
+          'Messages and complaints: the time needed to process them, then proportionate archiving;',
+          'Marketing: up to 3 years after your last contact, unless you object earlier.',
+        ],
+      },
+      {
+        title: '6. Security',
+        text: 'We implement appropriate technical and organisational measures: encrypted connections (HTTPS/TLS), hashed passwords, data access restricted to authorised staff, logging of sensitive operations and regular backups. As no system can be guaranteed 100% secure, please protect your password and report any suspicious activity.',
+      },
+      {
+        title: '7. Your rights',
+        text: 'In accordance with applicable data-protection rules, you have the following rights:',
+        items: [
+          'Access: obtain a copy of the data we hold about you;',
+          'Rectification: correct inaccurate or incomplete information;',
+          'Erasure: request deletion of your data, subject to legal retention obligations;',
+          'Objection and restriction: object to certain processing (including marketing) or request restriction;',
+          'Portability: receive your data in a commonly used format, where applicable.',
+        ],
+        footer: 'To exercise these rights, use the contact form or write to contact@autolink.cm. We respond within a reasonable timeframe, and no later than 30 days after receiving a complete request.',
+      },
+      {
+        title: '8. Cookies and trackers',
+        text: 'The website and application use storage technologies that are essential to operate the service (session, security, consent choice). Full details are in our Cookie Policy, linked in the footer.',
+      },
+      {
+        title: '9. Minors',
+        text: 'Our services are intended for adults. We do not knowingly collect data relating to minors; if such a case is reported to us, the data is deleted as soon as possible.',
+      },
+      {
+        title: '10. Complaints',
+        text: 'If you believe the processing of your data does not comply with regulations, you may contact us to find an amicable solution, then lodge a complaint with the competent data-protection authority in your territory.',
+      },
+      {
+        title: '11. Changes to this policy',
+        text: 'This policy may be updated to reflect changes in our services or in the law. Where changes are material, we will inform you by appropriate means (notification, email or banner). The version published on this page, with its update date, is the version in force.',
       },
     ],
   },
   '/terms': {
-    title: uiText("pages.LegalPages", "Terms of service"),
-    intro: 'These terms govern access to AutoLink Pro and the use of its vehicle-rental and matching services in Cameroon.',
+    title: 'Terms of Service',
+    intro: 'These terms govern access to the AutoLink Pro platform and the use of its chauffeur-driven vehicle rental and matching services. Any use of the service constitutes full acceptance of these terms.',
+    updated: 'Last updated: December 2025',
     sections: [
       {
-        title: uiText("pages.LegalPages", "Role of the platform"),
-        text: uiText("pages.LegalPages", "AutoLink Pro helps clients, vehicle owners and drivers manage rental requests. Unless an offer states otherwise, the platform facilitates connections and booking management; the specific vehicle and trip conditions are shown before a booking is confirmed."),
+        title: '1. Role of the platform',
+        text: 'AutoLink Pro is an intermediation platform enabling clients to book chauffeur-driven vehicles and partner owners to rent out their vehicles. Unless an offer states otherwise, AutoLink Pro organises the matching, scheduling, payment and follow-up; the specific conditions of each trip are shown before confirmation.',
       },
       {
-        title: uiText("pages.LegalPages", "Accounts and accurate information"),
-        text: uiText("pages.LegalPages", "Each user must provide accurate information, protect their sign-in credentials and use a personal account. Documents requested for verification must be valid and belong to the person concerned. AutoLink Pro may suspend an account if information is fraudulent or the account is used in breach of these terms."),
+        title: '2. Accounts and accurate information',
+        text: 'Each user must:',
+        items: [
+          'Provide accurate information and keep it up to date;',
+          'Use a personal account and keep credentials confidential;',
+          'Submit valid verification documents in their own name.',
+        ],
+        footer: 'AutoLink Pro may suspend or terminate an account in case of fraudulent information, identity theft or use contrary to these terms.',
       },
       {
-        title: uiText("pages.LegalPages", "Bookings, payment and cancellation"),
-        text: uiText("pages.LegalPages", "A booking is subject to vehicle availability and the confirmation shown in the application. The price, fees, any deposit, payment methods and cancellation rules are displayed before confirmation. Refunds follow the conditions shown at booking and the rules of the payment method used."),
+        title: '3. Bookings, payment and cancellation',
+        text: 'A booking is subject to vehicle availability and the confirmation shown in the application. Price, service fees, any deposit, payment methods and cancellation rules are displayed before validation.',
+        items: [
+          'Payment is secure; funds are held by the platform until the service is properly completed;',
+          'Changes are free of charge up to 15 minutes before departure;',
+          'Refunds follow the conditions shown at booking and the rules of the payment method used;',
+          'All rentals systematically include a professional driver: the client does not drive.',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Responsibilities of the parties"),
-        text: uiText("pages.LegalPages", "The owner must provide a vehicle that matches its description and required documentation. The client must respect the agreed times, vehicle and safety rules. Drivers and other participants must comply with the laws and traffic rules in force in Cameroon. Incidents should be reported promptly using the platform."),
+        title: '4. Obligations of the parties',
+        text: 'The owner provides a vehicle matching its description and required documentation. The client respects agreed times, the vehicle and safety rules, and refrains from any unlawful use. The driver complies with the laws and traffic rules in force at the trip location. Any incident must be reported promptly through the platform.',
       },
       {
-        title: uiText("pages.LegalPages", "Liability and governing law"),
-        text: uiText("pages.LegalPages", "Users remain responsible for their legal and contractual obligations related to a rental. AutoLink Pro does not exclude liability that cannot be excluded by law. These terms are governed by the laws of Cameroon, including the rules applicable to electronic commerce and cybersecurity."),
+        title: '5. Liability and governing law',
+        text: 'Users remain responsible for their legal and contractual obligations related to the rental. AutoLink Pro excludes no liability that cannot be excluded by law; mandatory rules relating to the service, electronic commerce and consumer protection continue to apply. Any dispute will first be submitted to an amicable resolution attempt via our support.',
       },
       {
-        title: uiText("pages.LegalPages", "Contact and changes"),
-        text: uiText("pages.LegalPages", "For questions about these terms, please use the contact form. We may update these terms; the version published on this page applies from the date it is posted."),
+        title: '6. Contact and changes',
+        text: 'For any question about these terms, use the contact form. The terms may be updated; the version published on this page applies from the date it goes online.',
       },
     ],
   },
   '/cookies': {
-    title: uiText("pages.LegalPages", "Cookie policy"),
-    intro: 'AutoLink Pro uses storage technologies required to operate the platform and remember your choices.',
+    title: 'Cookie Policy',
+    intro: 'AutoLink Pro uses storage technologies required to operate the platform, secure your account and respect your choices. This policy explains what we use and how to manage it.',
+    updated: 'Last updated: December 2025',
     sections: [
       {
-        title: uiText("pages.LegalPages", "Essential storage"),
-        text: uiText("pages.LegalPages", "The platform uses your browser’s local storage to retain session information needed to sign in and your choice about the consent banner. These items help secure your account and prevent the banner from reappearing after you make a choice."),
+        title: '1. Strictly necessary storage',
+        text: 'These items are essential to the service and cannot be switched off:',
+        items: [
+          'Session and authentication: keeps you securely signed in;',
+          'Security: protection against fraudulent access;',
+          'Consent: remembers your choice about the privacy banner.',
+        ],
       },
       {
-        title: uiText("pages.LegalPages", "Analytics and advertising"),
-        text: uiText("pages.LegalPages", "This version of the site does not enable third-party advertising or audience-measurement cookies. If we add non-essential technologies, AutoLink Pro will inform you and request your choice where required by law."),
+        title: '2. Analytics and advertising',
+        text: 'The current version of the site does not enable any third-party advertising or audience-measurement cookies. Should non-essential technologies be added, they would be described here and subject to your prior consent where required by law.',
       },
       {
-        title: uiText("pages.LegalPages", "Managing your choices"),
-        text: uiText("pages.LegalPages", "You can delete this site’s local data in your browser settings. This may sign you out and reset your consent choice. For questions, please use the contact form."),
+        title: '3. Managing your choices',
+        text: 'You can delete this site\'s local data at any time through your browser settings; doing so may sign you out and reset your consent choice. Most browsers also let you block or be alerted to trackers: see your browser\'s help menu. For any question, use the contact form.',
       },
     ],
   },
@@ -168,23 +344,37 @@ export default function LegalPages() {
     <main className="min-h-screen bg-surface-container-low dark:bg-slate-900 px-4 py-12 sm:px-6">
       <article className="mx-auto max-w-4xl rounded-2xl bg-white p-6 shadow-sm sm:p-10">
         <Link to="/" className="text-sm font-semibold text-primary hover:text-primary">
-          {i18n.language === 'en' ? uiText("pages.LegalPages", "← Back to home") : uiText("pages.LegalPages", "← Retour à l’accueil")}
+          {i18n.language === 'en' ? '← Back to home' : '← Retour à l’accueil'}
         </Link>
-        <p className="mt-8 text-xs font-bold uppercase tracking-widest text-primary">{uiText("pages.LegalPages", "AutoLink Pro · Cameroun")}</p>
+        <p className="mt-8 text-xs font-bold uppercase tracking-widest text-primary">AutoLink Pro · {i18n.language === 'en' ? 'Chauffeur-driven rental' : 'Location avec chauffeur'}</p>
         <h1 className="mt-2 text-3xl font-black text-on-surface dark:text-white sm:text-4xl">{page.title}</h1>
+        {page.updated && <p className="mt-2 text-xs font-semibold text-teal-600">{page.updated}</p>}
         <p className="mt-5 text-on-surface-variant leading-relaxed">{page.intro}</p>
         <div className="mt-8 space-y-7">
           {page.sections.map(section => (
-            <section key={section.title}>
+            <section key={section.title} id={/annulation|cancellation/i.test(section.title) ? 'annulation' : undefined}>
               <h2 className="text-lg font-bold text-on-surface dark:text-white">{section.title}</h2>
               <p className="mt-2 leading-relaxed text-on-surface-variant">{section.text}</p>
+              {section.items && (
+                <ul className="mt-3 space-y-2 pl-1">
+                  {section.items.map(item => (
+                    <li key={item} className="flex items-start gap-2.5 leading-relaxed text-on-surface-variant">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {section.footer && (
+                <p className="mt-3 leading-relaxed text-on-surface-variant">{section.footer}</p>
+              )}
             </section>
           ))}
         </div>
         <p className="mt-10 border-t border-outline-variant/30 pt-5 text-sm text-on-surface-variant">
           {i18n.language === 'en'
-            ? uiText("pages.LegalPages", "The version currently in force is the one published on this page.")
-            : uiText("pages.LegalPages", "La version en vigueur est celle publiée sur cette page.")}
+            ? 'The version currently in force is the one published on this page.'
+            : 'La version en vigueur est celle publiée sur cette page.'}
         </p>
       </article>
     </main>

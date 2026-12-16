@@ -4,6 +4,7 @@ from .views import (
     LoginView,
     MePasswordView,
     MeReferralView,
+    MeDataExportView,
     MeSessionListView,
     MeSessionDeleteView,
     MeSessionLogoutAllView,
@@ -33,6 +34,8 @@ from .views import (
     KYCUploadView,
     PlatformSettingsView,
     AdminActivityView,
+    AdminDbHealthView,
+    AdminUserResetCredentialsView,
 )
 
 urlpatterns = [
@@ -52,6 +55,7 @@ urlpatterns = [
     path('me/documents/', UserDocumentListCreateView.as_view(), name='me-documents'),
     path('me/documents/<int:pk>/', UserDocumentDetailView.as_view(), name='me-documents-detail'),
     path('me/referral/', MeReferralView.as_view(), name='me-referral'),
+    path('me/export/', MeDataExportView.as_view(), name='me-export'),
     path('me/password/', MePasswordView.as_view(), name='me-password'),
     path('me/sessions/', MeSessionListView.as_view(), name='me-sessions'),
     path('me/sessions/logout-all/', MeSessionLogoutAllView.as_view(), name='me-sessions-logout-all'),
@@ -59,6 +63,7 @@ urlpatterns = [
     path('offers/', OfferListView.as_view(), name='offers'),
     path('platform-settings/', PlatformSettingsView.as_view(), name='platform-settings'),
     path('admin/activity/', AdminActivityView.as_view(), name='admin-activity'),
+    path('admin/db-health/', AdminDbHealthView.as_view(), name='admin-db-health'),
     path('notifications/', NotificationListView.as_view(), name='notifications'),
     path('notifications/read/', NotificationReadView.as_view(), name='notifications-read-all'),
     path('notifications/<int:pk>/', NotificationDetailView.as_view(), name='notification-detail'),
@@ -68,6 +73,7 @@ urlpatterns = [
     path('documents/', AdminDocumentListView.as_view(), name='admin-documents'),
     path('documents/<int:pk>/', AdminDocumentVerifyView.as_view(), name='admin-document-verify'),
     path('<int:pk>/documents/', AdminUserDocumentListView.as_view(), name='user-documents'),
+    path('<int:pk>/reset-credentials/', AdminUserResetCredentialsView.as_view(), name='user-reset-credentials'),
     path('<int:pk>/', UserDetailView.as_view(), name='user-detail'),
     path('', UserListView.as_view(), name='user-list'),
 ]

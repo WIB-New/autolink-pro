@@ -148,7 +148,7 @@ export default function BookingDetail() {
                 </>
               )}
               {isOwnerView && ['confirmed', 'active'].includes(booking.status) && <button onClick={finish} disabled={busy} className="btn-primary py-2 px-3"><Icon name="task_alt" size={18} />{t('Véhicule récupéré — terminer')}</button>}
-              {role === 'ADMIN' && booking.status === 'disputed' && <Link to="/admin/disputes" className="btn-danger py-2 px-3"><Icon name="gavel" size={18} />{t('Arbitrer le litige')}</Link>}
+              {role === 'ADMIN' && booking.status === 'disputed' && <Link to="/admin/litiges" className="btn-danger py-2 px-3"><Icon name="gavel" size={18} />{t('Arbitrer le litige')}</Link>}
             </div>
           </div>
         </section>
@@ -170,8 +170,29 @@ export default function BookingDetail() {
               </ol>
               {booking.dispute_reason && (
                 <div className="mt-4 p-4 rounded-xl bg-error-container/60 text-on-error-container">
-                  <div className="font-label-lg text-label-lg flex items-center gap-1"><Icon name="report" size={18} />{t('Motif du litige')}{booking.dispute_opened_at ? ` · ${formatDateTime(booking.dispute_opened_at)}` : ''}</div>
+                  <div className="font-label-lg text-label-lg flex items-center gap-1"><Icon name="report" size={18} />{t('Motif du litige (version client)')}{booking.dispute_opened_at ? ` · ${formatDateTime(booking.dispute_opened_at)}` : ''}</div>
                   <p className="font-body-md text-body-md mt-1">{booking.dispute_reason}</p>
+                </div>
+              )}
+              {booking.dispute_owner_response && (
+                <div className="mt-3 p-4 rounded-xl bg-amber-50 text-amber-900 border border-amber-200">
+                  <div className="font-label-lg text-label-lg flex items-center gap-1"><Icon name="gavel" size={18} />{t('Version du propriétaire')}{booking.dispute_owner_responded_at ? ` · ${formatDateTime(booking.dispute_owner_responded_at)}` : ''}</div>
+                  <p className="font-body-md text-body-md mt-1">{booking.dispute_owner_response}</p>
+                </div>
+              )}
+              {booking.dispute_resolved_at && (
+                <div className="mt-3 p-4 rounded-xl bg-teal-50 text-teal-900 border border-teal-200">
+                  <div className="font-label-lg text-label-lg flex items-center gap-1"><Icon name="verified" size={18} />{t('Décision arbitrale AutoLink')} · {formatDateTime(booking.dispute_resolved_at)}</div>
+                  <p className="font-body-md text-body-md mt-1 font-semibold">
+                    {booking.dispute_decision === 'refund'
+                      ? t('Litige tranché en faveur du locataire — location et caution intégralement remboursées.')
+                      : booking.dispute_decision === 'refund_deposit'
+                        ? t('Litige tranché : caution restituée au locataire — la location reste due au propriétaire.')
+                        : booking.dispute_decision === 'release'
+                          ? t('Litige tranché en faveur du propriétaire — caution et part location versées.')
+                          : t('Litige résolu par arbitrage AutoLink.')}
+                  </p>
+                  {booking.dispute_resolution_note && <p className="font-body-md text-body-md mt-1 italic">« {booking.dispute_resolution_note} »</p>}
                 </div>
               )}
             </section>
@@ -227,7 +248,7 @@ export default function BookingDetail() {
                   <label><span className="label">{t('Date de fin')}</span><input className="input-field" type="date" name="end_date" value={form.end_date || ''} onChange={setField} disabled={!walletPaid} /></label>
                   <label><span className="label">{t('Lieu de prise en charge')}</span><input className="input-field" name="pickup_address" value={form.pickup_address || ''} onChange={setField} /></label>
                   <label><span className="label">{t('Lieu de retour')}</span><input className="input-field" name="dropoff_address" value={form.dropoff_address || ''} onChange={setField} /></label>
-                  <label><span className="label">{t('Chauffeur')}</span><select className="input-field" name="driver_type" value={form.driver_type || 'none'} onChange={setField} disabled={!walletPaid}>{Object.entries(DRIVER).map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
+                  <label><span className="label">{t('Chauffeur')}</span><select className="input-field" name="driver_type" value={form.driver_type || 'internal'} onChange={setField} disabled={!walletPaid}>{Object.entries(DRIVER).filter(([value]) => value !== 'none').map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
                   <label className="sm:col-span-2"><span className="label">{t('Notes')}</span><textarea className="input-field" rows="3" name="notes" value={form.notes || ''} onChange={setField} /></label>
                 </div>
                 <button className="btn-primary w-fit" disabled={busy}><Icon name="save" size={18} />{t('Enregistrer')}</button>

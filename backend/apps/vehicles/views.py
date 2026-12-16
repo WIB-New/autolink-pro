@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 from django.shortcuts import get_object_or_404
 from django.db.models import Max, Q
 from rest_framework.exceptions import PermissionDenied
@@ -12,7 +13,7 @@ from rest_framework.decorators import action
 from rest_framework.viewsets import ModelViewSet
 from django_filters.rest_framework import DjangoFilterBackend
 from config.pagination import StandardPagination
-from .models import Favorite, Vehicle, VehicleAvailability, VehiclePhoto
+from .models import Favorite, Vehicle, VehicleAvailability, VehicleDraft, VehiclePhoto, pricing_config
 from .serializers import VehicleMediaUploadSerializer, VehicleSerializer, VehicleAvailabilitySerializer, VehiclePhotoSerializer
 
 
@@ -54,7 +55,20 @@ class VehicleViewSet(ModelViewSet):
         return [IsOwnerOrAdmin()]
 
     def perform_create(self, serializer):
-        serializer.save(owner=self.request.user, status='pending')
+        vehicle = serializer.save(owner=self.request.user, status='pending')
+        # Photos téléversées avec la création (wizard propriétaire / modale admin)
+        uploads = self.request.FILES.getlist('photos') or self.request.FILES.getlist('files')
+        slots = self.request.data.getlist('photo_slots') if hasattr(self.request.data, 'getlist') else []
+        interior_slots = {'interior', 'rear'}
+        for i, f in enumerate(uploads):
+            slot = slots[i] if i < len(slots) else ''
+            VehiclePhoto.objects.create(
+                vehicle=vehicle, image=f,
+                position='interior' if slot in interior_slots else ('other' if slot == 'extra' else 'exterior'),
+                caption=(getattr(f, 'name', '') or '')[:100])
+        if uploads and not vehicle.image_url:
+            vehicle.image_url = self.request.build_absolute_uri(vehicle.photos.first().image.url)
+            vehicle.save(update_fields=['image_url', 'updated_at'])
 
     def get_queryset(self):
         qs = Vehicle.objects.all()
@@ -99,6 +113,16 @@ class VehicleViewSet(ModelViewSet):
             serializer.save(status='pending')
         else:
             serializer.save()
+        # Nouvelles photos téléversées avec la mise à jour (wizard édition)
+        uploads = self.request.FILES.getlist('photos') or self.request.FILES.getlist('files')
+        slots = self.request.data.getlist('photo_slots') if hasattr(self.request.data, 'getlist') else []
+        interior_slots = {'interior', 'rear'}
+        for i, f in enumerate(uploads):
+            slot = slots[i] if i < len(slots) else ''
+            VehiclePhoto.objects.create(
+                vehicle=vehicle, image=f,
+                position='interior' if slot in interior_slots else ('other' if slot == 'extra' else 'exterior'),
+                caption=(getattr(f, 'name', '') or '')[:100])
 
     def destroy(self, request, *args, **kwargs):
         vehicle = self.get_object()
@@ -109,6 +133,125 @@ class VehicleViewSet(ModelViewSet):
             )
         vehicle.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(detail=False, methods=['post'], url_path='rate-preview')
+    def rate_preview(self, request):
+        """Aperçu tarifaire pour le wizard propriétaire : gamme attribuée,
+        prix indicatif, plage autorisée, caution et forfait km — calculés
+        sur les attributs saisis, sans créer le véhicule."""
+        if request.user.role not in ('OWNER', 'ADMIN'):
+            raise PermissionDenied('Réservé aux propriétaires et administrateurs.')
+        probe = Vehicle()
+        for f in ('brand', 'model', 'category', 'fuel', 'city', 'gear', 'insurance_type'):
+            if request.data.get(f):
+                setattr(probe, f, request.data[f])
+        for f in ('year', 'mileage', 'condition_score', 'seats'):
+            v = request.data.get(f)
+            if v not in (None, ''):
+                try:
+                    setattr(probe, f, int(v))
+                except (TypeError, ValueError):
+                    pass
+        v = request.data.get('market_value')
+        if v not in (None, ''):
+            try:
+                probe.market_value = Decimal(str(v))
+            except Exception:
+                pass
+        probe.tier = probe.classify()
+        cfg = pricing_config()
+        computed = probe.compute_rate()
+        margin = cfg['price_margin']
+        km = cfg['tier_km'][probe.tier]
+        return Response({
+            'tier': probe.tier,
+            'tier_label': probe.get_tier_display(),
+            'computed_rate': computed,
+            'price_min': round(float(computed) * (1 - float(margin))),
+            'price_max': round(float(computed) * (1 + float(margin))),
+            'deposit': cfg['tier_deposit'][probe.tier],
+            'km_included': km[0],
+            'extra_km_rate': km[1],
+        })
+
+    @action(detail=False, methods=['post'], url_path='bulk-pricing')
+    def bulk_pricing(self, request):
+        """Tarification dynamique : réaligne les tarifs du propriétaire sur le
+        tarif conseillé AutoLink, avec ajustement optionnel (borne ±20 %)."""
+        if request.user.role != 'OWNER':
+            raise PermissionDenied('Réservé aux propriétaires.')
+        delta = request.data.get('delta_pct')
+        try:
+            delta = None if delta in (None, '') else float(delta)
+        except (TypeError, ValueError):
+            return Response({'delta_pct': 'Valeur numérique attendue.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if delta is not None and abs(delta) > 20:
+            return Response({'delta_pct': 'Ajustement limité à ±20 % du tarif conseillé.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        ids = request.data.get('vehicle_ids') or []
+        qs = Vehicle.objects.filter(owner=request.user)
+        if ids:
+            qs = qs.filter(id__in=ids)
+        updated = []
+        for v in qs:
+            base = float(v.computed_rate or v.compute_rate())
+            v.daily_rate = base if delta is None else base * (1 + delta / 100)
+            v.save()  # save() borne daily_rate à ±20 % de computed_rate
+            updated.append({'id': v.id, 'daily_rate': str(v.daily_rate),
+                            'computed_rate': str(v.computed_rate)})
+        return Response({'updated': len(updated), 'vehicles': updated})
+
+    @action(detail=False, methods=['get', 'put', 'delete'], url_path='draft')
+    def draft(self, request):
+        """Brouillon du wizard « Ajouter un véhicule » — persisté côté serveur.
+
+        GET    ?vehicle=<id>  → brouillon du propriétaire (création si sans param)
+        GET    ?all=1         → liste de tous les brouillons du propriétaire
+        PUT    {vehicle, step, data} → crée/met à jour le brouillon
+        DELETE ?vehicle=<id> ou ?draft=<id> → supprime le brouillon
+        """
+        if request.user.role != 'OWNER':
+            raise PermissionDenied('Réservé aux propriétaires.')
+        vehicle_id = (request.data.get('vehicle') if request.method == 'PUT'
+                      else request.query_params.get('vehicle'))
+
+        if request.method == 'GET' and request.query_params.get('all'):
+            drafts = (VehicleDraft.objects.filter(owner=request.user)
+                      .select_related('vehicle').order_by('-updated_at'))
+            return Response({'drafts': [{
+                'id': d.id, 'vehicle': d.vehicle_id,
+                'title': (f'{d.vehicle.brand} {d.vehicle.model}'.strip() if d.vehicle_id
+                          else f"{(d.data.get('form') or {}).get('brand', '')} {(d.data.get('form') or {}).get('model', '')}".strip() or 'Nouveau véhicule'),
+                'step': d.step, 'updated_at': d.updated_at,
+            } for d in drafts]})
+
+        qs = VehicleDraft.objects.filter(owner=request.user)
+        draft_id = request.query_params.get('draft')
+        if draft_id:
+            qs = qs.filter(pk=draft_id)
+        else:
+            qs = qs.filter(vehicle_id=vehicle_id) if vehicle_id else qs.filter(vehicle__isnull=True)
+
+        if request.method == 'GET':
+            d = qs.first()
+            return Response({'draft': None} if d is None else {
+                'draft': {'step': d.step, 'data': d.data, 'updated_at': d.updated_at}})
+        if request.method == 'DELETE':
+            qs.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        # PUT — upsert du brouillon (un seul par propriétaire/véhicule)
+        try:
+            step = int(request.data.get('step') or 1)
+        except (TypeError, ValueError):
+            step = 1
+        if vehicle_id and not Vehicle.objects.filter(pk=vehicle_id, owner=request.user).exists():
+            return Response({'vehicle': 'Véhicule introuvable.'}, status=status.HTTP_404_NOT_FOUND)
+        d, _ = VehicleDraft.objects.update_or_create(
+            owner=request.user, vehicle_id=vehicle_id or None,
+            defaults={'step': min(max(step, 1), 6), 'data': request.data.get('data') or {}})
+        return Response({'step': d.step, 'updated_at': d.updated_at})
 
     @action(detail=True, methods=['get'], url_path='reviews', permission_classes=[permissions.AllowAny])
     def reviews(self, request, pk=None):

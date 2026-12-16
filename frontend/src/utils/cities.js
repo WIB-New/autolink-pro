@@ -1,5 +1,5 @@
-/* Principales villes du Cameroun — Douala et Yaoundé en tête, le reste par ordre alphabétique. */
-export const CAMEROON_CITIES = [
+/* Principales villes desservies — Douala et Yaoundé en tête, le reste par ordre alphabétique. */
+export const CITIES = [
   'Douala', 'Yaoundé',
   'Abong-Mbang', 'Bafang', 'Bafia', 'Bafoussam', 'Bamenda', 'Bangangté', 'Batouri', 'Bertoua',
   'Buéa', 'Dschang', 'Ebolowa', 'Edéa', 'Foumban', 'Garoua', 'Guider', 'Kousséri', 'Kribi',

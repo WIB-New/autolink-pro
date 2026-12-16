@@ -9,7 +9,7 @@ const INSURANCE_TYPES = [
 ];
 
 const DOCS = [
-  { key: 'doc_registration', icon: FileText,       t: 'Carte Grise Cameroun (CEMAC)',              s: 'Recto-verso lisible, titulaire correspondant' },
+  { key: 'doc_registration', icon: FileText,       t: 'Certificat d’immatriculation',              s: 'Recto-verso lisible, titulaire correspondant' },
   { key: 'doc_insurance',    icon: ShieldCheck,    t: "Attestation d'Assurance Tous Risques",      s: 'Police active — vignette + attestation vertes' },
   { key: 'doc_technical',    icon: ClipboardCheck, t: 'Certificat de Visite Technique Automobile', s: 'Centre agréé — validité ≥ 3 mois' },
 ];

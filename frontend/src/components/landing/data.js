@@ -19,6 +19,8 @@ export const IMG = {
 /* ────────────────────────────────────────────────
    DONNÉES DE LA LANDING
 ──────────────────────────────────────────────── */
+export const APK_URL = '/downloads/autolink-pro.apk';
+
 export const NAV_LINKS = [
   { label: 'Accueil',             href: '/' },
   { label: 'Nos véhicules',           href: '/Nos-vehicules' },
@@ -29,10 +31,10 @@ export const NAV_LINKS = [
 ];
 
 export const STANDINGS = [
-  { id: 'basic',    img: IMG.standConfort,  name: 'Citadines Agiles',    price: '25 000', desc: 'Économiques et maniables — parfaites pour vos trajets en ville.' },
-  { id: 'standard', img: IMG.standBusiness, name: 'Berlines Spacieuses', price: '35 000', desc: 'Confort et espace au juste prix pour vos déplacements pro et familiaux.' },
-  { id: 'premium',  img: IMG.standPremium,  name: 'SUV & 4x4 Confort',   price: '55 000', desc: 'Puissance et tenue de route pour l\'interurbain et les pistes.' },
-  { id: 'gold',     img: IMG.standLuxe,     name: 'Prestige & Cortège',  price: '95 000', desc: 'Véhicules d\'exception avec chauffeur pour vos événements marquants.' },
+  { id: 'basic',    img: IMG.standConfort,  name: 'Citadines Agiles',    price: '25 000', desc: 'Compactes et économiques : la solution maligne pour vos rendez-vous et courses en ville.' },
+  { id: 'standard', img: IMG.standBusiness, name: 'Berlines Spacieuses', price: '35 000', desc: 'Confort haut de gamme et coffre généreux, au juste prix — la référence des trajets professionnels et familiaux.' },
+  { id: 'premium',  img: IMG.standPremium,  name: 'SUV & 4x4 Confort',   price: '55 000', desc: 'Puissance, garde au sol et tenue de route : conçus pour l\'interurbain, les pistes et les longues distances.' },
+  { id: 'gold',     img: IMG.standLuxe,     name: 'Prestige & Cortège',  price: '95 000', desc: 'Véhicules d\'exception, vitres teintées et chauffeur en tenue — pour vos mariages, réceptions et protocoles.' },
 ];
 
 // Sélection mise en avant sur l'accueil (ids issus de CATALOG_VEHICLES)
@@ -45,82 +47,82 @@ export const FLEET = FEATURED_IDS
 export const FORMULES = [
   {
     name: '3H Express', price: '15 000', unit: 'FCFA',
-    desc: 'Courses rapides en ville',
-    feats: ['3 heures de location', 'Chauffeur inclus', 'Carburant urbain inclus', 'Idéal rendez-vous & courses'],
+    desc: 'Vos rendez-vous en ville, sans attendre',
+    feats: ['3 heures de location', 'Chauffeur professionnel inclus', 'Carburant urbain inclus', 'Rendez-vous, courses et démarches'],
   },
   {
     name: '8H Journée', price: '25 000', unit: 'FCFA', popular: true,
-    desc: 'Une journée complète de liberté',
-    feats: ['8 heures de location', 'Chauffeur inclus', 'Déplacements illimités en ville', 'Le plus demandé'],
+    desc: 'Une journée entière, à votre rythme',
+    feats: ['8 heures de location', 'Chauffeur professionnel inclus', 'Déplacements illimités en ville', 'La formule préférée de nos clients'],
   },
   {
     name: '24H+ Libre', price: '30 000', unit: 'FCFA',
-    desc: 'Une à plusieurs journées',
-    feats: ['Par jour de location', 'Urbain & interurbain', 'Kilométrage adapté', 'Tarif dégressif dès 3 jours'],
+    desc: 'Une à plusieurs journées, en toute liberté',
+    feats: ['Chauffeur professionnel inclus', 'Urbain & interurbain', 'Kilométrage adapté à votre trajet', 'Tarif dégressif dès 3 jours'],
   },
   {
     name: 'Week-end', price: '50 000', unit: 'FCFA',
-    desc: 'Du vendredi au dimanche',
-    feats: ['2 à 3 jours inclus', 'Idéal escapades & événements', 'Assistance 24/7', 'Assurance tous risques'],
+    desc: 'Du vendredi au dimanche, l\'esprit léger',
+    feats: ['2 à 3 jours avec chauffeur', 'Idéal escapades & événements', 'Assistance 24/7 incluse', 'Assurance tous risques'],
   },
 ];
 
 export const ETAPES = [
-  { icon: Search,     title: 'Recherchez', desc: 'Indiquez vos dates et votre trajet, comparez les véhicules vérifiés disponibles.' },
-  { icon: Car,        title: 'Choisissez', desc: 'Sélectionnez le véhicule et la formule adaptés à votre besoin et votre budget.' },
-  { icon: CreditCard, title: 'Payez',      desc: 'Réglez en toute sécurité via MTN Mobile Money ou Orange Money.' },
-  { icon: Route,      title: 'Roulez',     desc: 'Votre chauffeur certifié vous prend en charge à l\'heure et au lieu convenus.' },
+  { icon: Search,     title: 'Recherchez',   desc: 'Dates, lieux de départ et de retour : comparez en un clin d\'œil les véhicules vérifiés disponibles près de chez vous.' },
+  { icon: Car,        title: 'Choisissez',   desc: 'Citadine, berline, SUV ou prestige : sélectionnez le véhicule et la formule qui correspondent à votre besoin et à votre budget.' },
+  { icon: CreditCard, title: 'Réservez',     desc: 'Confirmez en ligne et payez en toute sécurité par MTN Mobile Money, Orange Money ou carte bancaire.' },
+  { icon: Route,      title: 'Laissez-vous conduire', desc: 'Votre chauffeur certifié vous prend en charge à l\'heure et au lieu convenus — vous n\'avez plus qu\'à profiter du trajet.' },
 ];
 
 export const AVANTAGES = [
-  { icon: ShieldCheck, title: 'Véhicules vérifiés',     desc: 'Chaque véhicule passe une inspection complète avant d\'entrer dans le catalogue.' },
-  { icon: BadgeCheck,  title: 'Chauffeurs certifiés',   desc: 'Des chauffeurs professionnels, formés et évalués après chaque course.' },
-  { icon: CreditCard,  title: 'Paiement 100% sécurisé', desc: 'Mobile Money, Orange Money ou carte — fonds conservés jusqu\'au trajet.' },
-  { icon: Wallet,      title: 'Prix transparents',      desc: 'Tarifs affichés dès le départ, sans frais cachés ni mauvaise surprise.' },
-  { icon: Headphones,  title: 'Assistance 24/7',        desc: 'Une équipe locale disponible jour et nuit pour vous accompagner.' },
-  { icon: Timer,       title: 'Flexibilité totale',     desc: 'De 3 heures à plusieurs semaines, la formule s\'adapte à vous.' },
-  { icon: FileCheck,   title: 'Assurance incluse',      desc: 'Toutes nos locations couvrent passagers et véhicule pendant le trajet.' },
-  { icon: Award,       title: 'Qualité garantie',       desc: 'Note moyenne de 4,9/5 sur plus de 3 400 locations réussies.' },
+  { icon: ShieldCheck, title: 'Véhicules inspectés',      desc: 'Chaque véhicule franchit une inspection technique complète avant d\'entrer dans notre catalogue — vous ne montez que dans des voitures fiables.' },
+  { icon: BadgeCheck,  title: 'Chauffeurs certifiés',     desc: 'Professionnels formés, contrôlés et notés après chaque course. La discrétion et la courtoisie font partie du service.' },
+  { icon: CreditCard,  title: 'Paiement 100 % sécurisé',  desc: 'Mobile Money, Orange Money ou carte bancaire : vos fonds sont conservés par la plateforme jusqu\'à la bonne fin du trajet.' },
+  { icon: Wallet,      title: 'Tarifs transparents',      desc: 'Le prix affiché est le prix payé : chauffeur, carburant urbain et assurance compris. Aucun frais caché, aucune surprise.' },
+  { icon: Headphones,  title: 'Assistance 24/7',          desc: 'Une équipe locale joignable jour et nuit, avant, pendant et après votre location — en français comme en anglais.' },
+  { icon: Timer,       title: 'Flexibilité totale',       desc: 'De 3 heures à plusieurs semaines : nos formules s\'adaptent à votre agenda, pas l\'inverse.' },
+  { icon: FileCheck,   title: 'Assurance incluse',        desc: 'Passagers et véhicule sont couverts pendant toute la durée de la location, sans supplément.' },
+  { icon: Award,       title: 'Excellence reconnue',      desc: '4,9/5 de moyenne sur plus de 3 400 locations réussies — la note de ceux qui nous font confiance chaque jour.' },
 ];
 
 export const TEMOIGNAGES = [
   {
     name: 'Marlyse N.', city: 'Douala', initials: 'MN',
-    text: 'Réservation faite en 5 minutes pour un mariage à Bonapriso. Chauffeur ponctuel, voiture impeccable. Je recommande vivement.',
+    text: 'Réservation bouclée en cinq minutes pour un mariage à Bonapriso. Chauffeur ponctuel, voiture impeccable, invités impressionnés. Je recommande sans réserve.',
   },
   {
     name: 'Jean-Paul E.', city: 'Yaoundé', initials: 'JP',
-    text: 'J\'utilise AutoLink Pro pour tous mes déplacements professionnels. Le paiement par Orange Money est un vrai plus, tout est simple.',
+    text: 'AutoLink Pro est devenu mon réflexe pour tous mes déplacements professionnels. Le paiement par Orange Money simplifie tout, et je connais le prix avant de monter.',
   },
   {
     name: 'Sandrine K.', city: 'Douala', initials: 'SK',
-    text: 'Trajet Douala–Yaoundé parfait : véhicule confortable, chauffeur prudent et prix connu à l\'avance. Une première au Cameroun.',
+    text: 'Un trajet interurbain parfait : véhicule confortable, chauffeur prudent et tarif annoncé respecté au centime près. On voyage enfin l\'esprit tranquille.',
   },
 ];
 
 export const FAQS = [
   {
-    q: 'Comment fonctionne la location avec chauffeur ?',
-    a: 'Vous choisissez votre véhicule, vos dates et votre trajet. Un chauffeur certifié AutoLink Pro vous prend en charge à l\'heure convenue. Le carburant urbain et le chauffeur sont inclus dans le tarif affiché.',
+    q: 'Comment fonctionne la location de voiture avec chauffeur ?',
+    a: 'Vous choisissez votre véhicule, vos dates et votre trajet en ligne. Un chauffeur professionnel certifié AutoLink Pro vous prend en charge à l\'heure convenue. Le chauffeur et le carburant urbain sont compris dans le tarif affiché — aucun supplément à prévoir.',
   },
   {
     q: 'Quels moyens de paiement acceptez-vous ?',
-    a: 'Nous acceptons MTN Mobile Money, Orange Money et les cartes bancaires. Le paiement est sécurisé et les fonds sont conservés par AutoLink Pro jusqu\'à la confirmation de votre trajet.',
+    a: 'Nous acceptons MTN Mobile Money, Orange Money et les cartes bancaires. Votre paiement est sécurisé : les fonds sont conservés par la plateforme et ne sont reversés qu\'après la bonne fin de votre trajet.',
   },
   {
-    q: 'Puis-je louer un véhicule sans chauffeur ?',
-    a: 'Oui, l\'autoconduite est disponible sur certains véhicules pour les locations de 3 jours et plus, moyennant un dépôt de garantie et une vérification d\'identité renforcée.',
+    q: 'Toutes les locations incluent-elles un chauffeur ?',
+    a: 'Oui. Chaque véhicule AutoLink Pro est loué avec un chauffeur professionnel, pour votre sécurité et votre confort. Choisissez le véhicule et les dates, nous nous occupons de tout le reste.',
   },
   {
     q: 'Que se passe-t-il en cas de retard ou d\'imprévu ?',
-    a: 'La modification est gratuite jusqu\'à 15 minutes avant le départ. En cas de retard de votre part, les 30 premières minutes d\'attente sont offertes. Notre assistance reste joignable 24h/24.',
+    a: 'La modification est gratuite jusqu\'à 15 minutes avant le départ. En cas de retard de votre part, les 30 premières minutes d\'attente sont offertes. Notre assistance reste joignable 24h/24 et 7j/7.',
   },
   {
-    q: 'Que couvre l\'assurance incluse ?',
-    a: 'Toutes nos locations incluent une assurance responsabilité civile et passagers. Les locations longue durée bénéficient d\'une couverture tous risques.',
+    q: 'Que couvre l\'assurance incluse dans le prix ?',
+    a: 'Toutes nos locations incluent une assurance responsabilité civile et une couverture passagers. Les locations longue durée bénéficient d\'une assurance tous risques sans supplément.',
   },
   {
-    q: 'Comment devenir partenaire AutoLink Pro ?',
-    a: 'Propriétaire d\'un véhicule en bon état ? Inscrivez-vous comme partenaire, notre équipe contrôle votre véhicule puis le met en location. Vous êtes payé après chaque course.',
+    q: 'Comment mettre mon véhicule en location sur AutoLink Pro ?',
+    a: 'Votre véhicule est en bon état ? Inscrivez-vous comme partenaire : notre équipe l\'inspecte gratuitement, le photographie et le met en location. Vous êtes payé après chaque course, en toute transparence.',
   },
 ];

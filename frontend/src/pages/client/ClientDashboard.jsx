@@ -97,7 +97,7 @@ export default function ClientDashboard() {
     e.preventDefault();
     const params = new URLSearchParams({ type: quick.type, start: quick.start });
     if (quick.city) params.set('city', quick.city);
-    navigate(`/catalog?${params}`);
+    navigate(`/Nos-vehicules?${params}`);
   };
 
   return (

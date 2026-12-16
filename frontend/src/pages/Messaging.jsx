@@ -10,7 +10,9 @@ const t = (text, options) => uiText('pages.Messaging', text, options);
 
 const FILTERS = [
   { value: '', label: 'Tous' },
-  { value: 'booking', label: 'Réservations' },
+  { value: 'CLIENT', label: 'Clients' },
+  { value: 'DRIVER', label: 'Chauffeurs' },
+  { value: 'OWNER', label: 'Propriétaires' },
   { value: 'support', label: 'Support' },
 ];
 
@@ -20,7 +22,12 @@ const ROLE_LABELS = { CLIENT: 'Client', OWNER: 'Propriétaire', DRIVER: 'Chauffe
 
 const BOOKING_STATUS = { pending: 'En attente', confirmed: 'Confirmée', active: 'En cours', completed: 'Terminée', cancelled: 'Annulée', disputed: 'Litige' };
 
-const BOOKING_PATHS = { CLIENT: '/client/bookings/', OWNER: '/owner/bookings/', DRIVER: '/driver/bookings/', ADMIN: '/admin/bookings/' };
+const BOOKING_PATHS = {
+  CLIENT: (id) => `/client/bookings/${id}`,
+  OWNER: () => '/owner/requests',
+  DRIVER: (id) => `/driver/courses/${id}`,
+  ADMIN: (id) => `/admin/reservations/${id}`,
+};
 
 const initialsOf = (name = '') => name.split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase() || 'AL';
 
@@ -109,9 +116,14 @@ export default function Messaging() {
 
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return conversations.filter((c) => (!filter || c.kind === filter) && (!query || [
-      conversationTitle(c), c.subject, c.booking_label, c.last_message?.content,
-    ].some((v) => String(v || '').toLowerCase().includes(query))));
+    return conversations.filter((c) => {
+      if (filter === 'support' && c.kind !== 'support') return false;
+      if (filter && filter !== 'support' && !c.participants?.some((p) => p.role === filter)) return false;
+      if (!query) return true;
+      return [
+        conversationTitle(c), c.subject, c.booking_label, c.last_message?.content,
+      ].some((v) => String(v || '').toLowerCase().includes(query));
+    });
   }, [conversations, filter, search]);
 
   const active = conversations.find((c) => c.id === activeId);
@@ -184,6 +196,7 @@ export default function Messaging() {
                 </button>
               ))}
             </div>
+
           </div>
           <div className="flex-1 overflow-y-auto px-2 pb-2">
             {loaded && !visible.length && (
@@ -263,7 +276,7 @@ export default function Messaging() {
                       </span>
                     </span>
                     {BOOKING_PATHS[user?.role] && (
-                      <Link to={`${BOOKING_PATHS[user.role]}${active.related_booking}`} className="font-label-md text-label-md text-primary flex items-center gap-1 shrink-0">
+                      <Link to={BOOKING_PATHS[user.role](active.related_booking)} className="font-label-md text-label-md text-primary flex items-center gap-1 shrink-0">
                         {t('Voir le dossier')}<Icon name="arrow_forward" size={16} />
                       </Link>
                     )}

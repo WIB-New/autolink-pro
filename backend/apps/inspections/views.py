@@ -44,8 +44,7 @@ class VehicleInspectionViewSet(viewsets.ModelViewSet):
             return VehicleInspection.objects.select_related('booking__client', 'vehicle', 'controller').filter(booking__client=user)
         return VehicleInspection.objects.none()
 
-    def perform_create(self, serializer):
-        inspection = serializer.save(controller=self.request.user)
+    def _sync_vehicle(self, inspection):
         Vehicle.objects.filter(pk=inspection.vehicle_id).update(
             condition_score=inspection.condition_score,
             mileage=inspection.mileage_at_inspection,
@@ -54,12 +53,26 @@ class VehicleInspectionViewSet(viewsets.ModelViewSet):
             last_inspection_score=inspection.condition_score,
         )
 
+    def perform_create(self, serializer):
+        inspection = serializer.save(controller=self.request.user)
+        self._sync_vehicle(inspection)
+
+    def perform_update(self, serializer):
+        # Réédition d'une fiche : l'état courant du véhicule reflète
+        # les valeurs corrigées (kilométrage, carburant, score) et
+        # l'identité du dernier éditeur est conservée pour l'audit.
+        self._sync_vehicle(serializer.save(edited_by=self.request.user,
+                                           edited_at=timezone.now()))
+
     def _queue_items(self, inspection_type):
         today = timezone.localdate()
         if inspection_type == VehicleInspection.InspectionType.ENTRY:
             bookings = Booking.objects.filter(
-                status=Booking.Status.CONFIRMED,
-                start_date__lte=today + timedelta(days=1),
+                # Fenêtre J+3 pour la planification + les locations déjà
+                # actives qui ont raté leur fiche d'entrée (rattrapage).
+                Q(status=Booking.Status.CONFIRMED,
+                  start_date__lte=today + timedelta(days=3))
+                | Q(status=Booking.Status.ACTIVE),
             ).exclude(inspections__inspection_type=inspection_type)
         else:
             bookings = Booking.objects.filter(
@@ -108,6 +121,17 @@ class VehicleInspectionViewSet(viewsets.ModelViewSet):
             'fuel_level': booking.vehicle.fuel_level,
         } for booking in page]
         return self.get_paginated_response(results)
+
+    @action(detail=True, methods=['delete'], url_path='photos/(?P<photo_id>[0-9]+)')
+    def photos(self, request, pk=None, photo_id=None):
+        """Supprimer une photo d'une fiche (remplacement dans l'éditeur)."""
+        inspection = self.get_object()
+        try:
+            photo = inspection.photos.get(pk=photo_id)
+        except Exception:
+            return Response({'detail': 'Photo introuvable.'}, status=404)
+        photo.delete()
+        return Response(status=204)
 
     @action(detail=False, methods=['get'])
     def dashboard(self, request):

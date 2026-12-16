@@ -39,6 +39,111 @@ class BookingFlowTests(APITestCase):
         return self.client.post('/api/bookings/', {**self.payload, **extra}, format='json')
 
     # ── Création + paiement wallet ──────────────────────────────────────────
+    def test_blocked_dates_reject_quote_and_booking_without_debit(self):
+        from apps.vehicles.models import VehicleAvailability
+        VehicleAvailability.objects.create(vehicle=self.vehicle, start_date=self.start, end_date=self.end)
+        self.client_user.balance = 5_000_000
+        self.client_user.save()
+        quote = self.client.post('/api/bookings/quote/', self.payload, format='json')
+        self.assertEqual(quote.status_code, 400, quote.data)
+        response = self._book()
+        self.assertEqual(response.status_code, 400, response.data)
+        self.client_user.refresh_from_db()
+        self.assertEqual(self.client_user.balance, Decimal('5000000'))
+        self.assertFalse(Booking.objects.exists())
+        self.assertFalse(Payment.objects.exists())
+
+    def test_blocked_dates_reject_modification_without_extra_debit(self):
+        from apps.vehicles.models import VehicleAvailability
+        booking = self._confirmed_booking()
+        blocked_end = self.end + timedelta(days=3)
+        VehicleAvailability.objects.create(vehicle=self.vehicle, start_date=blocked_end, end_date=blocked_end)
+        self.client_user.refresh_from_db()
+        balance = self.client_user.balance
+        response = self.client.patch(f'/api/bookings/{booking.pk}/', {'end_date': str(blocked_end)}, format='json')
+        self.assertEqual(response.status_code, 400, response.data)
+        self.client_user.refresh_from_db()
+        self.assertEqual(self.client_user.balance, balance)
+        booking.refresh_from_db()
+        self.assertIsNone(booking.modification)
+
+    def test_untimed_driver_fee_is_charged_and_paid_once_at_booked_rate(self):
+        from apps.users.models import PlatformSettings
+        from apps.drivers.models import DriverEarning
+        settings = PlatformSettings.current()
+        settings.driver_daily_fee = Decimal('10000')
+        settings.save()
+        self.client_user.balance = 5_000_000
+        self.client_user.save()
+        response = self._book(driver_type='internal')
+        self.assertEqual(response.status_code, 201, response.data)
+        booking = Booking.objects.get(pk=response.data['id'])
+        self.assertEqual(booking.driver_fee, Decimal('20000'))
+        self.assertEqual(booking.payment.amount, booking.subtotal)
+        self.assertEqual(booking.payment.amount - booking.payment.commission - booking.payment.owner_payout, Decimal('20000'))
+        self.client.force_authenticate(self.admin)
+        assigned = self.client.post(f'/api/bookings/{booking.pk}/assign-driver/', {'driver_id': self.driver.pk}, format='json')
+        self.assertEqual(assigned.status_code, 200, assigned.data)
+        settings.driver_daily_fee = Decimal('15000')
+        settings.save()
+        booking.refresh_from_db()
+        booking.finish()
+        booking.finish()
+        booking.refresh_from_db()
+        self.assertEqual(booking.driver_fee, Decimal('20000'))
+        self.assertEqual(DriverEarning.objects.get(booking=booking).amount, Decimal('20000'))
+        self.driver.refresh_from_db()
+        self.assertEqual(self.driver.balance, Decimal('20000'))
+
+    def test_admin_cannot_add_unfunded_driver_to_paid_booking(self):
+        booking = self._confirmed_booking()
+        self.client_user.refresh_from_db()
+        balance = self.client_user.balance
+        self.client.force_authenticate(self.admin)
+        response = self.client.post(f'/api/bookings/{booking.pk}/assign-driver/', {'driver_id': self.driver.pk}, format='json')
+        self.assertEqual(response.status_code, 400, response.data)
+        booking.refresh_from_db()
+        self.client_user.refresh_from_db()
+        self.assertIsNone(booking.driver_id)
+        self.assertEqual(booking.driver_type, 'none')
+        self.assertEqual(self.client_user.balance, balance)
+
+    def test_client_can_pay_for_driver_modification_before_assignment(self):
+        from apps.users.models import PlatformSettings
+        settings = PlatformSettings.current()
+        settings.driver_daily_fee = Decimal('10000')
+        settings.save()
+        booking = self._confirmed_booking()
+        initial_subtotal = booking.subtotal
+        self.client.force_authenticate(self.owner)
+        self.assertEqual(self.client.post(f'/api/bookings/{booking.pk}/owner-accept/').status_code, 200)
+        self.client.force_authenticate(self.client_user)
+        self.client_user.refresh_from_db()
+        balance = self.client_user.balance
+        response = self.client.patch(f'/api/bookings/{booking.pk}/', {'driver_type': 'internal'}, format='json')
+        self.assertEqual(response.status_code, 200, response.data)
+        self.client_user.refresh_from_db()
+        self.assertEqual(self.client_user.balance, balance - Decimal('20000'))
+        self.client.force_authenticate(self.owner)
+        accepted = self.client.post(f'/api/bookings/{booking.pk}/owner-accept/')
+        self.assertEqual(accepted.status_code, 200, accepted.data)
+        booking.refresh_from_db()
+        self.assertEqual(booking.subtotal, initial_subtotal + Decimal('20000'))
+        self.assertEqual(booking.payment.amount, booking.subtotal)
+        self.client.force_authenticate(self.admin)
+        assigned = self.client.post(f'/api/bookings/{booking.pk}/assign-driver/', {'driver_id': self.driver.pk}, format='json')
+        self.assertEqual(assigned.status_code, 200, assigned.data)
+
+    def test_unfunded_legacy_driver_creates_no_wallet_credit(self):
+        from apps.drivers.models import DriverEarning
+        booking = self._confirmed_booking()
+        Booking.objects.filter(pk=booking.pk).update(driver=self.driver, driver_type='internal', driver_fee=0)
+        booking.refresh_from_db()
+        booking.finish()
+        self.assertFalse(DriverEarning.objects.filter(booking=booking).exists())
+        self.driver.refresh_from_db()
+        self.assertEqual(self.driver.balance, 0)
+
     def test_timed_quote_and_wallet_payment_match(self):
         self.client_user.balance = 5_000_000
         self.client_user.save()
@@ -247,6 +352,58 @@ class BookingFlowTests(APITestCase):
         self.client.force_authenticate(self.client_user)
         self.assertEqual(self.client.get('/api/bookings/disputes/?state=open').status_code, 403)
 
+    def test_owner_can_submit_dispute_response(self):
+        booking = self._confirmed_booking()
+        self.client.post(f'/api/bookings/{booking.id}/dispute/', {'reason': 'Clim HS'}, format='json')
+        self.client.force_authenticate(self.owner)
+        r = self.client.post(f'/api/bookings/{booking.id}/dispute-response/',
+                             {'response': 'La clim fonctionnait au départ — état des lieux signé.'},
+                             format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        booking.refresh_from_db()
+        self.assertEqual(booking.dispute_owner_response, 'La clim fonctionnait au départ — état des lieux signé.')
+        self.assertIsNotNone(booking.dispute_owner_responded_at)
+        # Un autre propriétaire ne peut pas répondre
+        intruder = make_user('intruder', role='OWNER')
+        self.client.force_authenticate(intruder)
+        # La réservation n'apparaît pas dans le queryset de l'intrus → 404.
+        self.assertEqual(self.client.post(
+            f'/api/bookings/{booking.id}/dispute-response/',
+            {'response': 'x'}, format='json').status_code, 404)
+
+    def test_resolve_dispute_persists_decision_and_note(self):
+        booking = self._confirmed_booking()
+        self.client.post(f'/api/bookings/{booking.id}/dispute/', {'reason': 'x'}, format='json')
+        self.client.force_authenticate(self.admin)
+        r = self.client.post(f'/api/bookings/{booking.id}/resolve-dispute/',
+                             {'decision': 'refund', 'note': 'Preuves client recevables.'},
+                             format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        booking.refresh_from_db()
+        self.assertEqual(booking.dispute_decision, 'refund')
+        self.assertEqual(booking.dispute_resolution_note, 'Preuves client recevables.')
+        self.assertIsNotNone(booking.dispute_resolved_at)
+        self.assertEqual(booking.dispute_resolved_by, self.admin)
+
+    def test_resolve_dispute_refund_deposit_only(self):
+        """3e verdict : caution au client, la location reste payée au propriétaire."""
+        booking = self._confirmed_booking()
+        self.client.post(f'/api/bookings/{booking.id}/dispute/', {'reason': 'x'}, format='json')
+        self.client.force_authenticate(self.admin)
+        r = self.client.post(f'/api/bookings/{booking.id}/resolve-dispute/',
+                             {'decision': 'refund_deposit'}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        booking.refresh_from_db()
+        self.assertEqual(booking.status, 'completed')
+        self.assertEqual(booking.dispute_decision, 'refund_deposit')
+        self.assertEqual(booking.payment.deposit_status, 'released')
+        self.assertEqual(booking.payment.escrow_status, 'released')
+        self.owner.refresh_from_db()
+        self.assertEqual(self.owner.balance, booking.owner_amount)
+        self.client_user.refresh_from_db()
+        self.assertEqual(self.client_user.balance,
+                         Decimal('5000000') - booking.subtotal)
+
     # ── Fin de location ─────────────────────────────────────────────────────
     def test_finish_releases_vehicle_and_pays_owner(self):
         booking = self._confirmed_booking()
@@ -334,7 +491,9 @@ class BookingEditAndReceiptTests(APITestCase):
         self.assertEqual(response.status_code, 200, response.data)
         record = response.data['inspections'][0]
         self.assertEqual(record['inspection_type'], 'entry')
-        self.assertEqual(record['controller_name'], inspector.get_full_name())
+        # Fallback email quand le contrôleur n'a pas de nom complet renseigné.
+        self.assertEqual(record['controller_name'],
+                         inspector.get_full_name() or inspector.email)
         self.assertEqual(record['condition_score'], 92)
         self.assertEqual(record['notes'], 'Carrosserie en bon état.')
         self.assertEqual(record['photos'][0]['caption'], 'Vue avant')

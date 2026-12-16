@@ -79,7 +79,7 @@ export const CAUTION_ICONS = { risk: XCircle, gain: CheckCircle2 };
 /* ── Documents requis ────────────────────────────────── */
 export const DOCUMENTS = [
   { icon: FileCheck,     title: 'Pièce d’identité valide',          desc: 'CNI ou passeport en cours de validité. Une photo recto-verso suffit depuis l’application.' },
-  { icon: Car,           title: 'Permis de conduire',               desc: 'Requis uniquement pour l’autoconduite, avec ancienneté minimale selon la gamme du véhicule.' },
+  { icon: Car,           title: 'Chauffeur professionnel',          desc: 'Tous les véhicules sont loués avec chauffeur. Aucun permis de conduire client n’est requis.' },
   { icon: FileSignature, title: 'Engagement contractuel',           desc: 'Signature électronique du contrat de location et du justificatif de domicile — 100 % en ligne.' },
 ];
 

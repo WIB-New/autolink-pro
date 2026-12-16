@@ -1,6 +1,8 @@
 import random
+from io import BytesIO
 from django.conf import settings
 from django.core.mail import send_mail
+from django.http import HttpResponse
 from django.utils import timezone
 from datetime import timedelta
 from rest_framework import filters, generics, permissions, status
@@ -11,6 +13,7 @@ import logging
 from urllib.parse import urlencode
 from django.core import signing
 from django.core.mail import get_connection, EmailMultiAlternatives
+from django.db import IntegrityError
 from django.db.models import Count, Avg
 from django.db.models.deletion import ProtectedError
 from django.urls import reverse
@@ -42,6 +45,10 @@ class ContactAPIView(APIView):
         serializer = ContactMessageSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         message = serializer.save()
+        try:
+            self._relay_to_messaging(request, message)
+        except Exception:
+            logger.exception('Contact message %s not relayed to admin messaging', message.pk)
         body = (
             f"Nom : {message.last_name}\n"
             f"Prénom : {message.first_name}\n"
@@ -83,6 +90,41 @@ class ContactAPIView(APIView):
         return Response({'detail': 'Votre message a bien été envoyé.'},
                         status=status.HTTP_201_CREATED)
 
+    def _relay_to_messaging(self, request, message):
+        """Fait remonter la demande dans la Messagerie admin (conversation
+        Support) — en plus de l'email vers CONTACT_EMAIL.
+
+        Utilisateur connecté : sa conversation Support est réutilisée et
+        l'admin peut lui répondre directement. Anonyme : conversation
+        réservée aux admins, portant les coordonnées du visiteur."""
+        from apps.messaging.models import Conversation, Message
+        admins = list(User.objects.filter(role='ADMIN', is_active=True))
+        if not admins:
+            return
+        user = request.user if request.user.is_authenticated else None
+        conversation = (Conversation.objects.filter(kind='support', participants=user).first()
+                        if user is not None else None)
+        if not conversation:
+            who = (user.get_full_name() or user.username) if user else \
+                f'{message.first_name} {message.last_name}'.strip() or 'Visiteur'
+            conversation = Conversation.objects.create(
+                kind='support', subject=f'Contact site — {who}')
+            conversation.participants.add(*admins, *([user] if user else []))
+        content = message.message
+        if user is None:
+            content = (f'Formulaire de contact — {message.first_name} {message.last_name}\n'
+                       f'Tél : {message.phone} · Email : {message.email or "—"}\n\n'
+                       f'{message.message}')
+        msg = Message.objects.create(
+            conversation=conversation, sender=user or admins[0], content=content)
+        conversation.save(update_fields=['updated_at'])
+        Notification.objects.bulk_create([
+            Notification(user=a, title='Demande de contact',
+                         message=f'{message.first_name} {message.last_name} : '
+                                 f'{(message.message or "")[:110]}')
+            for a in admins if a.pk != msg.sender_id
+        ])
+
 
 class SiteConfigAPIView(APIView):
     permission_classes = [permissions.AllowAny]
@@ -116,6 +158,12 @@ class SiteConfigAPIView(APIView):
             'phones': [p.strip() for p in platform.phones.split(',') if p.strip()],
             'addresses': [a.strip() for a in platform.addresses.split('|') if a.strip()],
             'commission_rate': platform.commission_rate,
+            'driver_daily_fee': platform.driver_daily_fee,
+            'delivery_fee': platform.delivery_fee,
+            'discount_rules': [
+                {'min_days': platform.discount_mid_days, 'percent': platform.discount_mid_percent},
+                {'min_days': platform.discount_long_days, 'percent': platform.discount_long_percent},
+            ],
             'min_withdrawal_amount': platform.min_withdrawal_amount,
             'maintenance_mode': platform.maintenance_mode,
             'bookings_enabled': platform.bookings_enabled,
@@ -142,6 +190,82 @@ class PlatformSettingsView(generics.RetrieveUpdateAPIView):
         return PlatformSettings.current()
 
 
+class AdminDbHealthView(APIView):
+    """Diagnostic base de données (admin) — détecte les écritures qui échouent
+    en production : test INSERT/UPDATE annulé sur users_user, dérive des
+    séquences Postgres, colonnes réelles vs modèle."""
+    permission_classes = [IsAdminRole]
+
+    def get(self, request):
+        from django.db import connection, transaction
+        report = {'vendor': connection.vendor}
+        with connection.cursor() as cursor:
+            # 1) Écriture test sur users_user (annulée — aucun effet de bord)
+            try:
+                with transaction.atomic():
+                    cursor.execute('SAVEPOINT _probe')
+                    cursor.execute(
+                        'INSERT INTO users_user (username, email, password, is_superuser, is_staff, is_active,'
+                        ' first_name, last_name, is_verified, newsletter_opt_in, balance, referral_credits,'
+                        ' date_joined, created_at, updated_at, role, phone, whatsapp, payment_method,'
+                        ' payment_phone, language, city, address, kyc_status, kyc_note, referral_code, notif_prefs)'
+                        " VALUES ('_db_probe', '_probe@test', 'x', false, false, true, '', '', false, true,"
+                        " 0, 0, now(), now(), now(), 'CLIENT', '', '', '', '', 'fr', '', '', 'none', '', '', '{}')"
+                        if connection.vendor == 'postgresql' else
+                        "SELECT 1")
+                    cursor.execute('ROLLBACK TO SAVEPOINT _probe')
+                report['users_user_write'] = 'ok'
+            except Exception as e:
+                report['users_user_write'] = f'ERREUR: {e}'
+            # 2) Dérive des séquences (Postgres)
+            if connection.vendor == 'postgresql':
+                seqs = {}
+                cursor.execute(
+                    "SELECT c.relname AS table_name, pg_get_serial_sequence(c.relname, 'id')"
+                    " FROM pg_class c WHERE c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace")
+                for table, seq in cursor.fetchall():
+                    if not seq or not table.startswith(('users_', 'vehicles_', 'bookings_', 'payments_')):
+                        continue
+                    cursor.execute(f'SELECT last_value FROM {seq}')
+                    last = cursor.fetchone()[0]
+                    cursor.execute(f'SELECT COALESCE(MAX(id),0) FROM "{table}"')
+                    mx = cursor.fetchone()[0]
+                    if mx and last < mx:
+                        seqs[table] = {'sequence_last': last, 'max_id': mx, 'drift': mx - last}
+                report['sequence_drift'] = seqs or 'aucune'
+        # 3) Dérive des colonnes : chaque champ modèle doit avoir sa colonne
+        #    en base — liste les manquantes (tables créées hors migrations).
+        from django.apps import apps as django_apps
+        missing = {}
+        extra_not_null = {}
+        existing_tables = set(connection.introspection.table_names())
+        with connection.cursor() as cursor:
+            for model in django_apps.get_models():
+                table = model._meta.db_table
+                if table not in existing_tables:
+                    missing[table] = ['<table entière absente>']
+                    continue
+                desc = connection.introspection.get_table_description(cursor, table)
+                cols = {c.name for c in desc}
+                absent = [f.column for f in model._meta.fields
+                          if not f.auto_created and f.column not in cols]
+                if absent:
+                    missing[table] = absent
+                # Colonnes en base inconnues du modèle et NOT NULL : elles
+                # casseraient les INSERT même si le schéma semble complet.
+                model_cols = {f.column for f in model._meta.fields}
+                extra = [c.name for c in desc
+                         if c.name not in model_cols and not c.null_ok]
+                if extra:
+                    extra_not_null[table] = extra
+        report['missing_columns'] = missing or 'aucune'
+        report['extra_not_null_columns'] = extra_not_null or 'aucune'
+        report['ok'] = (report.get('users_user_write') == 'ok'
+                        and report.get('sequence_drift') in (None, 'aucune')
+                        and not missing and not extra_not_null)
+        return Response(report)
+
+
 class AdminActivityView(APIView):
     """Journal d'activité opérationnelle (tableau de bord admin) + compteurs de file."""
     permission_classes = [IsAdminRole]
@@ -156,7 +280,7 @@ class AdminActivityView(APIView):
                 'at': booking.created_at, 'kind': 'booking', 'status': booking.status,
                 'title': f'Réservation BK-{booking.pk:04d} · {booking.vehicle}',
                 'detail': f'{booking.client.get_full_name()} — {booking.start_date} → {booking.end_date}',
-                'link': f'/admin/bookings/{booking.pk}',
+                'link': f'/admin/reservations/{booking.pk}',
             })
         for payment in Payment.objects.select_related('payer').exclude(paid_at=None).order_by('-paid_at')[:10]:
             events.append({
@@ -177,7 +301,7 @@ class AdminActivityView(APIView):
                 'at': withdrawal.created_at, 'kind': 'withdrawal', 'status': withdrawal.status,
                 'title': f'Retrait {withdrawal.amount:.0f} FCFA ({withdrawal.get_method_display()})',
                 'detail': f'{withdrawal.user.get_full_name()} — {withdrawal.reference}',
-                'link': '/admin/owners',
+                'link': '/admin/partenaires',
             })
         for user in User.objects.exclude(kyc_submitted_at=None).order_by('-kyc_submitted_at')[:10]:
             events.append({
@@ -548,14 +672,23 @@ class GoogleAuthView(APIView):
                 'first_name': info.get('given_name', ''),
                 'last_name': info.get('family_name', ''),
                 'google_id': info.get('sub', ''),
+                'role': request.data.get('role') or '',
             })
             serializer.is_valid(raise_exception=True)
-            return Response(serializer.validated_data)
+            data = serializer.validated_data
+            user = getattr(serializer, '_user', None)
+            if user and data.get('refresh'):
+                _record_session(request, user, data['refresh'])
+            return Response(data)
 
         # Compatibilité : ancien flux email (sans vérification)
         serializer = GoogleAuthSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return Response(serializer.validated_data)
+        data = serializer.validated_data
+        user = getattr(serializer, '_user', None)
+        if user and data.get('refresh'):
+            _record_session(request, user, data['refresh'])
+        return Response(data)
 
 
 class RegisterView(generics.CreateAPIView):
@@ -566,7 +699,18 @@ class RegisterView(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        user = serializer.save(language=get_request_language(request))
+        try:
+            user = serializer.save(language=get_request_language(request))
+        except IntegrityError:
+            logger.exception('Registration integrity error for %s', request.data.get('email'))
+            return Response(
+                {'detail': 'Un compte existe déjà avec ces informations.'},
+                status=status.HTTP_400_BAD_REQUEST)
+        except Exception:
+            logger.exception('Registration failed for %s', request.data.get('email'))
+            return Response(
+                {'detail': "Inscription impossible pour le moment — réessayez dans quelques instants."},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         try:
             send_welcome_email(user)
         except Exception:
@@ -602,10 +746,13 @@ def _safe_refresh(user):
 def _blacklist_jti(user, jti):
     """Blacklist le refresh token et supprime la session enregistrée."""
     try:
-        from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
+        from rest_framework_simplejwt.token_blacklist.models import (
+            BlacklistedToken, OutstandingToken)
         t = OutstandingToken.objects.filter(user=user, jti=jti).first()
         if t:
-            t.blacklist()
+            # OutstandingToken n'a pas de méthode blacklist() — on crée la
+            # ligne BlacklistedToken directement.
+            BlacklistedToken.objects.get_or_create(token=t)
     except Exception:
         pass
     UserSession.objects.filter(user=user, jti=jti).delete()
@@ -617,7 +764,8 @@ class MeSessionListView(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return self.request.user.sessions.all()
+        lifetime = settings.SIMPLE_JWT.get('REFRESH_TOKEN_LIFETIME', timedelta(days=30))
+        return self.request.user.sessions.filter(created_at__gte=timezone.now() - lifetime)
 
 
 class MeSessionDeleteView(APIView):
@@ -657,7 +805,9 @@ class MePasswordView(APIView):
         current = request.data.get('current_password') or ''
         new = request.data.get('new_password') or ''
         confirm = request.data.get('new_password2') or request.data.get('confirm') or ''
-        if not user.check_password(current):
+        # Comptes créés via Google/OTP : aucun mot de passe utilisable → première
+        # définition libre (le mot de passe actuel ne peut pas être vérifié).
+        if user.has_usable_password() and not user.check_password(current):
             return Response({'detail': 'Mot de passe actuel incorrect.'}, status=status.HTTP_400_BAD_REQUEST)
         if len(new) < 6:
             return Response({'detail': 'Le nouveau mot de passe doit contenir au moins 6 caractères.'}, status=status.HTTP_400_BAD_REQUEST)
@@ -676,8 +826,13 @@ class MeReferralView(APIView):
         user = request.user
         if not user.referral_code:
             import secrets
-            user.referral_code = f'ALP-{(user.username or "U").upper()[:8]}-{secrets.token_hex(3).upper()}'
-            user.save(update_fields=['referral_code'])
+            user.referral_code = f'ALP-{secrets.token_hex(4).upper()}'
+            try:
+                user.save(update_fields=['referral_code'])
+            except Exception:
+                # Persiste impossible (incident DB) — on sert quand même le
+                # code généré pour ne pas casser la page parrainage.
+                logger.exception('referral_code save failed for user %s', user.pk)
         referred = list(user.referrals.all())
         completed = sum(
             1 for u in referred
@@ -694,6 +849,178 @@ class MeReferralView(APIView):
                 for u in referred
             ],
         })
+
+
+class MeDataExportView(APIView):
+    """Export PDF des données personnelles (portabilité CEMAC) : profil,
+    réservations, transactions wallet, documents et parrainage."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib import colors
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer,
+                                        Table, TableStyle)
+        from apps.payments.models import WalletTransaction
+
+        user = request.user
+        teal = colors.HexColor('#0d7a6f')
+        ink = colors.HexColor('#1f2937')
+        mute = colors.HexColor('#6b7280')
+        h1 = ParagraphStyle('h1', fontName='Helvetica-Bold', fontSize=18, textColor=teal, leading=22)
+        h2 = ParagraphStyle('h2', fontName='Helvetica-Bold', fontSize=11, textColor=teal, spaceBefore=18, spaceAfter=6)
+        body = ParagraphStyle('body', fontName='Helvetica', fontSize=9, textColor=ink, leading=14, spaceAfter=4)
+        small = ParagraphStyle('small', fontName='Helvetica', fontSize=8, textColor=mute, leading=11)
+        cell = ParagraphStyle('cell', fontName='Helvetica', fontSize=8.5, textColor=ink, leading=12)
+        cellh = ParagraphStyle('cellh', fontName='Helvetica-Bold', fontSize=8.5, textColor=colors.white, leading=12)
+
+        def table(headers, rows, widths=None):
+            # Cellules en Paragraph : le texte long se replie sur plusieurs
+            # lignes au lieu de déborder et de chevaucher la ligne suivante.
+            t = Table(
+                [[Paragraph(str(h), cellh) for h in headers]]
+                + [[Paragraph(str(c), cell) for c in row] for row in rows],
+                colWidths=widths, repeatRows=1)
+            t.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), teal),
+                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f0f7f6')]),
+                ('GRID', (0, 0), (-1, -1), 0.4, colors.HexColor('#cbd5e1')),
+                ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+                ('TOPPADDING', (0, 0), (-1, -1), 6),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 6),
+                ('LEFTPADDING', (0, 0), (-1, -1), 6),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 6),
+            ]))
+            return t
+
+        story = [
+            Paragraph('AutoLink Pro — Export de mes données', h1),
+            Paragraph(f'Généré le {timezone.localtime():%d/%m/%Y à %H:%M} — conformité portabilité des données CEMAC.', small),
+            Spacer(1, 8),
+            Paragraph('1. Profil', h2),
+            table(['Champ', 'Valeur'], [
+                ['Nom complet', user.get_full_name() or '—'],
+                ['Nom d\u2019utilisateur', user.username],
+                ['Email', user.email or '—'],
+                ['Téléphone', user.phone or '—'],
+                ['Rôle', user.get_role_display()],
+                ['Ville', user.city or '—'],
+                ['Statut KYC', user.get_kyc_status_display()],
+                *([] if user.role in ('ADMIN', 'CONTROLLER') else [['Solde portefeuille', f'{user.balance or 0} FCFA']]),
+                ['Inscrit le', f'{user.created_at:%d/%m/%Y}' if user.created_at else '—'],
+            ], widths=[160, 340]),
+        ]
+
+        # Sections adaptées au rôle : un staff (contrôleur/admin) n'a ni
+        # réservations, ni portefeuille, ni parrainage — l'export reflète
+        # son activité réelle sur la plateforme.
+        section_no = 2
+        if user.role == 'CONTROLLER':
+            from apps.inspections.models import VehicleInspection
+            insps = list(VehicleInspection.objects.filter(controller=user)
+                         .select_related('vehicle', 'booking').order_by('-inspection_date'))
+            story += [Paragraph(f'{section_no}. Inspections réalisées ({len(insps)})', h2)]
+            section_no += 1
+            if insps:
+                story.append(table(
+                    ['Date', 'Type', 'Véhicule', 'Réservation', 'Score état', 'Problèmes'],
+                    [[f'{i.inspection_date:%d/%m/%y %H:%M}', i.get_inspection_type_display(),
+                      str(i.vehicle), f'BK-{i.booking_id:04d}' if i.booking_id else '—',
+                      f'{i.condition_score}/100', str(len(i.issues or []))] for i in insps],
+                    widths=[80, 70, 170, 80, 60, 60]))
+            else:
+                story.append(Paragraph('Aucune inspection réalisée.', body))
+        elif user.role == 'DRIVER':
+            bookings = list(user.driven_bookings.select_related('vehicle', 'client').order_by('-created_at'))
+            story += [Paragraph(f'{section_no}. Courses effectuées ({len(bookings)})', h2)]
+            section_no += 1
+            if bookings:
+                story.append(table(
+                    ['Réf.', 'Véhicule', 'Client', 'Période', 'Statut', 'Prestation'],
+                    [[f'BK-{b.pk:04d}', str(b.vehicle), b.client.get_full_name() or b.client.username,
+                      f'{b.start_date:%d/%m/%y} → {b.end_date:%d/%m/%y}',
+                      b.get_status_display(), f'{b.driver_fee} F'] for b in bookings],
+                    widths=[60, 160, 120, 110, 70, 70]))
+            else:
+                story.append(Paragraph('Aucune course.', body))
+        elif user.role == 'OWNER':
+            from apps.bookings.models import Booking
+            vehicles = list(user.vehicles.all())
+            story += [Paragraph(f'{section_no}. Mes véhicules ({len(vehicles)})', h2)]
+            section_no += 1
+            if vehicles:
+                story.append(table(
+                    ['Véhicule', 'Plaque', 'Statut'],
+                    [[str(v), v.plate or '—', v.get_status_display() if hasattr(v, 'get_status_display') else '—']
+                     for v in vehicles],
+                    widths=[230, 120, 130]))
+            else:
+                story.append(Paragraph('Aucun véhicule enregistré.', body))
+            bookings = list(Booking.objects.filter(vehicle__owner=user)
+                            .select_related('vehicle', 'client').order_by('-created_at'))
+            story += [Paragraph(f'{section_no}. Locations de mes véhicules ({len(bookings)})', h2)]
+            section_no += 1
+            if bookings:
+                story.append(table(
+                    ['Réf.', 'Véhicule', 'Client', 'Période', 'Statut', 'Part propriétaire'],
+                    [[f'BK-{b.pk:04d}', str(b.vehicle), b.client.get_full_name() or b.client.username,
+                      f'{b.start_date:%d/%m/%y} → {b.end_date:%d/%m/%y}',
+                      b.get_status_display(), f'{b.owner_amount} F'] for b in bookings],
+                    widths=[60, 150, 110, 110, 70, 80]))
+            else:
+                story.append(Paragraph('Aucune location.', body))
+        elif user.role != 'ADMIN':
+            bookings = list(user.bookings.select_related('vehicle').order_by('-created_at'))
+            story += [Paragraph(f'{section_no}. Réservations ({len(bookings)})', h2)]
+            section_no += 1
+            if bookings:
+                story.append(table(
+                    ['Réf.', 'Véhicule', 'Période', 'Statut', 'Montant'],
+                    [[f'BK-{b.pk:04d}', str(b.vehicle), f'{b.start_date:%d/%m/%y} → {b.end_date:%d/%m/%y}',
+                      b.get_status_display(), f'{b.subtotal} F'] for b in bookings],
+                    widths=[60, 180, 120, 80, 70]))
+            else:
+                story.append(Paragraph('Aucune réservation.', body))
+
+        if user.role in ('CLIENT', 'OWNER', 'DRIVER'):
+            txs = list(WalletTransaction.objects.filter(user=user).order_by('-created_at'))
+            story += [Paragraph(f'{section_no}. Transactions portefeuille ({len(txs)})', h2)]
+            section_no += 1
+            if txs:
+                story.append(table(
+                    ['Date', 'Type', 'Référence', 'Montant', 'Solde après'],
+                    [[f'{t.created_at:%d/%m/%y %H:%M}', t.get_kind_display(), t.reference,
+                      f'{t.amount} F', f'{t.balance_after} F'] for t in txs],
+                    widths=[80, 90, 150, 80, 80]))
+            else:
+                story.append(Paragraph('Aucune transaction.', body))
+
+        docs = list(UserDocument.objects.filter(user=user).order_by('-created_at'))
+        kyc_files = [label for label, f in (
+            ('CNI', user.id_document), ('Permis', user.driving_license),
+            ('Justificatif de domicile', user.address_proof), ('Assurance', user.insurance)) if f]
+        story += [Paragraph(f'{section_no}. Documents', h2),
+                  Paragraph(f'Fichiers KYC du compte : {", ".join(kyc_files) if kyc_files else "aucun"}.', body)]
+        section_no += 1
+        if docs:
+            story.append(table(
+                ['Document', 'Type', 'Statut', 'Déposé le'],
+                [[d.name, d.doc_type or '—', d.get_status_display(),
+                  f'{d.created_at:%d/%m/%y}'] for d in docs],
+                widths=[170, 110, 90, 90]))
+
+        if user.role == 'CLIENT':
+            story += [Paragraph(f'{section_no}. Parrainage', h2),
+                      Paragraph(f'Code : {user.referral_code or "—"} · Filleuls : {user.referrals.count()} · Crédits : {user.referral_credits or 0} FCFA', body)]
+
+        buffer = BytesIO()
+        SimpleDocTemplate(buffer, pagesize=A4, leftMargin=40, rightMargin=40,
+                          topMargin=40, bottomMargin=40,
+                          title='Export données AutoLink Pro').build(story)
+        response = HttpResponse(buffer.getvalue(), content_type='application/pdf')
+        response['Content-Disposition'] = f'attachment; filename="autolink-mes-donnees-{user.username}.pdf"'
+        return response
 
 
 # ─── Connexion par code email (OTP) ───────────────────────────────────────────
@@ -724,7 +1051,7 @@ def _otp_email_html(code, first_name):
     </p>
   </div>
   <p style="text-align:center;color:#94A3B8;font-size:11px;margin-top:20px">
-    AutoLink Pro — Location de véhicules au Cameroun
+    AutoLink Pro — Location de véhicules avec chauffeur
   </p>
 </div>"""
 
@@ -746,11 +1073,14 @@ class OTPRequestView(APIView):
         if recent:
             return Response({'detail': 'Un code vient déjà d\'être envoyé. Patientez une minute.'}, status=429)
 
+        role = request.data.get('role') or ''
+        if role not in RegisterSerializer.PUBLIC_ROLES:
+            role = ''
         code = f'{random.SystemRandom().randint(0, 999999):06d}'
         LoginCode.objects.filter(email=email).delete()
         login_code = LoginCode.objects.create(
             email=email, code=code, first_name=first_name, last_name=last_name,
-            expires_at=timezone.now() + timedelta(minutes=10))
+            role=role, expires_at=timezone.now() + timedelta(minutes=10))
         try:
             send_mail(
                 subject=f'AutoLink Pro — Votre code de connexion : {code}',
@@ -823,10 +1153,13 @@ class OTPVerifyView(APIView):
             while User.objects.filter(username=username).exists():
                 i += 1
                 username = f'{base}{i}'
+            role = otp.role or request.data.get('role')
+            if role not in RegisterSerializer.PUBLIC_ROLES:
+                role = 'CLIENT'
             user = User.objects.create_user(
                 username=username, email=email,
                 first_name=otp.first_name, last_name=otp.last_name,
-                role='CLIENT', is_verified=True)
+                role=role, is_verified=True)
             user.set_unusable_password()
             user.save()
         if not user.is_active:
@@ -858,12 +1191,30 @@ class UserListView(generics.ListCreateAPIView):
             bookings_count=Count('bookings', distinct=True),
             vehicles_count=Count('vehicles', distinct=True),
             trips_count=Count('driven_bookings', distinct=True),
+            inspections_count=Count('vehicleinspection', distinct=True),
             client_rating=Avg('bookings__owner_rating'),
             client_rating_count=Count('bookings__owner_rating', distinct=True),
         ).order_by('-created_at')
 
     def get_serializer_class(self):
         return AdminUserCreateSerializer if self.request.method == 'POST' else AdminUserSerializer
+
+    def perform_create(self, serializer):
+        import secrets
+        password = serializer.validated_data.get('password') or secrets.token_urlsafe(9)
+        user = serializer.save(password=password)
+        # Compte staff créé par l'admin : pas de parcours KYC — vérifié d'office.
+        if user.role in ('CONTROLLER', 'ADMIN') and not user.is_verified:
+            user.is_verified = True
+            user.save(update_fields=['is_verified'])
+        # Les identifiants partent par email — seul moyen pour le nouveau
+        # compte de connaître son mot de passe (généré ou choisi par l'admin).
+        if user.email:
+            from .email_utils import send_staff_credentials_email
+            send_staff_credentials_email(user, password)
+        Notification.objects.create(
+            user=user, title='Compte créé',
+            message='Votre compte AutoLink Pro a été créé par l\'administration. Changez votre mot de passe dès la première connexion.')
 
 
 class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
@@ -876,6 +1227,7 @@ class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
             bookings_count=Count('bookings', distinct=True),
             vehicles_count=Count('vehicles', distinct=True),
             trips_count=Count('driven_bookings', distinct=True),
+            inspections_count=Count('vehicleinspection', distinct=True),
             client_rating=Avg('bookings__owner_rating'),
             client_rating_count=Count('bookings__owner_rating', distinct=True),
         )
@@ -903,6 +1255,32 @@ class UserDetailView(generics.RetrieveUpdateDestroyAPIView):
         except ProtectedError:
             return Response({'detail': 'Impossible de supprimer un compte lié à des réservations ou véhicules.'}, status=status.HTTP_400_BAD_REQUEST)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class AdminUserResetCredentialsView(APIView):
+    """Régénère le mot de passe d'un compte et envoie les nouveaux
+    identifiants par email. Toutes les sessions actives sont révoquées."""
+    permission_classes = [IsAdminRole]
+
+    def post(self, request, pk):
+        import secrets
+        from django.shortcuts import get_object_or_404
+        user = get_object_or_404(User, pk=pk)
+        if not user.email:
+            return Response({'detail': 'Ce compte n\'a pas d\'email — impossible d\'envoyer les identifiants.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        password = secrets.token_urlsafe(9)
+        user.set_password(password)
+        user.save(update_fields=['password'])
+        # Révoque toutes les sessions actives — le nouveau mot de passe
+        # devient le seul moyen de connexion.
+        for s in UserSession.objects.filter(user=user):
+            _blacklist_jti(user, s.jti)
+        from .email_utils import send_staff_credentials_email
+        if not send_staff_credentials_email(user, password):
+            return Response({'detail': 'Mot de passe réinitialisé mais l\'envoi de l\'email a échoué.'},
+                            status=status.HTTP_502_BAD_GATEWAY)
+        return Response({'status': 'ok'})
 
 
 class NotificationListView(generics.ListAPIView):

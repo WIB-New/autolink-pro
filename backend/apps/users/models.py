@@ -1,3 +1,5 @@
+import secrets
+
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.conf import settings
@@ -44,7 +46,7 @@ class User(AbstractUser):
     city = models.CharField(max_length=80, blank=True)
     date_of_birth = models.DateField(null=True, blank=True)
     address = models.TextField(blank=True)
-    referral_code = models.CharField(max_length=20, blank=True, default='')
+    referral_code = models.CharField(max_length=12, blank=True, default='')
     referred_by = models.ForeignKey(
         'self', null=True, blank=True, on_delete=models.SET_NULL, related_name='referrals')
     referral_credits = models.DecimalField(max_digits=12, decimal_places=2, default=0)
@@ -59,11 +61,38 @@ class User(AbstractUser):
     def __str__(self):
         return f'{self.get_full_name()} ({self.role})'
 
+    def _new_referral_code(self):
+        # 12 caractères max : la colonne prod a été créée en varchar(12).
+        while True:
+            code = f'ALP-{secrets.token_hex(4).upper()}'
+            if not User.objects.filter(referral_code=code).exists():
+                return code
+
+    def save(self, *args, **kwargs):
+        # Un code parrainage est attribué dès la création : la colonne porte
+        # une contrainte unique en base, insérer '' deux fois lève une
+        # IntegrityError (cause du 500 à l'inscription).
+        if not self.referral_code:
+            self.referral_code = self._new_referral_code()
+            update_fields = kwargs.get('update_fields')
+            if update_fields is not None:
+                kwargs['update_fields'] = set(update_fields) | {'referral_code'}
+        super().save(*args, **kwargs)
+
 
 class PlatformSettings(models.Model):
     """Paramètres de la plateforme modifiables par l'admin (singleton)."""
     commission_rate = models.DecimalField(max_digits=4, decimal_places=2, default=0.50)
     min_withdrawal_amount = models.DecimalField(max_digits=12, decimal_places=2, default=5000)
+    max_withdrawal_amount = models.DecimalField(
+        max_digits=12, decimal_places=2, default=2000000,
+        help_text='Montant maximum par retrait (FCFA).')
+    withdrawal_daily_cap = models.DecimalField(
+        max_digits=12, decimal_places=2, default=1000000,
+        help_text='Plafond cumulé de retraits par utilisateur et par jour (FCFA). 0 = illimité.')
+    withdrawal_auto_approve = models.BooleanField(
+        default=True,
+        help_text='Retraits exécutés immédiatement ; sinon ils restent en attente de validation admin.')
     contact_email = models.EmailField(blank=True)
     phones = models.CharField(max_length=255, default='+237 656 789 000, +237 699 456 000')
     addresses = models.CharField(max_length=255, default='Akwa, Rue Joss, Douala | Centre-ville, Yaoundé')
@@ -79,6 +108,22 @@ class PlatformSettings(models.Model):
     delivery_fee = models.DecimalField(
         max_digits=12, decimal_places=2, default=5000,
         help_text='Frais de livraison du véhicule facturés au client.')
+    discount_mid_days = models.PositiveIntegerField(
+        default=4,
+        help_text='Durée de location (jours) à partir de laquelle la remise intermédiaire s\'applique.')
+    discount_mid_percent = models.DecimalField(
+        max_digits=4, decimal_places=1, default=5,
+        help_text='Remise (%) sur la location d\'au moins discount_mid_days jours.')
+    discount_long_days = models.PositiveIntegerField(
+        default=30,
+        help_text='Durée de location (jours) déclenchant la remise maximale.')
+    discount_long_percent = models.DecimalField(
+        max_digits=4, decimal_places=1, default=10,
+        help_text='Remise (%) sur la location d\'au moins discount_long_days jours.')
+    pricing_overrides = models.JSONField(
+        default=dict, blank=True,
+        help_text='Surcharges de la grille tarifaire (tier_base, tier_deposit, tier_km, '
+                  'city_coef, price_margin, market_value_rate). Vide = valeurs par défaut du code.')
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
@@ -91,6 +136,11 @@ class PlatformSettings(models.Model):
     def save(self, *args, **kwargs):
         self.pk = 1
         super().save(*args, **kwargs)
+        try:
+            from apps.vehicles.models import invalidate_pricing_cache
+            invalidate_pricing_cache()
+        except Exception:
+            pass
 
     @classmethod
     def current(cls):
@@ -163,6 +213,7 @@ class LoginCode(models.Model):
     code = models.CharField(max_length=6)
     first_name = models.CharField(max_length=80, blank=True)
     last_name = models.CharField(max_length=80, blank=True)
+    role = models.CharField(max_length=20, blank=True, default='')
     expires_at = models.DateTimeField()
     attempts = models.IntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)

@@ -109,7 +109,7 @@ export default function Profile() {
                 <div className="font-label-sm text-label-sm uppercase tracking-wider text-surface-variant">{t('Solde AutoLink')}</div>
                 <div className="font-headline-lg text-headline-lg text-surface-bright">{formatNumber(user.balance)} <span className="font-label-md text-label-md text-primary-fixed-dim">FCFA</span></div>
               </div>
-              <Link to={user.role === 'CLIENT' ? '/client/wallet' : user.role === 'OWNER' ? '/owner/revenue' : '/driver/revenue'} className="btn-primary py-2 px-3"><Icon name="account_balance_wallet" size={18} />{user.role === 'CLIENT' ? t('Portefeuille') : t('Retraits')}</Link>
+              <Link to={user.role === 'CLIENT' ? '/client/wallet' : '/owner/revenue'} className="btn-primary py-2 px-3"><Icon name="account_balance_wallet" size={18} />{user.role === 'CLIENT' ? t('Portefeuille') : t('Retraits')}</Link>
             </div>
           )}
           <Link to="/settings" className="card flex items-center justify-between hover:shadow-elevation-2">

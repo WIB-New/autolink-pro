@@ -82,12 +82,12 @@ export function AutoLinkShield({ size = 200 }) {
 
         {/* ── ALP Monogram ── */}
         {/* "A" with italic + speed stripe */}
-        <text x="100" y="118" fontFamily="'Arial Black','Arial',sans-serif" fontSize="78" fontWeight="900" fontStyle="italic"
+        <text x="100" y="118" fontFamily="Poppins,sans-serif" fontSize="78" fontWeight="900" fontStyle="italic"
           fill="url(#alp-blue)" filter="url(#alp-glow2)">A</text>
         {/* Diagonal stripe cutting through A */}
         <rect x="100" y="82" width="54" height="7" rx="3.5" fill="#060c22" transform="rotate(-18,127,85)"/>
         {/* LP */}
-        <text x="175" y="118" fontFamily="'Arial Black','Arial',sans-serif" fontSize="64" fontWeight="900" fontStyle="italic"
+        <text x="175" y="118" fontFamily="Poppins,sans-serif" fontSize="64" fontWeight="900" fontStyle="italic"
           fill="#8ab4d8" opacity="0.88">LP</text>
 
         {/* ══════ CAR SILHOUETTE ══════ */}
@@ -224,7 +224,7 @@ export function AutoLinkShield({ size = 200 }) {
         <line x1="16" y1="285" x2="384" y2="285" stroke="#3b82f6" strokeWidth="2" opacity="0.8"/>
 
         {/* AUTO LINK PRO */}
-        <text x="200" y="330" fontFamily="'Arial Black','Arial',sans-serif" fontSize="38" fontWeight="900"
+        <text x="200" y="330" fontFamily="Poppins,sans-serif" fontSize="38" fontWeight="900"
           textAnchor="middle" letterSpacing="2" fill="white">
           AUTO <tspan fill="url(#alp-blue)">LINK</tspan> PRO
         </text>
@@ -233,18 +233,18 @@ export function AutoLinkShield({ size = 200 }) {
         <line x1="75" y1="340" x2="325" y2="340" stroke="#3b82f6" strokeWidth="0.8" opacity="0.5"/>
 
         {/* Tagline */}
-        <text x="200" y="358" fontFamily="Arial,sans-serif" fontSize="11" fontWeight="600"
+        <text x="200" y="358" fontFamily="Poppins,sans-serif" fontSize="11" fontWeight="600"
           textAnchor="middle" letterSpacing="2.5" fill="#c0cde0">
           LOCATION DES VOITURES
         </text>
-        <text x="200" y="374" fontFamily="Arial,sans-serif" fontSize="11" fontWeight="600"
+        <text x="200" y="374" fontFamily="Poppins,sans-serif" fontSize="11" fontWeight="600"
           textAnchor="middle" letterSpacing="2.5" fill="#3b82f6">
           PAR EXCELLENCE
         </text>
 
         {/* Stars */}
         {[-28,-14,0,14,28].map((dx,i) => (
-          <text key={i} x={200+dx} y="396" fontFamily="Arial" fontSize={i===2?16:13}
+          <text key={i} x={200+dx} y="396" fontFamily="Poppins" fontSize={i===2?16:13}
             textAnchor="middle" fill="#3b82f6" opacity={i===2?1:0.8}>★</text>
         ))}
       </g>

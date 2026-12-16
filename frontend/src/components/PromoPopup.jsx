@@ -52,7 +52,7 @@ export default function PromoPopup() {
             <span className="text-accent-400">Réservation en 2 minutes.</span>
           </h2>
           <p className="text-primary-200 text-sm mt-2">
-            Berlines, 4×4, vans — avec ou sans chauffeur, partout au Cameroun.
+            Berlines, 4×4, vans — tous nos véhicules sont loués avec chauffeur professionnel.
           </p>
 
           {/* Connexion express */}

@@ -13,5 +13,6 @@ export { default as Testimonials }    from './Testimonials';
 export { default as PartnerCta }      from './PartnerCta';
 export { default as DriverCta }       from './DriverCta';
 export { default as Faq }             from './Faq';
+export { default as Reveal }          from './Reveal';
 export { default as Footer }          from './Footer';
 export * from './data';

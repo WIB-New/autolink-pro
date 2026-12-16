@@ -19,7 +19,7 @@ const quotation = {
   required_balance: '340000', balance: '400000', remaining_balance: '60000', shortfall: '0',
 };
 const Location = () => <output data-testid="location">{useLocation().pathname}{useLocation().search}</output>;
-const mount = () => render(<MemoryRouter initialEntries={[`/client/booking/paiement?${query}`]}><PaymentPage/><Location/></MemoryRouter>);
+const mount = (search = query) => render(<MemoryRouter initialEntries={[`/client/booking/paiement?${search}`]}><PaymentPage/><Location/></MemoryRouter>);
 
 beforeEach(() => {
   jest.clearAllMocks(); localStorage.clear();
@@ -45,6 +45,11 @@ test('displays the authoritative quote and requires both consents before payment
   })));
   await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/client/booking/confirmation?booking=42'));
   expect(localStorage.getItem('alp_booking_notes')).toBeNull();
+});
+
+test.each(['0', 'none', ''])('always quotes a chauffeur-driven rental when driver=%s', async (driver) => {
+  mount(query.replace('driver=1', `driver=${driver}`));
+  await waitFor(() => expect(bookingsAPI.quote).toHaveBeenCalledWith(expect.objectContaining({ driver_type: 'internal' })));
 });
 
 test('keeps the current booking parameters when returning to the recap', async () => {

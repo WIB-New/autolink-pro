@@ -2,6 +2,7 @@ import React, { useMemo, useEffect } from 'react';
 import DesignPage from './DesignPage';
 import useApiData from '../utils/useApiData';
 import { vehiclesAPI } from '../services/api';
+import { vehicleImage } from '../utils/vehicles';
 
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const fmt = (n) => new Intl.NumberFormat((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR')).format(Math.round(Number(n) || 0));
@@ -9,7 +10,7 @@ const FALLBACK_IMG = 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?
 const TIER = { premium: 'Gamme Premium', standard: 'Gamme Standard', basic: 'Gamme Basic', luxury: 'Gamme Luxe' };
 
 const card = (v) => {
-  const img = v.photos?.[0]?.image || v.image || FALLBACK_IMG;
+  const img = vehicleImage(v) || FALLBACK_IMG;
   return `<article class="fav-card group flex flex-col rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden" data-card-id="${v.id}" data-city="${esc(v.city || '')}" data-gamme="${esc(v.tier || '')}" data-name="${esc(((v.brand || '') + ' ' + (v.model || '') + ' ' + (v.year || '')).trim())}" data-brand="${esc(v.brand || '')}" data-model="${esc(v.model || '')}" data-fuel="${esc(v.fuel || '')}" data-price="${Number(v.daily_rate || v.price_min || 0)}" data-type="${esc(v.rental_type || '')}" data-available="${v.available === false ? '0' : '1'}" data-rating="${Number(v.rating || 0)}" data-year="${Number(v.year || 0)}">
 <div class="relative aspect-[16/10] w-full overflow-hidden bg-surface-container">
 <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="${esc(img)}" alt="${esc(v.brand)} ${esc(v.model)}"/>
@@ -93,7 +94,7 @@ const HTML = `<div class="flex flex-col w-full">
 <div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg" id="favorites-grid">
 <article class="fav-card group flex flex-col rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden" data-card-id="1" data-city="douala" data-gamme="suv">
 <div class="relative aspect-[16/10] w-full overflow-hidden bg-surface-container">
-<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A pristine metallic dark grey Toyota RAV4 AWD Hybrid parked along a sunlit coastal boulevard in Douala, Cameroon. Golden tropical daylight illuminates its sleek body lines, deep glossy paint reflection, modern alloy rims. High visual fidelity, realistic automotive commercial styling with lush equatorial palm reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjo3iCZrpVAcV3CzFhQZ9kjWD4Ut9bmlfXqb7UnkMCqZMIP1MGrDI7UawCAn_lVd4HkUUwy96LPitS7TqpmA8ET09RoXIy_j965WGhFCM0NIuWH4l63k2ALg2EYYIpFfHP4WzXs6cjEMENvoJWr36Jf26E9MpDa4Roi1lz8gADXrmbW29Hd6Rb4cWse4wNWM-ou3MsyxR5VZbSUdfaecYFQhQDmb4JDZBAzgzomlx5-JdzKhqp24DWrw"/>
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A pristine metallic dark grey Toyota RAV4 AWD Hybrid parked along a sunlit coastal boulevard in Douala. Golden tropical daylight illuminates its sleek body lines, deep glossy paint reflection, modern alloy rims. High visual fidelity, realistic automotive commercial styling with lush equatorial palm reflections." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjo3iCZrpVAcV3CzFhQZ9kjWD4Ut9bmlfXqb7UnkMCqZMIP1MGrDI7UawCAn_lVd4HkUUwy96LPitS7TqpmA8ET09RoXIy_j965WGhFCM0NIuWH4l63k2ALg2EYYIpFfHP4WzXs6cjEMENvoJWr36Jf26E9MpDa4Roi1lz8gADXrmbW29Hd6Rb4cWse4wNWM-ou3MsyxR5VZbSUdfaecYFQhQDmb4JDZBAzgzomlx5-JdzKhqp24DWrw"/>
 <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-black/20"></div>
 <div class="absolute top-3 left-3 flex items-center gap-2">
 <span class="px-2.5 py-1 rounded-full bg-surface-container-low/95 backdrop-blur-md text-primary font-label-sm text-label-sm font-bold shadow-sm">
@@ -177,7 +178,7 @@ const HTML = `<div class="flex flex-col w-full">
 </article>
 <article class="fav-card group flex flex-col rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden" data-card-id="2" data-city="yaounde" data-gamme="suv">
 <div class="relative aspect-[16/10] w-full overflow-hidden bg-surface-container">
-<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A luxurious pearl-white Toyota Land Cruiser Prado TX V6 2023 positioned outside an upscale diplomatic villa in Yaoundé Bastos, Cameroon. Rich afternoon ambient lighting, spotless chrome grill, tinted executive privacy windows, lush green tropical hill background. Authoritative fintech mobility photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjIgey8uON9aKuKvrmE1oAFT3pOh3_P4RiKN6TUx5WB24oz0xq9fDq2FuszHDes6EVdGjH1qdxCPATZUP68R7Zui8y-pJu2gEhAJLZmHWla3mSdaZ6f-jtHdYDnMc7HprWR7qM1ouJR95CUzDw_WUcUeSvqbOHQM5dLyikuoLr9fJZnDwVfPz6tsjmBPTr2E62iGf_7HldHBSWagDYftEmwnTxab_Cl-Q1iDf40g4z9y8lpM4AbTO3Qw"/>
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="A luxurious pearl-white Toyota Land Cruiser Prado TX V6 2023 positioned outside an upscale diplomatic villa in Yaoundé Bastos. Rich afternoon ambient lighting, spotless chrome grill, tinted executive privacy windows, lush green tropical hill background. Authoritative fintech mobility photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjIgey8uON9aKuKvrmE1oAFT3pOh3_P4RiKN6TUx5WB24oz0xq9fDq2FuszHDes6EVdGjH1qdxCPATZUP68R7Zui8y-pJu2gEhAJLZmHWla3mSdaZ6f-jtHdYDnMc7HprWR7qM1ouJR95CUzDw_WUcUeSvqbOHQM5dLyikuoLr9fJZnDwVfPz6tsjmBPTr2E62iGf_7HldHBSWagDYftEmwnTxab_Cl-Q1iDf40g4z9y8lpM4AbTO3Qw"/>
 <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/80 via-transparent to-black/20"></div>
 <div class="absolute top-3 left-3 flex items-center gap-2">
 <span class="px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold shadow-sm">
@@ -444,7 +445,7 @@ const HTML = `<div class="flex flex-col w-full">
             </p>
 </div>
 </div>
-<a class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-all shadow-sm shrink-0" data-path="catalogue-vehicules" href="#">
+<a class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg transition-all shadow-sm shrink-0" data-path="catalogue-vehicules" href="/client/search">
 <span>Explorer tout le catalogue (36 véhicules certifiés)</span>
 <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
 </a>
@@ -661,8 +662,13 @@ export default function C6Favoris() {
       }
       if (rm) {
         const id = rm.dataset.removeId;
-        vehiclesAPI.removeFavorite(id).catch(() => {});
-        rm.closest('.fav-card')?.remove();
+        const favCard = rm.closest('.fav-card');
+        vehiclesAPI.removeFavorite(id)
+          .then(() => favCard?.remove())
+          .catch((err) => {
+            console.error('removeFavorite failed', err?.response?.status, err?.response?.data);
+            alert("La suppression a échoué — le véhicule reste dans vos favoris.");
+          });
       } else if (book) window.location.href = `/client/booking/recap?vehicle=${book.dataset.id}`;
       else if (detail) window.location.href = `/client/vehicule/${detail.dataset.id}`;
       else {

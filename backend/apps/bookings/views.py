@@ -163,6 +163,11 @@ class BookingViewSet(viewsets.ModelViewSet):
         booking = self.get_object()
         if booking.status not in ('pending', 'confirmed'):
             raise ValidationError({'status': 'Cette réservation ne peut plus recevoir de chauffeur.'})
+        payment = getattr(booking, 'payment', None)
+        if (booking.driver_type != Booking.DriverType.INTERNAL or booking.driver_fee <= 0
+                or not payment or payment.status != 'completed'
+                or payment.amount - payment.commission - payment.owner_payout - booking.delivery_fee < booking.driver_fee):
+            raise ValidationError({'driver_id': 'La prestation chauffeur doit être choisie et payée par le client avant toute affectation.'})
         from apps.users.models import User
         driver_id = request.data.get('driver_id')
         if not driver_id:
@@ -206,6 +211,8 @@ class BookingViewSet(viewsets.ModelViewSet):
         booking = self.get_object()
         if booking.client_id != request.user.id:
             raise PermissionDenied('Cette réservation ne vous appartient pas.')
+        if booking.status != 'completed':
+            raise ValidationError({'detail': "Vous pourrez noter cette location une fois terminée."})
 
         def _note(key):
             try:
@@ -338,8 +345,9 @@ class BookingViewSet(viewsets.ModelViewSet):
                         user=cl, kind='refund', method='wallet', amount=delta,
                         balance_after=cl.balance, reference=f'BK-{booking.pk:04d}-MODREF',
                         note=f'Remboursement supplément — modification refusée {booking.vehicle}')
+                booking.owner_response = booking.modification.get('previous_owner_response', 'pending')
                 booking.modification = None
-                booking.save(update_fields=['modification', 'updated_at'])
+                booking.save(update_fields=['modification', 'owner_response', 'updated_at'])
             _notify(booking.client, 'Modification refusée',
                     f'Le propriétaire a refusé votre modification sur {booking}. '
                     f'Votre réservation initiale reste inchangée.')
@@ -372,13 +380,12 @@ class BookingViewSet(viewsets.ModelViewSet):
                 setattr(booking, f, v)
         delta = Decimal(str(mod.get('delta', '0')))
         # Recalcule jours/prix depuis les nouvelles dates-heures
-        from datetime import datetime as dtc, time as tz
-        start = dtc.combine(booking.start_date, booking.start_time or tz(0, 0))
-        end = dtc.combine(booking.end_date, booking.end_time or tz(0, 0))
-        hours = max(1, (end - start).total_seconds() / 3600)
-        booking.days = max(1, -(-int(hours * 60) // (24 * 60)))
-        from apps.users.models import PlatformSettings
-        booking.driver_fee = (Decimal(str(PlatformSettings.current().driver_daily_fee or 10000)) * booking.days) if booking.driver_type != Booking.DriverType.NONE else Decimal('0')
+        booking.calculate_price()
+        for field, value in (mod.get('pricing') or {}).items():
+            if field in ('days', 'discount_percent'):
+                setattr(booking, field, int(value))
+            elif field in ('driver_fee', 'delivery_fee', 'subtotal', 'commission_amount', 'owner_amount'):
+                setattr(booking, field, Decimal(value))
         if delta < 0:
             from apps.payments.models import WalletTransaction
             cl = booking.client
@@ -390,7 +397,13 @@ class BookingViewSet(viewsets.ModelViewSet):
                 balance_after=cl.balance, reference=f'BK-{booking.pk:04d}-MODREF',
                 note=f'Remboursement modification {booking.vehicle}')
         booking.modification = None
-        booking.save()
+        booking.save(reprice=False)
+        payment = getattr(booking, 'payment', None)
+        if payment and payment.status == 'completed' and payment.escrow_status == 'held':
+            payment.amount = booking.subtotal
+            payment.commission = booking.commission_amount
+            payment.owner_payout = booking.owner_amount
+            payment.save(update_fields=['amount', 'commission', 'owner_payout'])
 
     @action(detail=False, methods=['get'], url_path='owner-stats')
     def owner_stats(self, request):
@@ -520,17 +533,29 @@ class BookingViewSet(viewsets.ModelViewSet):
                     url = self._pay_external(booking, payment_method, request)
                     self._last_payment_url = url
                     return
-                if payment_method in ('mtn', 'orange'):
-                    url, reference = self._pay_mobile(booking, payment_method, request)
-                    if url:
-                        self._last_payment_url = url
-                    self._last_payment_reference = str(booking.pk)
-                    return
-                if payment_method != 'wallet':
+                elif payment_method in ('mtn', 'orange'):
+                    from apps.payments import providers
+                    configured = (providers.mtn_configured() if payment_method == 'mtn'
+                                  else providers.orange_configured())
+                    if configured:
+                        url, reference = self._pay_mobile(booking, payment_method, request)
+                        if url:
+                            self._last_payment_url = url
+                        self._last_payment_reference = str(booking.pk)
+                        return
+                    # Sandbox : aucun credential provider → paiement mobile
+                    # simulé, validé d'office (désactivable via PAYMENTS_SANDBOX=false).
+                    if not getattr(settings, 'PAYMENTS_SANDBOX', True):
+                        raise ValidationError({'payment_method': 'Moyen de paiement non configuré.'})
+                    self._pay(booking, payment_method, sandbox=True)
+                    booking.status = Booking.Status.CONFIRMED
+                    booking.save(update_fields=['status', 'updated_at'])
+                elif payment_method != 'wallet':
                     raise ValidationError({'payment_method': 'Ce moyen de paiement n’est pas disponible.'})
-                self._pay(booking, payment_method)
-                booking.status = Booking.Status.CONFIRMED
-                booking.save(update_fields=['status', 'updated_at'])
+                else:
+                    self._pay(booking, payment_method)
+                    booking.status = Booking.Status.CONFIRMED
+                    booking.save(update_fields=['status', 'updated_at'])
 
             # Chauffeur
             if driver_type == 'internal':
@@ -559,7 +584,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
             booking.sync_vehicle_status()
 
-    def _pay(self, booking, method):
+    def _pay(self, booking, method, sandbox=False):
         """Encaisse le client : location + caution de garantie.
         Séquestre part proprio (85 %) + caution client bloqués jusqu'à la fin."""
         from apps.payments.models import Payment, WalletTransaction
@@ -592,6 +617,7 @@ class BookingViewSet(viewsets.ModelViewSet):
             commission=booking.commission_amount, owner_payout=booking.owner_amount,
             escrow_status='held', deposit_amount=deposit, deposit_status='held',
             transaction_ref=f'AL-{uuid.uuid4().hex[:12].upper()}',
+            provider_status='SANDBOX' if sandbox else '',
             paid_at=timezone.now(),
         )
 
@@ -763,17 +789,8 @@ class BookingViewSet(viewsets.ModelViewSet):
             delivery_requested=booking.delivery_requested,
             daily_rate=booking.daily_rate, deposit_amount=booking.deposit_amount,
         )
-        from datetime import datetime as dtc, time as tz
-        _s = dtc.combine(merged['start_date'], merged['start_time'] or tz(0, 0))
-        _e = dtc.combine(merged['end_date'], merged['end_time'] or tz(0, 0))
-        probe.days = max(1, -(-int((_e - _s).total_seconds() / 60) // 1440))
-        from apps.users.models import PlatformSettings
-        _ps = PlatformSettings.current()
-        probe.driver_fee = (Decimal(str(_ps.driver_daily_fee or 10000)) * probe.days) if merged['driver_type'] != Booking.DriverType.NONE else Decimal('0')
-        probe.delivery_fee = Decimal(str(_ps.delivery_fee or 5000)) if booking.delivery_requested else Decimal('0')
-        probe.discount_percent = 10 if probe.days >= 30 else 5 if probe.days > 3 else 0
-        gross = probe.daily_rate * probe.days * Decimal(100 - probe.discount_percent) / 100
-        new_subtotal = (gross + probe.driver_fee + probe.delivery_fee).quantize(Decimal('0.01'))
+        probe.calculate_price()
+        new_subtotal = probe.subtotal
         delta = new_subtotal - booking.subtotal
         from apps.payments.models import WalletTransaction
         from apps.users.models import User
@@ -806,9 +823,14 @@ class BookingViewSet(viewsets.ModelViewSet):
             booking.modification = {
                 'patch': {k: str(v) for k, v in merged.items() if k in changes},
                 'delta': str(delta), 'subtotal': str(new_subtotal),
+                'pricing': {field: str(getattr(probe, field)) for field in (
+                    'days', 'discount_percent', 'driver_fee', 'delivery_fee',
+                    'subtotal', 'commission_amount', 'owner_amount')},
                 'delta_paid': want_extra > 0,
+                'previous_owner_response': prev.get('previous_owner_response', booking.owner_response),
             }
-            booking.save(update_fields=['modification', 'updated_at'])
+            booking.owner_response = 'pending'
+            booking.save(update_fields=['modification', 'owner_response', 'updated_at'])
         _notify(booking.vehicle.owner, 'Modification à valider',
                 f'{user.get_full_name()} propose : {merged["start_date"]} {merged["start_time"] or ""} '
                 f'→ {merged["end_date"]} {merged["end_time"] or ""}, '
@@ -875,7 +897,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         header = Table(
             [[Paragraph('AutoLink Pro', brand), Paragraph(tr['receipt'] + '<br/><font size="9">BK-' + format(booking.pk, '04d') + '</font>', ref_style)],
-             [Paragraph('Location de véhicules vérifiés — Cameroun', tagline), '']],
+             [Paragraph('Location de véhicules vérifiés avec chauffeur', tagline), '']],
             colWidths=[115 * mm, 60 * mm])
         header.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), teal),
@@ -986,7 +1008,7 @@ class BookingViewSet(viewsets.ModelViewSet):
             return [Paragraph(l, body), Paragraph(str(v), body)]
         parties = Table([
             [Paragraph('Loueur', h), Paragraph('Locataire', h)],
-            [Paragraph('AutoLink Pro SAS — Hub Douala Akwa<br/>Douala, Cameroun — RC/DLA.2024.B.4187', body),
+            [Paragraph('AutoLink Pro SAS — Hub Douala Akwa<br/>Douala — RC/DLA.2024.B.4187', body),
              Paragraph(escape(booking.client.get_full_name()) + '<br/>' + escape(booking.client.email or '') + '<br/>' + escape(booking.client.phone or ''), body)],
         ], colWidths=[88 * mm, 87 * mm])
         parties.setStyle(TableStyle([
@@ -1247,6 +1269,30 @@ class BookingViewSet(viewsets.ModelViewSet):
                 f'La caution reste bloquée en attendant l\'arbitrage AutoLink.')
         return Response(BookingSerializer(booking).data)
 
+    @action(detail=True, methods=['post'], url_path='dispute-response')
+    def dispute_response(self, request, pk=None):
+        """Le propriétaire donne sa version des faits sur un litige ouvert."""
+        booking = self.get_object()
+        if booking.vehicle.owner_id != request.user.id:
+            raise PermissionDenied('Seul le propriétaire du véhicule peut répondre.')
+        if booking.status != 'disputed':
+            raise ValidationError({'status': 'Cette réservation n\'est pas en litige.'})
+        response_text = (request.data.get('response') or '').strip()
+        if not response_text:
+            raise ValidationError({'response': 'Décrivez votre version des faits.'})
+        booking.dispute_owner_response = response_text
+        booking.dispute_owner_responded_at = timezone.now()
+        booking.save(update_fields=['dispute_owner_response', 'dispute_owner_responded_at', 'updated_at'])
+        from apps.users.models import User
+        for admin in User.objects.filter(role='ADMIN', is_active=True):
+            _notify(admin, 'Réponse du propriétaire sur un litige',
+                    f'{booking.vehicle.owner.get_full_name()} a donné sa version '
+                    f'sur le litige {booking}.')
+        _notify(booking.client, 'Le propriétaire a répondu au litige',
+                f'Le propriétaire de {booking.vehicle} a transmis sa version des faits '
+                f'sur votre litige {booking}. L\'arbitrage AutoLink est en cours.')
+        return Response(BookingSerializer(booking).data)
+
     @action(detail=True, methods=['post'], url_path='resolve-dispute')
     def resolve_dispute(self, request, pk=None):
         """Arbitrage admin : decision = 'release' (proprio payé) ou 'refund' (client remboursé)."""
@@ -1285,6 +1331,32 @@ class BookingViewSet(viewsets.ModelViewSet):
             _notify(booking.vehicle.owner, 'Litige résolu',
                     f'Le litige sur votre véhicule {booking.vehicle} a été tranché '
                     f'en faveur du client. La caution a été remboursée.')
+        elif decision == 'refund_deposit':
+            # Client gagnant sur la caution uniquement : elle lui est restituée
+            # mais la prestation reste due — la part location part au propriétaire.
+            if payment:
+                payment.escrow_status = 'held'
+                payment.save(update_fields=['escrow_status'])
+                payment.release_escrow()
+                payment.release_deposit()
+            elif booking.deposit_amount:
+                from apps.payments.models import WalletTransaction
+                client = booking.client
+                client.balance = (client.balance or 0) + booking.deposit_amount
+                client.save(update_fields=['balance', 'updated_at'])
+                WalletTransaction.objects.create(
+                    user=client, kind='refund', amount=booking.deposit_amount,
+                    balance_after=client.balance,
+                    reference=f'REFUND-BK-{booking.pk:04d}',
+                    note=f'Caution remboursée — arbitrage litige {booking}',
+                )
+            booking.status = Booking.Status.COMPLETED
+            _notify(booking.client, 'Litige résolu',
+                    f'Votre litige sur {booking} a été tranché : la caution vous est '
+                    f'restituée. La location reste due au propriétaire.')
+            _notify(booking.vehicle.owner, 'Litige résolu',
+                    f'Le litige sur votre véhicule {booking.vehicle} a été tranché : '
+                    f'votre part de location vous est versée, la caution client restituée.')
         elif decision == 'release':
             if payment:
                 payment.escrow_status = 'held'
@@ -1309,10 +1381,15 @@ class BookingViewSet(viewsets.ModelViewSet):
                     f'Votre litige sur {booking} a été tranché en faveur du propriétaire. '
                     f'La caution a été conservée à titre de dédommagement.')
         else:
-            raise ValidationError({'decision': 'Valeur attendue : "release" ou "refund".'})
-        booking.save(update_fields=['status', 'updated_at'])
+            raise ValidationError({'decision': 'Valeur attendue : "release", "refund_deposit" ou "refund".'})
+        booking.dispute_decision = decision
+        booking.dispute_resolution_note = (request.data.get('note') or '').strip()
+        booking.dispute_resolved_at = timezone.now()
+        booking.dispute_resolved_by = request.user
+        booking.save(update_fields=['status', 'dispute_decision', 'dispute_resolution_note',
+                                    'dispute_resolved_at', 'dispute_resolved_by', 'updated_at'])
         booking.sync_vehicle_status()
-        if booking.status == 'completed' and payment:
+        if decision == 'release' and payment:
             payment.release_escrow()   # part propriétaire
             payment.forfeit_deposit()  # caution client versée au propriétaire
         return Response(BookingSerializer(booking).data)
@@ -1321,7 +1398,7 @@ class BookingViewSet(viewsets.ModelViewSet):
     def disputes(self, request):
         if request.user.role != 'ADMIN':
             raise PermissionDenied('Liste réservée à l’administration.')
-        queryset = self.get_queryset().filter(dispute_reason__gt='')
+        queryset = self.get_queryset().filter(dispute_opened_at__isnull=False)
         state = request.query_params.get('state', 'open')
         if state == 'open':
             queryset = queryset.filter(status='disputed')

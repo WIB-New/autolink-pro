@@ -9,12 +9,12 @@ export const CLIENT_FAQ = [
     a: "À la fin de la location, une fois le véhicule restitué sans litige, la caution est automatiquement recréditée sur votre portefeuille. Vous pouvez suivre chaque caution dans « Portefeuille & Caution ».",
   },
   {
-    q: 'Puis-je louer avec un chauffeur professionnel ?',
-    a: "Oui. Lors de la réservation, choisissez « Chauffeur AutoLink » (assigné automatiquement) ou « Chauffeur du propriétaire » quand le véhicule le propose.",
+    q: 'Les véhicules sont-ils loués avec chauffeur ?',
+    a: "Oui. Tous nos véhicules sont loués avec un chauffeur professionnel : « Chauffeur AutoLink » (assigné automatiquement) ou « Chauffeur du propriétaire » quand le véhicule le propose. Vous voyagez en passager, l'esprit tranquille.",
   },
   {
     q: 'Quels documents dois-je fournir ?',
-    a: "Une pièce d'identité valide (CNI ou passeport) et, si vous conduisez vous-même, un permis de conduire. Déposez-les dans « Documents & Profil » : notre équipe les vérifie rapidement.",
+    a: "Une pièce d'identité valide (CNI ou passeport) suffit : le chauffeur conduit pour vous. Déposez-la dans « Documents & Profil » : notre équipe la vérifie rapidement.",
   },
   {
     q: 'Que se passe-t-il en cas de panne ou de problème ?',

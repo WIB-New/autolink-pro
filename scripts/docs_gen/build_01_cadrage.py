@@ -11,12 +11,12 @@ COM = f'{commission_rate() * 100:g}' if commission_rate() is not None else '50'
 # ─────────────────────────────────────────────────────────────────────────────
 def cahier_des_charges():
     doc = new_doc()
-    cover(doc, 'ALP-CDC-001', 'CAHIER DES CHARGES', 'Plateforme de location de véhicules — marché camerounais')
+    cover(doc, 'ALP-CDC-001', 'CAHIER DES CHARGES', 'Plateforme de location de véhicules avec chauffeur')
 
     h1(doc, '1. Contexte et objectifs')
     para(doc, "AutoLink Pro est une plateforme web et mobile de mise en relation entre propriétaires "
-              "de véhicules, clients (locataires) et intermédiaires, opérant sur Douala et Yaoundé. "
-              "Le constat : la location de voitures entre particuliers au Cameroun repose encore sur le "
+              "de véhicules, clients (locataires) et intermédiaires, pour des locations avec chauffeur. "
+              "Le constat : la location de voitures sur les marchés peu numérisés repose encore sur le "
               "bouche-à-oreille et WhatsApp, sans garantie, sans traçabilité ni paiement sécurisé.")
     h3(doc, 'Objectifs')
     bullets(doc, [
@@ -58,7 +58,7 @@ def cahier_des_charges():
     h1(doc, '4. Contraintes')
     table(doc, ['Type', 'Contrainte'], [
         ['Techniques', 'React 18 + Tailwind · Django 4.2 + DRF + JWT · SQLite en prod (volume persistant) · Docker + Dokploy'],
-        ['Réglementaires', 'Données personnelles (loi camerounaise 2010/012) · facturation FCFA · contrats de location'],
+        ['Réglementaires', 'Protection des données selon les lois applicables · facturation FCFA · contrats de location avec chauffeur'],
         ['Budget', 'VPS OVH mutualisé, nom de domaine worldwide-international.business, certificats Let\u2019s Encrypt'],
         ['Délais', 'MVP livré et en production en ~10 semaines'],
         ['Marché', 'Devise XAF (FCFA) · conversion PayPal 600 F/USD paramétrable · mobile-first (Android dominant)'],
@@ -89,8 +89,8 @@ def note_cadrage():
     cover(doc, 'ALP-NC-002', 'NOTE DE CADRAGE', 'Proposition technique et commerciale')
 
     h1(doc, '1. Compréhension du besoin')
-    para(doc, "Le client souhaite lancer une plateforme de location de véhicules adaptée au marché "
-              "camerounais : mise en relation clients/propriétaires, paiement Mobile Money, "
+    para(doc, "Le client souhaite lancer une plateforme de location de véhicules avec chauffeur, "
+              "sans restriction à un seul pays : mise en relation clients/propriétaires, paiement Mobile Money, "
               "contrôle qualité terrain (contrôleurs), gouvernance centralisée (admin).")
     h1(doc, '2. Approche proposée')
     bullets(doc, [
@@ -143,14 +143,14 @@ def benchmark():
     bullets(doc, [
         ('Instantanéité : ', 'comme Getaround, la réservation se fait en 2 minutes — d\u2019où le tunnel court et le paiement par solde prépayé.'),
         ('Confiance terrain : ', 'faiblesse des acteurs locaux → contrôleurs physiques + fiches d\u2019état photo, absent chez Turo en Afrique.'),
-        ('Paiement hybride : ', 'mobile money indispensable (60 %+ des transactions au Cameroun) + carte pour la diaspora.'),
+        ('Paiement hybride : ', 'Mobile Money et carte bancaire selon les moyens disponibles sur le marché desservi.'),
         ('Service chauffeur : ', 'différenciant fort — location avec chauffeur très demandée localement.'),
         ('Gammes tarifaires claires : ', 'Basic < 25 000 F · Standard 25–55 000 · Premium 55–90 000 · Gold > 90 000 F/jour.'),
     ])
     h1(doc, '4. Positionnement')
     para(doc, 'AutoLink Pro se positionne entre la marketplace Turo (technologie) et la conciergerie '
               'locale (contrôle terrain, chauffeurs, paiement mobile). Avantage : adaptation aux usages '
-              'et moyens de paiement camerounais.')
+              'et moyens de paiement des marchés desservis.')
     status_block(doc, 90, 'Ajouter 2–3 captures d\u2019écran comparatives et les chiffres de marché locaux sourcés.')
     return doc
 

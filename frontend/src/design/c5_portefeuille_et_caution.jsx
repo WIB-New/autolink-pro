@@ -639,7 +639,7 @@ const MODAL = `<div class="flex flex-col w-full relative">
 <input class="w-5 h-5 accent-primary cursor-pointer" name="payment_method" type="radio" value="orange"/>
 <div class="w-12 h-10 rounded-lg bg-[#FF7900] flex items-center justify-center font-headline-sm font-black text-on-primary shadow-sm tracking-tighter">OM</div>
 <div class="flex flex-col">
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Orange Money Cameroun</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Orange Money</span>
 </div>
 </div>
 </label>
@@ -650,7 +650,7 @@ const MODAL = `<div class="flex flex-col w-full relative">
 <span class="material-symbols-outlined text-[24px]">credit_card</span>
 </div>
 <div class="flex flex-col">
-<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Carte Visa UBA Cameroun</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Carte Visa UBA</span>
 </div>
 </div>
 </label>
@@ -750,7 +750,14 @@ export default function C5PortefeuilleEtCaution() {
     if (!wdPhone.trim()) { setWdErr(wdMethod === 'card' ? 'Indiquez le numéro de carte ou de compte.' : 'Indiquez le numéro à créditer.'); return; }
     setWdBusy(true); setWdErr('');
     withdrawalsAPI.create({ amount: amt, method: wdMethod, phone: wdPhone.trim() })
-      .then(() => { setWdOpen(false); setWdOk(`${fmt(amt)} FCFA — demande de retrait enregistrée, en attente de traitement.`); setTimeout(() => window.location.reload(), 1200); })
+      .then((r) => {
+        setWdOpen(false);
+        const paid = r?.data?.status === 'paid';
+        setWdOk(paid
+          ? `${fmt(amt)} FCFA — retrait effectué, virement en cours vers votre Mobile Money.`
+          : `${fmt(amt)} FCFA — demande de retrait enregistrée, en attente de traitement.`);
+        setTimeout(() => window.location.reload(), 1200);
+      })
       .catch((e) => { const d = e?.response?.data || {}; setWdErr([d.amount, d.phone, d.detail].flat().filter(Boolean)[0] || 'Impossible de traiter la demande.'); })
       .finally(() => setWdBusy(false));
   };

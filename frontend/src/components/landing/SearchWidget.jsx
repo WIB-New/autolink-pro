@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, MapPin, Search, Car, ShieldCheck, ChevronDown } from 'lucide-react';
-import { CAMEROON_CITIES } from '../../utils/cities';
+import { CITIES } from '../../utils/cities';
 
 const TOUTES = 'Toutes';
-const city = (v) => (CAMEROON_CITIES.includes(v) ? v : 'Douala');
+const city = (v) => (CITIES.includes(v) ? v : 'Douala');
 
 /* Barre de recherche de véhicule — redirige vers le catalogue public
    avec les critères en query params (?ville=&retour=&debut=&fin=&categorie=&etat=). */
@@ -40,9 +40,9 @@ export default function SearchWidget({ compact = false, initialValues = {}, onSe
     { key: 'debut',  label: 'Date de début',  icon: Calendar,    type: 'date', span: 'lg:col-span-1' },
     { key: 'fin',    label: 'Date de fin',    icon: Calendar,    type: 'date', span: 'lg:col-span-1' },
     { key: 'depart', label: 'Lieu de départ', icon: MapPin,      type: 'select', span: 'lg:col-span-1',
-      options: CAMEROON_CITIES },
+      options: CITIES },
     { key: 'retour', label: 'Lieu de retour', icon: MapPin,      type: 'select', span: 'lg:col-span-1',
-      options: CAMEROON_CITIES },
+      options: CITIES },
     // { key: 'categorie', label: 'Catégorie',   icon: Car,         type: 'select', span: 'lg:col-span-4',
     //   options: [TOUTES, 'BASIC', 'STANDARD', 'PREMUIM', 'GOLD'] },
     // { key: 'etat',   label: 'État du véhicule', icon: ShieldCheck, type: 'select', span: 'lg:col-span-4',

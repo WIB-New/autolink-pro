@@ -114,7 +114,7 @@ export default function Settings() {
             <Globe size={17} />{" " + uiText("pages.Settings", "Langue") + " "}</h3>
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-medium text-on-surface dark:text-white dark:text-slate-200 text-sm">{uiText("pages.Settings", "Français (Cameroun)")}</div>
+              <div className="font-medium text-on-surface dark:text-white dark:text-slate-200 text-sm">{uiText("pages.Settings", "Français")}</div>
               <div className="text-xs text-on-surface-variant">{uiText("pages.Settings", "Choisissez la langue de l’application")}</div>
             </div>
             <LanguageSwitcher />

@@ -159,6 +159,130 @@ class FinanceTransactionExportView(FinanceTransactionListView):
         return response
 
 
+class FinanceReportView(APIView):
+    """Rapport PDF de trésorerie — KPIs + journal des opérations (admin)."""
+    permission_classes = [FinanceAdminPermission]
+
+    def get(self, request):
+        from reportlab.lib.pagesizes import A4
+        from reportlab.lib import colors
+        from reportlab.lib.styles import ParagraphStyle
+        from reportlab.lib.units import mm
+        from reportlab.platypus import (SimpleDocTemplate, Paragraph, Spacer,
+                                        Table, TableStyle, HRFlowable)
+        from apps.users.models import PlatformSettings
+
+        fmt = lambda n: f"{int(n or 0):,}".replace(',', ' ')
+        teal = colors.HexColor('#0d7a6f')
+        light = colors.HexColor('#e6f5f3')
+        mute = colors.HexColor('#6b7280')
+        ink = colors.HexColor('#1f2937')
+        base = ParagraphStyle('b', fontName='Helvetica', fontSize=8.5, textColor=ink, leading=11)
+        brand = ParagraphStyle('brand', fontName='Helvetica-Bold', fontSize=20, textColor=colors.white)
+        tag = ParagraphStyle('tag', fontName='Helvetica', fontSize=8.5, textColor=colors.HexColor('#b8e6e0'))
+        ref = ParagraphStyle('r', fontName='Helvetica-Bold', fontSize=11, textColor=colors.white, alignment=2)
+        h2 = ParagraphStyle('h2', fontName='Helvetica-Bold', fontSize=11, textColor=teal, spaceAfter=6)
+        foot = ParagraphStyle('f', fontName='Helvetica', fontSize=8, textColor=mute, alignment=1)
+
+        # KPIs — mêmes agrégats que la page Supervision Financière
+        payments = Payment.objects.all()
+        bookings = Booking.objects.all()
+        gross = bookings.aggregate(s=Coalesce(Sum('subtotal'), Decimal('0.00')))['s']
+        commission = bookings.aggregate(s=Coalesce(Sum('commission_amount'), Decimal('0.00')))['s']
+        rate = PlatformSettings.current().commission_rate
+        pct = round(float(commission) / float(gross) * 100) if gross else round(float(rate) * 100)
+        payouts_total = Payout.objects.filter(status=Payment.Status.COMPLETED).aggregate(
+            s=Coalesce(Sum('amount'), Decimal('0.00')))['s']
+        escrow_held = payments.filter(escrow_status=Payment.Escrow.HELD).aggregate(
+            s=Coalesce(Sum('deposit_amount'), Decimal('0.00')))['s']
+        escrow_held_count = payments.filter(escrow_status=Payment.Escrow.HELD).count()
+        escrow_released = payments.filter(
+            escrow_status__in=[Payment.Escrow.RELEASED, Payment.Escrow.REFUNDED]).aggregate(
+            s=Coalesce(Sum('deposit_amount'), Decimal('0.00')))['s']
+        escrow_lien = bookings.filter(status='disputed').aggregate(
+            s=Coalesce(Sum('deposit_amount'), Decimal('0.00')))['s']
+
+        buf = BytesIO()
+        doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm,
+                                topMargin=14 * mm, bottomMargin=14 * mm)
+        header = Table([[Paragraph('AutoLink Pro', brand),
+                         Paragraph(f'RAPPORT DE TRÉSORERIE<br/><font size="9">{timezone.localdate():%d/%m/%Y}</font>', ref)],
+                        [Paragraph('Supervision financière — flux MoMo, séquestres & reversements', tag), '']],
+                       colWidths=[115 * mm, 60 * mm])
+        header.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), teal), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 14), ('RIGHTPADDING', (0, 0), (-1, -1), 14),
+            ('TOPPADDING', (0, 0), (-1, 0), 12), ('BOTTOMPADDING', (0, -1), (-1, -1), 12),
+            ('SPAN', (0, 1), (1, 1)),
+        ]))
+
+        kpi_row = [
+            [Paragraph('Volume brut (GMV)', ParagraphStyle('k', parent=base, textColor=mute)),
+             Paragraph(f'{fmt(gross)} FCFA', ParagraphStyle('v', parent=base, fontName='Helvetica-Bold'))],
+            [Paragraph(f'Commissions ({pct} %)', ParagraphStyle('k2', parent=base, textColor=mute)),
+             Paragraph(f'{fmt(commission)} FCFA', ParagraphStyle('v2', parent=base, fontName='Helvetica-Bold'))],
+            [Paragraph('Reversements bailleurs', ParagraphStyle('k3', parent=base, textColor=mute)),
+             Paragraph(f'{fmt(payouts_total)} FCFA', ParagraphStyle('v3', parent=base, fontName='Helvetica-Bold'))],
+            [Paragraph('Cautions séquestrées', ParagraphStyle('k4', parent=base, textColor=mute)),
+             Paragraph(f'{fmt(escrow_held)} FCFA', ParagraphStyle('v4', parent=base, fontName='Helvetica-Bold'))],
+        ]
+        kpis = Table([kpi_row], colWidths=[45 * mm] * 4)
+        kpis.setStyle(TableStyle([
+            ('BACKGROUND', (0, 0), (-1, -1), light), ('BOX', (0, 0), (-1, -1), 0.8, teal),
+            ('TOPPADDING', (0, 0), (-1, -1), 8), ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+            ('LEFTPADDING', (0, 0), (-1, -1), 8), ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+        ]))
+        escrow = Table([[
+            Paragraph(f'En séquestre : {fmt(escrow_held)} FCFA ({escrow_held_count} contrats)', base),
+            Paragraph(f'Restituées : {fmt(escrow_released)} FCFA', base),
+            Paragraph(f'Retenues (litiges) : {fmt(escrow_lien)} FCFA', base),
+        ]], colWidths=[60 * mm, 60 * mm, 58 * mm])
+        escrow.setStyle(TableStyle([('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 4)]))
+
+        def journal(title, headers, rows):
+            head = [Paragraph(f'<b>{h}</b>', ParagraphStyle('th', parent=base, textColor=colors.white)) for h in headers]
+            body = [[Paragraph(str(c or '—'), base) for c in row] for row in rows]
+            t = Table([head] + body, colWidths=[30 * mm, 50 * mm, 33 * mm, 33 * mm, 32 * mm], repeatRows=1)
+            t.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (-1, 0), teal),
+                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#f8fafc')]),
+                ('GRID', (0, 0), (-1, -1), 0.3, colors.HexColor('#e5e7eb')),
+                ('TOPPADDING', (0, 0), (-1, -1), 4), ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+            ]))
+            return [Paragraph(title, h2), t, Spacer(1, 12)]
+
+        story = [header, Spacer(1, 14), kpis, Spacer(1, 4), escrow, Spacer(1, 14)]
+
+        pays = payments.select_related('payer', 'booking__vehicle').order_by('-created_at')[:25]
+        story += journal('Derniers paiements (25)',
+                         ['Référence', 'Client / Véhicule', 'Montant', 'Méthode · Statut', 'Séquestre'],
+                         [[p.transaction_ref, f"{p.payer.get_full_name() or p.payer.username} · {p.booking.vehicle.brand} {p.booking.vehicle.model}" if p.booking_id else (p.payer.get_full_name() or p.payer.username),
+                           f'{fmt(p.amount)} FCFA', f'{p.method} · {p.status}',
+                           f'{p.escrow_status} ({fmt(p.deposit_amount)} F)'] for p in pays])
+
+        wds = WithdrawalRequest.objects.select_related('user').order_by('-created_at')[:15]
+        if wds:
+            story += journal('Dernières demandes de retrait (15)',
+                             ['Référence', 'Utilisateur', 'Montant', 'Méthode', 'Statut'],
+                             [[w.reference, w.user.get_full_name() or w.user.username,
+                               f'{fmt(w.amount)} FCFA', w.get_method_display() if hasattr(w, 'get_method_display') else w.method,
+                               w.status] for w in wds])
+
+        pos = Payout.objects.select_related('recipient').order_by('-created_at')[:15]
+        if pos:
+            story += journal('Derniers reversements bailleurs (15)',
+                             ['Référence', 'Bénéficiaire', 'Montant', 'Méthode', 'Statut'],
+                             [[po.transaction_ref, po.recipient.get_full_name() or po.recipient.username,
+                               f'{fmt(po.amount)} FCFA', po.method, po.status] for po in pos])
+
+        story += [HRFlowable(width='100%', thickness=0.6, color=colors.HexColor('#e5e7eb')), Spacer(1, 8),
+                  Paragraph(f'AutoLink Pro — Émis le {timezone.now():%d/%m/%Y à %H:%M} · Document interne', foot)]
+        doc.build(story)
+        resp = HttpResponse(buf.getvalue(), content_type='application/pdf')
+        resp['Content-Disposition'] = f'attachment; filename="rapport-tresorerie-{timezone.localdate()}.pdf"'
+        return resp
+
+
 class PaymentViewSet(viewsets.ModelViewSet):
     serializer_class = PaymentSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -224,24 +348,44 @@ class WithdrawalRequestViewSet(viewsets.ModelViewSet):
         return qs.filter(user=self.request.user)
 
     def perform_create(self, serializer):
-        from apps.users.models import User
+        from apps.users.models import User, PlatformSettings
         if self.request.user.role not in ('OWNER', 'DRIVER', 'CLIENT'):
             raise PermissionDenied('Les retraits sont réservés aux propriétaires, chauffeurs et clients.')
         amount = serializer.validated_data['amount']
+        cfg = PlatformSettings.current()
         with db_transaction.atomic():
             user = User.objects.select_for_update().get(pk=self.request.user.pk)
             if (user.balance or 0) < amount:
                 raise ValidationError({'amount': 'Solde insuffisant pour ce retrait.'})
+            if cfg.withdrawal_daily_cap:
+                today = timezone.now().replace(hour=0, minute=0, second=0, microsecond=0)
+                taken = (WithdrawalRequest.objects
+                         .filter(user=user, status__in=['pending', 'paid'], created_at__gte=today)
+                         .aggregate(s=Sum('amount'))['s'] or 0)
+                if taken + amount > cfg.withdrawal_daily_cap:
+                    raise ValidationError({
+                        'amount': f'Plafond journalier atteint — vous pouvez encore retirer '
+                                  f'{max(0, cfg.withdrawal_daily_cap - taken):.0f} FCFA aujourd\u2019hui.'})
             user.balance -= amount
             user.save(update_fields=['balance', 'updated_at'])
             reference = f'WD-{uuid.uuid4().hex[:10].upper()}'
-            serializer.save(user=user, reference=reference)
+            auto = bool(cfg.withdrawal_auto_approve)
+            withdrawal = serializer.save(
+                user=user, reference=reference,
+                status='paid' if auto else 'pending',
+                processed_at=timezone.now() if auto else None)
             WalletTransaction.objects.create(
                 user=user, kind='debit', method=serializer.validated_data['method'], amount=amount,
                 balance_after=user.balance, reference=reference,
-                note=f'Retrait vers {serializer.validated_data["phone"]} (en attente)')
+                note=f'Retrait vers {serializer.validated_data["phone"]}'
+                     + ('' if auto else ' (en attente)'))
+        if auto:
+            _notify(user, 'Retrait effectué',
+                    f'Votre retrait {reference} de {amount:.0f} FCFA a été viré sur votre compte Mobile Money.')
         for admin in User.objects.filter(role='ADMIN', is_active=True):
-            _notify(admin, 'Demande de retrait',
+            _notify(admin, 'Retrait effectué' if auto else 'Demande de retrait',
+                    f'{user.get_full_name()} a retiré {amount:.0f} FCFA ({reference}).'
+                    if auto else
                     f'{user.get_full_name()} demande un retrait de {amount:.0f} FCFA ({reference}).')
 
     def _process(self, request, pk, approve):
@@ -273,6 +417,36 @@ class WithdrawalRequestViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['post'])
     def approve(self, request, pk=None):
         return self._process(request, pk, True)
+
+    @action(detail=True, methods=['post'])
+    def refund(self, request, pk=None):
+        """Admin : recrédite le solde interne après un retrait payé.
+
+        Ce n'est PAS un retour d'argent — le virement externe n'est pas
+        rappelé (impossible chez MTN/Orange). Réservé aux virements échoués
+        côté opérateur ou faits par erreur : la plateforme compense la perte."""
+        from apps.users.models import User
+        if request.user.role != 'ADMIN':
+            raise PermissionDenied('Traitement réservé à l\u2019administration.')
+        with db_transaction.atomic():
+            withdrawal = WithdrawalRequest.objects.select_for_update().get(pk=pk)
+            if withdrawal.status != 'paid':
+                raise ValidationError({'detail': 'Seul un retrait payé peut être remboursé.'})
+            withdrawal.status = 'rejected'
+            withdrawal.admin_note = (request.data.get('note') or '')[:255]
+            withdrawal.processed_by = request.user
+            withdrawal.processed_at = timezone.now()
+            withdrawal.save()
+            user = User.objects.select_for_update().get(pk=withdrawal.user_id)
+            user.balance = (user.balance or 0) + withdrawal.amount
+            user.save(update_fields=['balance', 'updated_at'])
+            WalletTransaction.objects.create(
+                user=user, kind='refund', amount=withdrawal.amount, balance_after=user.balance,
+                reference=withdrawal.reference, note='Retrait annulé par l\u2019administration — montant recrédité')
+        _notify(withdrawal.user, 'Retrait compensé',
+                f'Votre retrait {withdrawal.reference} de {withdrawal.amount:.0f} FCFA a été recrédité '
+                f'sur votre solde par l\u2019administration. {withdrawal.admin_note}')
+        return Response(self.get_serializer(withdrawal).data)
 
     @action(detail=True, methods=['post'])
     def reject(self, request, pk=None):
@@ -349,7 +523,7 @@ class WalletViewSet(viewsets.ViewSet):
                                 topMargin=14 * mm, bottomMargin=14 * mm)
         header = Table([[Paragraph('AutoLink Pro', brand),
                          Paragraph(f'REÇU DE TRANSACTION<br/><font size="9">{tx.reference}</font>', ref)],
-                        [Paragraph('Location de véhicules vérifiés — Cameroun', tag), '']],
+                        [Paragraph('Location de véhicules vérifiés avec chauffeur', tag), '']],
                        colWidths=[115 * mm, 60 * mm])
         header.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), teal), ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
@@ -500,14 +674,14 @@ class WalletViewSet(viewsets.ViewSet):
         if method in ('mtn', 'orange'):
             configured = providers.mtn_configured() if method == 'mtn' else providers.orange_configured()
             if not configured:
-                # Mode démo : sans credentials provider réels, on crédite directement
-                # (comportement sandbox — à retirer/flaguer en production).
-                if settings.DEBUG:
+                # Mode test : sans credentials provider réels, on crédite
+                # directement en sandbox (désactivable via PAYMENTS_SANDBOX=false).
+                if getattr(settings, 'PAYMENTS_SANDBOX', True):
                     phone = serializer.validated_data.get('phone') or request.user.phone or ''
                     tx = WalletTransaction.objects.create(
                         user=request.user, kind='topup', method=method, amount=amount,
                         balance_after=(request.user.balance or 0) + amount,
-                        reference=ref, status='completed',
+                        reference=ref, status='completed', provider_status='SANDBOX',
                         note=f'Recharge {method.upper()} (sandbox) — {phone}',
                     )
                     request.user.balance = (request.user.balance or 0) + amount

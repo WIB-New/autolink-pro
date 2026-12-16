@@ -7,7 +7,7 @@ import AutoLinkLogo from './AutoLinkLogo';
 import {
   Car, LogOut, Menu, X, Bell, User, ChevronDown, Sun, Moon, CheckCheck,
   LayoutDashboard, Search, FileText, Settings,
-  Users, DollarSign, UserCheck, ClipboardList, PlusCircle, Image, Tag
+  Users, DollarSign, ClipboardList, PlusCircle, Image, Tag
 } from 'lucide-react';
 
 const NAV_ITEMS = {
@@ -55,13 +55,12 @@ const NAV_ITEMS = {
     space: 'Admin Ops',
     items: [
       { icon: 'dashboard', label: 'Tableau de bord', path: '/admin/dashboard' },
-      { icon: 'calendar_month', label: 'Réservations', path: '/admin/bookings' },
+      { icon: 'calendar_month', label: 'Réservations', path: '/admin/reservations' },
       { icon: 'directions_car', label: 'Véhicules', path: '/admin/catalog', badge: 'vehicles_pending' },
-      { icon: 'key', label: 'Propriétaires & Retraits', path: '/admin/owners', badge: 'withdrawals_pending' },
+      { icon: 'key', label: 'Propriétaires & Retraits', path: '/admin/partenaires', badge: 'withdrawals_pending' },
       { icon: 'group', label: 'Clients & KYC', path: '/admin/users', badge: 'kyc_pending' },
-      { icon: 'badge', label: 'Chauffeurs', path: '/admin/drivers' },
       { icon: 'payments', label: 'Finance', path: '/admin/finance' },
-      { icon: 'gavel', label: 'Litiges', path: '/admin/disputes', badge: 'disputes_open' },
+      { icon: 'gavel', label: 'Litiges', path: '/admin/litiges', badge: 'disputes_open' },
       { icon: 'build', label: 'Inspections', path: '/admin/inspections' },
       { icon: 'sell', label: 'Agents affiliés', path: '/admin/agents' },
       { icon: 'forum', label: 'Messagerie', path: '/messages', badge: 'messages' },
@@ -74,8 +73,8 @@ const NAV_ITEMS = {
     space: 'Espace Contrôleur',
     items: [
       { icon: 'dashboard', label: 'Tableau de bord', path: '/controller/dashboard' },
-      { icon: 'fact_check', label: 'Inspections', path: '/admin/inspections' },
-      { icon: 'chat', label: 'Messages', path: '/messages', badge: 'messages' },
+      { icon: 'fact_check', label: 'Inspections', path: '/controller/inspections' },
+      { icon: 'chat', label: 'Messages', path: '/controller/messages', badge: 'messages' },
       { icon: 'notifications', label: 'Notifications', path: '/notifications', badge: 'notifications' },
       { icon: 'settings', label: 'Paramètres', path: '/settings' },
     ],
@@ -194,7 +193,7 @@ export function NotificationsBell() {
   );
 }
 
-export default function DashboardLayout({ children, title }) {
+export default function DashboardLayout({ children, title, fluid = false }) {
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
@@ -264,7 +263,7 @@ export default function DashboardLayout({ children, title }) {
   );
 
   return (
-    <div className="flex h-screen bg-slate-50 dark:bg-slate-950 overflow-hidden transition-colors">
+    <div className="fixed inset-0 flex bg-slate-50 dark:bg-slate-950 overflow-hidden transition-colors">
       <div className="hidden lg:flex flex-col w-64 shrink-0 shadow-xl">
         <Sidebar />
       </div>
@@ -327,7 +326,7 @@ export default function DashboardLayout({ children, title }) {
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 dark:bg-slate-950">
+        <main className={fluid ? 'flex-1 min-h-0 overflow-hidden p-4 sm:p-6 dark:bg-slate-950' : 'flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 dark:bg-slate-950'}>
           {children}
         </main>
       </div>

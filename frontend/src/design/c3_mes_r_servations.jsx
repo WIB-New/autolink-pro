@@ -47,7 +47,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-6">
 <div class="space-y-1">
 <div class="flex items-center gap-2 text-primary font-label-sm text-label-sm uppercase tracking-wider font-semibold">
-<span class="">Mobilité Cameroun</span>
+<span class="">Mobilité avec chauffeur</span>
 <span class="">•</span>
 <span class="">Douala & Yaoundé</span>
 </div>
@@ -57,7 +57,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
       </p>
 </div>
 <div class="flex items-center gap-3">
-<a class="px-6 py-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md hover:shadow-lg transition-all flex items-center gap-2 active:scale-95" href="#">
+<a class="px-6 py-3 rounded-lg bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg shadow-md hover:shadow-lg transition-all flex items-center gap-2 active:scale-95" href="/client/search">
 <span class="material-symbols-outlined text-[20px]">add_circle</span>
         Nouvelle réservation
       </a>
@@ -287,11 +287,6 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 const LINKS = {
   'Nouvelle réservation': '/client/search',
   'Réserver à nouveau': '/client/search',
-  'Voir en détail': '/client/bookings/1',
-  'Modifier': '/client/bookings/1',
-  'Prolonger': '/client/bookings/1',
-  'Check-out': '/client/bookings/1',
-  'Motif': '/client/bookings/1',
   'Contacter': '/messages',
 };
 

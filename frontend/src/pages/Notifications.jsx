@@ -8,8 +8,8 @@ import { formatDate, formatTime, uiText } from '../i18n';
 
 const t = (text, options) => uiText('pages.Notifications', text, options);
 
-const BOOKINGS = { CLIENT: '/client/bookings', OWNER: '/owner/requests', DRIVER: '/driver/dashboard', ADMIN: '/admin/bookings', CONTROLLER: '/controller/dashboard' };
-const MONEY = { CLIENT: '/client/wallet', OWNER: '/owner/revenue', DRIVER: '/driver/revenue', ADMIN: '/admin/finance' };
+const BOOKINGS = { CLIENT: '/client/bookings', OWNER: '/owner/requests', ADMIN: '/admin/reservations', CONTROLLER: '/controller/dashboard' };
+const MONEY = { CLIENT: '/client/wallet', OWNER: '/owner/revenue', ADMIN: '/admin/finance' };
 
 // Catégorisation à partir du titre — les notifications backend n'ont pas de type explicite.
 const CATEGORIES = {

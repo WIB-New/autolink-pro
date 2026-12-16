@@ -85,6 +85,15 @@ export const vehiclesAPI = {
   removeFavorite: (vehicle) => api.delete(`/vehicles/favorites/${vehicle}/`),
   reviews: (id) => api.get(`/vehicles/${id}/reviews/`),
   similar: (id) => api.get(`/vehicles/${id}/similar/`),
+  bulkPricing: (payload) => api.post('/vehicles/bulk-pricing/', payload),
+  ratePreview: (payload) => api.post('/vehicles/rate-preview/', payload),
+  draft: {
+    get: (vehicleId) => api.get('/vehicles/draft/', { params: vehicleId ? { vehicle: vehicleId } : {} }),
+    list: () => api.get('/vehicles/draft/', { params: { all: 1 } }),
+    remove: (draftId) => api.delete('/vehicles/draft/', { params: { draft: draftId } }),
+    save: (payload) => api.put('/vehicles/draft/', payload),
+    clear: (vehicleId) => api.delete('/vehicles/draft/', { params: vehicleId ? { vehicle: vehicleId } : {} }),
+  },
 };
 
 export const adminVehiclesAPI = {
@@ -107,7 +116,8 @@ export const bookingsAPI = {
   availableDrivers: (id) => api.get(`/bookings/${id}/available-drivers/`),
   assignDriver: (id, driverId) => api.post(`/bookings/${id}/assign-driver/`, { driver_id: driverId }),
   dispute: (id, reason) => api.post(`/bookings/${id}/dispute/`, { reason }),
-  resolveDispute: (id, decision) => api.post(`/bookings/${id}/resolve-dispute/`, { decision }),
+  disputeResponse: (id, response) => api.post(`/bookings/${id}/dispute-response/`, { response }),
+  resolveDispute: (id, decision, note) => api.post(`/bookings/${id}/resolve-dispute/`, { decision, note }),
   disputes: (params) => api.get('/bookings/disputes/', { params }),
   stats: () => api.get('/bookings/stats/'),
   clientStats: () => api.get('/bookings/client-stats/'),
@@ -128,9 +138,11 @@ export const messagingAPI = {
   conversations: (params) => api.get('/messaging/conversations/', { params }),
   open: (payload) => api.post('/messaging/conversations/', payload),
   users: (params) => api.get('/messaging/conversations/users/', { params }),
-  messages: (id) => api.get(`/messaging/conversations/${id}/messages/`),
-  send: (id, payload) => api.post(`/messaging/conversations/${id}/messages/`, payload,
-    payload instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined),
+  messages: (id, params) => api.get(`/messaging/conversations/${id}/messages/`, { params }),
+  send: (id, payload, params) => api.post(`/messaging/conversations/${id}/messages/`, payload,
+    payload instanceof FormData
+      ? { headers: { 'Content-Type': 'multipart/form-data' }, params }
+      : { params }),
   unread: () => api.get('/messaging/unread/'),
 };
 
@@ -139,6 +151,7 @@ export const withdrawalsAPI = {
   create: (payload) => api.post('/payments/withdrawals/', payload),
   approve: (id, note) => api.post(`/payments/withdrawals/${id}/approve/`, { note }),
   reject: (id, note) => api.post(`/payments/withdrawals/${id}/reject/`, { note }),
+  refund: (id, note) => api.post(`/payments/withdrawals/${id}/refund/`, { note }),
   receipt: (id) => api.get(`/payments/withdrawals/${id}/receipt/`, { responseType: 'blob' }),
 };
 
@@ -191,6 +204,7 @@ export const contactMessagesAPI = {
 };
 
 export const newsletterAPI = {
+  unsubscribe: (token) => api.get('/users/newsletter/unsubscribe/', { params: { token } }),
   campaigns: (params) => api.get('/users/newsletter/campaigns/', { params }),
   send: (payload) => api.post('/users/newsletter/send/', payload),
   resend: (id) => api.post(`/users/newsletter/campaigns/${id}/resend/`),
@@ -205,6 +219,7 @@ export const usersAPI = {
   create: (payload) => api.post('/users/', payload),
   update: (id, payload) => api.patch(`/users/${id}/`, payload),
   delete: (id) => api.delete(`/users/${id}/`),
+  resetCredentials: (id) => api.post(`/users/${id}/reset-credentials/`),
   me: () => api.get('/users/me/'),
   updatePassword: (payload) => api.post('/users/me/password/', payload),
   sessions: () => api.get('/users/me/sessions/'),
@@ -213,6 +228,7 @@ export const usersAPI = {
   updateMe: (payload) => api.patch('/users/me/', payload,
     payload instanceof FormData ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined),
   referral: () => api.get('/users/me/referral/'),
+  exportData: () => api.get('/users/me/export/', { responseType: 'blob' }),
   documents: (userId) => api.get(`/users/${userId}/documents/`),
 };
 
@@ -278,6 +294,7 @@ export const financeAPI = {
   exportTransactions: (params) => api.get('/payments/finance/transactions/export/', {
     params, responseType: 'blob',
   }),
+  report: () => api.get('/payments/finance/report/', { responseType: 'blob' }),
 };
 export const payoutsAPI = {
   list: (params) => api.get('/payments/payouts/', { params }),
@@ -289,6 +306,9 @@ export const inspectionsAPI = {
   list: (params) => api.get('/inspections/', { params }),
   create: (payload) => api.post('/inspections/', payload, payload instanceof FormData
     ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined),
+  update: (id, payload) => api.patch(`/inspections/${id}/`, payload, payload instanceof FormData
+    ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined),
+  deletePhoto: (id, photoId) => api.delete(`/inspections/${id}/photos/${photoId}/`),
 };
 
 export const controllerVehiclesAPI = {
@@ -300,8 +320,11 @@ export const affiliatesAPI = {
   agents: (params) => api.get('/affiliates/agents/', { params }),
   createAgent: (payload) => api.post('/affiliates/agents/', payload),
   updateAgent: (id, payload) => api.patch(`/affiliates/agents/${id}/`, payload),
+  agent: (id) => api.get(`/affiliates/agents/${id}/`),
+  agentReferrals: (id, params) => api.get(`/affiliates/agents/${id}/referrals/`, { params }),
   payouts: (params) => api.get('/affiliates/payouts/', { params }),
   createPayout: (payload) => api.post('/affiliates/payouts/', payload),
+  deletePayout: (id) => api.delete(`/affiliates/payouts/${id}/`),
 };
 
 export default api;

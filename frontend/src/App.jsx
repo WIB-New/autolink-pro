@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ConfirmProvider } from './contexts/ConfirmContext';
@@ -26,9 +26,9 @@ import AdminMessages from './pages/admin/AdminMessages';
 import AdminNotifications from './pages/admin/AdminNotifications';
 import OwnerNotifications from './pages/owner/OwnerNotifications';
 import OwnerVehicleDetail from './pages/owner/OwnerVehicleDetail';
-import DriverDashboard from './pages/driver/DriverDashboard';
+
 import VehicleAudit from './pages/owner/VehicleAudit';
-import DriverApplicationForm from './pages/driver/DriverApplicationForm';
+
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminBookings from './pages/admin/AdminBookings';
 import AdminBookingDetail from './pages/admin/AdminBookingDetail';
@@ -39,14 +39,21 @@ import AdminDisputes from './pages/admin/AdminDisputes';
 import AdminClients from './pages/admin/AdminClients';
 import AdminClientDetail from './pages/admin/AdminClientDetail';
 import AdminSettings from './pages/admin/AdminSettings';
-import DriverRecruitment from './pages/admin/DriverRecruitment';
+
 import Finance from './pages/admin/Finance';
+import AdminProfile from './pages/admin/AdminProfile';
 import VehicleInspection from './pages/admin/VehicleInspection';
 import ManageUsers from './pages/admin/ManageUsers';
+import AdminControllers from './pages/admin/AdminControllers';
 import AdminKyc from './pages/admin/AdminKyc';
 import ControllerDashboard from './pages/controller/ControllerDashboard';
+import ControllerInspections from './pages/controller/ControllerInspections';
+import ControllerMessages from './pages/controller/ControllerMessages';
+import ControllerNotifications from './pages/controller/ControllerNotifications';
+import ControllerProfile from './pages/controller/ControllerProfile';
 import CatalogManager from './pages/admin/CatalogManager';
 import AgentsManager from './pages/admin/AgentsManager';
+import AgentDetail from './pages/admin/AgentDetail';
 import Profile from './pages/Profile';
 import OP from './design/owner_profile';
 import Settings from './pages/Settings';
@@ -54,6 +61,7 @@ import NotFound from './pages/NotFound';
 import Disputes from './pages/admin/Disputes';
 import ContactMessages from './pages/admin/ContactMessages';
 import Newsletter from './pages/admin/Newsletter';
+import NewsletterUnsubscribe from './pages/NewsletterUnsubscribe';
 import LegalPages from './pages/LegalPages';
 import BookingDetail from './pages/client/BookingDetail';
 import Messaging from './pages/Messaging';
@@ -62,12 +70,9 @@ import ClientDashboard from './pages/client/ClientDashboard';
 import MyBookings from './pages/client/MyBookings';
 import Wallet from './pages/client/Wallet';
 import Favorites from './pages/client/Favorites';
+import VehicleDetailClient from './pages/client/VehicleDetailClient';
 import D8 from './design/c8_notifications';
-import DD from './design/driver_dashboard';
 import DP from './design/driver_profile';
-import DC from './design/driver_course';
-import DR from './design/driver_revenue';
-import DDN from './design/driver_notifications';
 import Parametres from './design/Parametres';
 import Revenue from './pages/Revenue';
 import RentalRequests from './pages/owner/RentalRequests';
@@ -104,16 +109,40 @@ const ProtectedRoute = ({ children, allowedRoles }) => {
 const RolePage = ({ yves, moko, driver }) => {
   const { user } = useAuth();
   if (user?.role === 'DRIVER') return driver || yves;
-  return user?.role === 'CLIENT' ? yves : moko;
+  if (user?.role === 'OWNER') return moko || yves;
+  return yves;
 };
 
 const Guard = ({ roles, children }) => <ProtectedRoute allowedRoles={roles}>{children}</ProtectedRoute>;
+
+// Anciennes URL (signets, emails déjà envoyés) -> chemin actuel, en conservant :id et la query string.
+const Alias = ({ to }) => {
+  const { search, hash } = useLocation();
+  const params = useParams();
+  const target = to.replace(/:(\w+)/g, (_, k) => params[k] || '');
+  return <Navigate to={`${target}${search}${hash}`} replace />;
+};
+const LEGACY_ROUTES = [
+  ['/catalog', '/Nos-vehicules'], ['/catalogue', '/Nos-vehicules'], ['/vehicules', '/Nos-vehicules'],
+  ['/vehicle/:id', '/vehicule/:id'], ['/client/vehicle/:id', '/client/vehicule/:id'],
+  ['/how-it-works', '/comment-ca-marche'], ['/pricing', '/tarifs'], ['/become-owner', '/devenir-proprietaire'],
+  ['/contact', '/aide'], ['/cgu', '/terms'], ['/confidentialite', '/privacy'],
+  ['/admin/bookings', '/admin/reservations'], ['/admin/bookings/:id', '/admin/reservations/:id'],
+  ['/admin/disputes', '/admin/litiges'], ['/admin/owners', '/admin/partenaires'], ['/admin/drivers', '/admin/users'],
+  ['/client/booking/:id', '/client/bookings/:id'], ['/client/vehicles', '/client/search'],
+  ['/dashboard', '/client/dashboard'], ['/wallet', '/client/wallet'],
+  ['/driver/*', '/'],
+];
 
 function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/Nos-vehicules" element={<Catalog />} />
+      <Route path="/catalog" element={<Catalog />} />
+      <Route path="/how-it-works" element={<HowItWorks />} />
+      <Route path="/pricing" element={<Pricing />} />
+      <Route path="/become-owner" element={<BecomeOwner />} />
       <Route path="/vehicule/:id" element={<VehicleDetail />} />
       <Route path="/client/vehicule/:id" element={<Guard roles={['CLIENT']}><D11 /></Guard>} />
       <Route path="/comment-ca-marche" element={<HowItWorks />} />
@@ -123,6 +152,9 @@ function AppRoutes() {
       <Route path="/devenir-proprietaire" element={<BecomeOwner />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/terms" element={<LegalPages />} />
+      <Route path="/privacy" element={<LegalPages />} />
+      <Route path="/cookies" element={<LegalPages />} />
 
       <Route path="/client/dashboard" element={<Guard roles={['CLIENT']}><D1 /></Guard>} />
       <Route path="/client/search" element={<Guard roles={['CLIENT']}><SearchVehicles /></Guard>} />
@@ -135,9 +167,12 @@ function AppRoutes() {
       <Route path="/client/referrals" element={<Guard roles={['CLIENT']}><Referrals /></Guard>} />
       <Route path="/client/bookings/:id" element={<Guard roles={['CLIENT']}><D4 /></Guard>} />
       <Route path="/client/bookings/:id/modifier" element={<Guard roles={['CLIENT']}><D4mod /></Guard>} />
+      <Route path="/client/bookings/:id/edit" element={<Guard roles={['CLIENT']}><D4mod /></Guard>} />
       <Route path="/client/favorites" element={<Guard roles={['CLIENT']}><D6 /></Guard>} />
       <Route path="/client/help" element={<Guard roles={['CLIENT']}><D10 /></Guard>} />
       <Route path="/client/wallet" element={<Guard roles={['CLIENT']}><D5 /></Guard>} />
+      <Route path="/client/vehicle/:id" element={<Guard roles={['CLIENT']}><VehicleDetailClient /></Guard>} />
+      <Route path="/vehicles/:id" element={<Guard roles={['CLIENT']}><VehicleDetailClient /></Guard>} />
 
       <Route path="/owner/dashboard" element={<Guard roles={['OWNER']}><OwnerDashboard /></Guard>} />
       <Route path="/owner/vehicles" element={<Guard roles={['OWNER']}><MyVehicles /></Guard>} />
@@ -148,17 +183,25 @@ function AppRoutes() {
       <Route path="/owner/messages" element={<Guard roles={['OWNER']}><OwnerMessages /></Guard>} />
       <Route path="/owner/notifications" element={<Guard roles={['OWNER']}><OwnerNotifications /></Guard>} />
       <Route path="/owner/revenue" element={<Guard roles={['OWNER']}><OwnerRevenue /></Guard>} />
+      <Route path="/owner/bookings/:id" element={<Guard roles={['OWNER']}><BookingDetail /></Guard>} />
 
-      <Route path="/driver/dashboard" element={<Guard roles={['DRIVER']}><DD /></Guard>} />
+      {/* Espace chauffeur masqué : les véhicules sont loués avec chauffeur,
+          les chauffeurs sont gérés en interne (admin). */}
+      {/* <Route path="/driver/dashboard" element={<Guard roles={['DRIVER']}><DD /></Guard>} />
       <Route path="/driver/courses/:id" element={<Guard roles={['DRIVER']}><DC /></Guard>} />
-      <Route path="/driver/revenue" element={<DR />} />
+      <Route path="/driver/revenue" element={<Guard roles={['DRIVER']}><DR /></Guard>} />
       <Route path="/driver/application" element={<Guard><DriverApplicationForm /></Guard>} />
       <Route path="/driver/notifications" element={<Guard roles={['DRIVER']}><DDN /></Guard>} />
       <Route path="/driver/messages" element={<Guard roles={['DRIVER']}><D7 role="driver" /></Guard>} />
       <Route path="/driver/profile" element={<Guard roles={['DRIVER']}><DP /></Guard>} />
-      <Route path="/driver/settings" element={<Guard roles={['DRIVER']}><Parametres role="driver" /></Guard>} />
+      <Route path="/driver/settings" element={<Guard roles={['DRIVER']}><Parametres role="driver" /></Guard>} /> */}
 
       <Route path="/admin/dashboard" element={<Guard roles={['ADMIN']}><AdminDashboard /></Guard>} />
+      <Route path="/admin/bookings" element={<Guard roles={['ADMIN']}><AdminBookings /></Guard>} />
+      <Route path="/admin/bookings/:id" element={<Guard roles={['ADMIN']}><AdminBookingDetail /></Guard>} />
+      <Route path="/admin/owners" element={<Guard roles={['ADMIN']}><AdminPartners /></Guard>} />
+      <Route path="/admin/disputes" element={<Guard roles={['ADMIN']}><AdminDisputes /></Guard>} />
+      <Route path="/admin/newsletter" element={<Guard roles={['ADMIN']}><Newsletter /></Guard>} />
       <Route path="/admin/reservations" element={<Guard roles={['ADMIN']}><AdminBookings /></Guard>} />
       <Route path="/admin/reservations/:id" element={<Guard roles={['ADMIN']}><AdminBookingDetail /></Guard>} />
       <Route path="/admin/vehicles/:id" element={<Guard roles={['ADMIN']}><AdminVehicleDetail /></Guard>} />
@@ -169,16 +212,25 @@ function AppRoutes() {
       <Route path="/admin/notifications" element={<Guard roles={['ADMIN']}><AdminNotifications /></Guard>} />
       <Route path="/admin/clients" element={<Guard roles={['ADMIN']}><AdminClients /></Guard>} />
       <Route path="/admin/clients/:id" element={<Guard roles={['ADMIN']}><AdminClientDetail /></Guard>} />
-      <Route path="/admin/drivers" element={<Guard roles={['ADMIN']}><DriverRecruitment /></Guard>} />
+      {/* <Route path="/admin/drivers" element={<Guard roles={['ADMIN']}><DriverRecruitment /></Guard>} /> — masqué : recrutement chauffeur désactivé */}
       <Route path="/admin/kyc" element={<Guard roles={['ADMIN']}><AdminKyc /></Guard>} />
       <Route path="/admin/finance" element={<Guard roles={['ADMIN']}><Finance /></Guard>} />
+      <Route path="/admin/profile" element={<Guard roles={['ADMIN']}><AdminProfile /></Guard>} />
       <Route path="/admin/inspections" element={<Guard roles={['ADMIN', 'CONTROLLER']}><VehicleInspection /></Guard>} />
       <Route path="/admin/users" element={<Guard roles={['ADMIN']}><ManageUsers /></Guard>} />
+      <Route path="/admin/controleurs" element={<Guard roles={['ADMIN']}><AdminControllers /></Guard>} />
       <Route path="/admin/catalog" element={<Guard roles={['ADMIN']}><CatalogManager /></Guard>} />
       <Route path="/admin/agents" element={<Guard roles={['ADMIN']}><AgentsManager /></Guard>} />
+      <Route path="/admin/agents/:id" element={<Guard roles={['ADMIN']}><AgentDetail /></Guard>} />
       <Route path="/admin/settings" element={<Guard roles={['ADMIN']}><AdminSettings /></Guard>} />
+      <Route path="/admin/newsletter" element={<Guard roles={['ADMIN']}><Newsletter /></Guard>} />
 
       <Route path="/controller/dashboard" element={<Guard roles={['ADMIN', 'CONTROLLER']}><ControllerDashboard /></Guard>} />
+      <Route path="/controller/inspections" element={<Guard roles={['ADMIN', 'CONTROLLER']}><ControllerInspections /></Guard>} />
+      <Route path="/controller/messages" element={<Guard roles={['ADMIN', 'CONTROLLER']}><ControllerMessages /></Guard>} />
+      <Route path="/controller/notifications" element={<Guard roles={['ADMIN', 'CONTROLLER']}><ControllerNotifications /></Guard>} />
+      <Route path="/controller/settings" element={<Guard roles={['ADMIN', 'CONTROLLER']}><Parametres role="controller" /></Guard>} />
+      <Route path="/controller/profile" element={<Guard roles={['ADMIN', 'CONTROLLER']}><ControllerProfile /></Guard>} />
 
       {/* Pages communes à tous les rôles connectés */}
       <Route path="/owner/profile" element={<Guard roles={['OWNER']}><OP /></Guard>} />
@@ -190,13 +242,34 @@ function AppRoutes() {
       <Route path="/messages" element={<Guard roles={['CLIENT', 'DRIVER']}><D7 /></Guard>} />
       <Route path="/notifications" element={<Guard roles={['CLIENT', 'DRIVER']}><D8 /></Guard>} />
 
+      <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribe />} />
+      {LEGACY_ROUTES.map(([from, to]) => <Route key={from} path={from} element={<Alias to={to} />} />)}
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }
 
+// Liens avec ancre (/aide#contact, /terms#annulation…) : défilement vers la section après rendu.
+function ScrollToHash() {
+  const { pathname, hash } = useLocation();
+  React.useEffect(() => {
+    if (!hash) return undefined;
+    const id = setTimeout(() => {
+      try { document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' }); } catch { /* sélecteur invalide */ }
+    }, 200);
+    return () => clearTimeout(id);
+  }, [pathname, hash]);
+  return null;
+}
+
 function GlobalTranslate() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
+  React.useEffect(() => {
+    if (!hash) return undefined;
+    const timer = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 150);
+    return () => clearTimeout(timer);
+  }, [pathname, hash]);
   React.useEffect(() => {
     translateDom(document.body);
     const stop = observeDom(document.body);
@@ -217,6 +290,7 @@ export default function App() {
         <ConfirmProvider>
           <Router>
             <GlobalTranslate />
+            <ScrollToHash />
             <AppRoutes />
           </Router>
         </ConfirmProvider>
