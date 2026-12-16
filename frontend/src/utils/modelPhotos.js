@@ -46,7 +46,6 @@ export const MODEL_PHOTOS = {
   'land cruiser v8 vxr': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/2021_Toyota_Land_Cruiser_300_3.4_ZX_%28Colombia%29_front_view_04.png/330px-2021_Toyota_Land_Cruiser_300_3.4_ZX_%28Colombia%29_front_view_04.png',
   'levante': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Maserati_Levante_S_%2801%29.jpg/330px-Maserati_Levante_S_%2801%29.jpg',
   'logan': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Dacia_Logan_2023_Front_2_%28cropped%29.jpg/330px-Dacia_Logan_2023_Front_2_%28cropped%29.jpg',
-  'logan': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Dacia_Logan_2023_Front_2_%28cropped%29.jpg/330px-Dacia_Logan_2023_Front_2_%28cropped%29.jpg',
   'lx 570': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/2018_Lexus_LX_570_%28facelift%29%2C_front_3.24.23.jpg/330px-2018_Lexus_LX_570_%28facelift%29%2C_front_3.24.23.jpg',
   'micra': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/2015_Nissan_Micra_SR_in_Brilliant_Silver%2C_front_right%2C_2024-10-11.jpg/330px-2015_Nissan_Micra_SR_in_Brilliant_Silver%2C_front_right%2C_2024-10-11.jpg',
   'navara': 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/2021_Nissan_Navara_facelift_%28cropped%29.jpg/330px-2021_Nissan_Navara_facelift_%28cropped%29.jpg',
