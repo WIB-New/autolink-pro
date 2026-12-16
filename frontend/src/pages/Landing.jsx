@@ -3,7 +3,6 @@ import {
   PublicNavbar, Hero, Standings, Fleet, Formules, Steps,
   Why, StatsBand, Testimonials, PartnerCta, DriverCta, Faq, Footer,
 } from '../components/landing';
-import PromoPopup from '../components/PromoPopup';
 
 /* Page d'accueil — composition des sections réutilisables
    (src/components/landing/). Chaque section gère sa propre navigation. */
@@ -33,7 +32,6 @@ export default function Landing() {
       <DriverCta />
       <Faq />
       <Footer />
-      <PromoPopup />
     </div>
   );
 }

@@ -56,7 +56,7 @@ export default function Hero() {
             week-end en famille, roulez l'esprit tranquille, avec une équipe à votre écoute à toute heure.
           </p>
           <div className="flex flex-wrap items-center gap-3 lg:gap-6 text-xs lg:text-sm text-slate-200">
-            {['Chauffeurs certifiés', 'Assurance incluse'].map(t => (
+            {['Chauffeurs certifiés', 'Assurance incluse','paiement diversifié'].map(t => (
               <span key={t} className="flex items-center gap-1.5 lg:gap-2">
                 <CheckCircle size={14} className="text-teal-400" />
                 {t}
