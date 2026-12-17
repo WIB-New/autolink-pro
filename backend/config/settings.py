@@ -173,3 +173,8 @@ DEFAULT_FROM_EMAIL = config(
 # marquées provider_status=SANDBOX). Mettre PAYMENTS_SANDBOX=false pour
 # désactiver — ignoré dès que les vrais providers sont configurés.
 PAYMENTS_SANDBOX = config('PAYMENTS_SANDBOX', default=True, cast=bool)
+
+# Chauffeurs AutoLink ('internal') : désactivés — les véhicules sont loués
+# avec le chauffeur du propriétaire. INTERNAL_DRIVERS_ENABLED=true réactive
+# l'assignation automatique d'un chauffeur plateforme à la réservation.
+INTERNAL_DRIVERS_ENABLED = config('INTERNAL_DRIVERS_ENABLED', default=False, cast=bool)
