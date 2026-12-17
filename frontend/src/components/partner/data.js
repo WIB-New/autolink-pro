@@ -8,7 +8,7 @@ export const BENEFITS = [
   { icon: Wallet,           title: 'Revenu jusqu\'à 900 000 FCFA/mois', desc: 'Un véhicule Premium bien placé génère en moyenne 15 à 20 jours de location par mois à Douala.' },
   { icon: ShieldCheck,      title: 'Protection assurance tous risques', desc: 'Chaque location est couverte par notre assurance partenaire — votre véhicule est protégé, pas vous.' },
   { icon: LayoutDashboard,  title: 'Tableau de bord 24/7',              desc: 'Suivez vos locations, revenus et l\'état de votre véhicule en temps réel depuis votre espace.' },
-  { icon: ClipboardCheck,   title: 'Zéro charge administrative',        desc: 'Contrats, états des lieux, paiements, cautions : nous gérons tout, vous encaissez.' },
+  { icon: ClipboardCheck,   title: 'Zéro charge administrative',        desc: 'Contrats, états des lieux, chauffeurs et paiements : nous gérons tout, vous encaissez.' },
 ];
 
 /* ── Simulateur de revenus ───────────────────────────── */
@@ -28,7 +28,7 @@ export const PARTNER_STEPS = [
 
 /* ── Éligibilité + commission ────────────────────────── */
 export const ELIGIBILITY = [
-  { ok: true,  text: 'Véhicule de moins de 12 ans ou 150 000 km' },
+  { ok: true,  text: 'Véhicule récent — moins de 10 ans et en excellent état' },
   { ok: true,  text: 'Carte grise et assurance à jour' },
   { ok: true,  text: 'Visite technique valide de moins de 6 mois' },
   { ok: true,  text: 'Climatisation et équipements de sécurité fonctionnels' },
@@ -46,7 +46,7 @@ export const COMMISSION_POINTS = [
 export const FAQS_OWNER = [
   {
     q: 'Que se passe-t-il en cas d\'accident pendant une location ?',
-    a: 'Chaque location est couverte par notre assurance tous risques. La caution du locataire couvre la franchise. Un gestionnaire dédié suit le dossier jusqu\'à réparation complète.',
+    a: 'Chaque location est couverte par notre assurance tous risques et conduite par un chauffeur professionnel. Un gestionnaire dédié suit le dossier jusqu\'à réparation complète.',
   },
   {
     q: 'Qu\'est-ce qui change si mon véhicule a un conducteur dédié ?',

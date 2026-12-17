@@ -15,7 +15,7 @@ export const STEPS_5 = [
   {
     num: '02', icon: CreditCard,
     title: 'Payez en toute sécurité',
-    desc: 'Réglez par MTN Mobile Money, Orange Money ou carte bancaire. Vos fonds sont conservés sur un compte séquestre AutoLink Pro jusqu’à la prise en charge du véhicule.',
+    desc: 'Réglez avec le mode de paiement de votre choix — Mobile Money, carte bancaire, espèces ou virement. Vos fonds sont conservés en toute sécurité par la plateforme jusqu’à la prise en charge du véhicule.',
     mock: { tag: 'Paiement sécurisé', lines: ['Location 5 jours — Classe C', 'Total : 125 000 FCFA'], btn: 'Confirmer le paiement' },
   },
   {
@@ -32,9 +32,9 @@ export const STEPS_5 = [
   },
   {
     num: '05', icon: ShieldCheck,
-    title: 'Restitution & caution débloquée',
-    desc: 'À la fin de la location, l’état de sortie est comparé à l’état d’entrée. Si tout est conforme, votre caution est débloquée immédiatement — sans discussion.',
-    mock: { tag: 'Fin de location', lines: ['État conforme — aucune retenue', 'Caution reversée : +150 000 FCFA'], btn: 'Voir le détail' },
+    title: 'Restitution en toute sérénité',
+    desc: 'À la fin de la location, l’état de sortie est comparé à l’état d’entrée. Si tout est conforme, la location est clôturée immédiatement — sans discussion.',
+    mock: { tag: 'Fin de location', lines: ['État conforme — location clôturée', 'Reçu disponible dans votre espace'], btn: 'Voir le détail' },
   },
 ];
 
@@ -42,11 +42,14 @@ export const STEPS_5 = [
 export const WALLET_FEATURES = [
   { icon: Wallet,       title: 'Dépôt instantané',             desc: 'Alimentez votre portefeuille par Mobile Money en quelques secondes.' },
   { icon: Zap,          title: 'Paiement en 1 clic',           desc: 'Réglez vos locations sans ressaisir vos informations à chaque fois.' },
-  { icon: ShieldCheck,  title: 'Caution automatique',          desc: 'La caution est bloquée puis libérée automatiquement, sans intervention.' },
+  { icon: ShieldCheck,  title: 'Fonds protégés',              desc: 'Chaque paiement est tracé et sécurisé jusqu’à la fin de votre location.' },
   { icon: Timer,        title: 'Remboursement ultra rapide',   desc: 'Annulation ou fin de location : vos fonds repartent sous 24 h.' },
 ];
 
-/* ── Caution sécurisée : avant / après ───────────────── */
+/* ── Caution sécurisée : avant / après ─────────────────
+   Section conservée mais non affichée (locations avec chauffeur :
+   pas de caution demandée). Réactiver si une formule sans chauffeur
+   voit le jour. */
 export const CAUTION_RISKS = [
   'Caution en espèces jamais restituée intégralement',
   'Retenues abusives justifiées après coup',

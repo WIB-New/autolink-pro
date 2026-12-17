@@ -12,7 +12,7 @@ export default function Standings() {
         <div className="flex items-end justify-between mb-10">
           <Reveal>
             <h2 className="text-2xl md:text-4xl font-black text-slate-700 mb-3">
-              Une gamme pour chaque occasion
+              Une gamme pour chaque événement
             </h2>
             <p className="text-slate-500 max-w-xl">
               De la citadine agile au véhicule de prestige, quatre catégories

@@ -70,14 +70,14 @@ export const FORMULES = [
 export const ETAPES = [
   { icon: Search,     title: 'Recherchez',   desc: 'Dates, lieux de départ et de retour : comparez en un clin d\'œil les véhicules vérifiés disponibles près de chez vous.' },
   { icon: Car,        title: 'Choisissez',   desc: 'Citadine, berline, SUV ou prestige : sélectionnez le véhicule et la formule qui correspondent à votre besoin et à votre budget.' },
-  { icon: CreditCard, title: 'Réservez',     desc: 'Confirmez en ligne et payez en toute sécurité par MTN Mobile Money, Orange Money ou carte bancaire.' },
+  { icon: CreditCard, title: 'Réservez',     desc: 'Confirmez en ligne en 2 minutes et payez avec le mode qui vous arrange : Mobile Money, carte bancaire, espèces ou virement.' },
   { icon: Route,      title: 'Laissez-vous conduire', desc: 'Votre chauffeur certifié vous prend en charge à l\'heure et au lieu convenus — vous n\'avez plus qu\'à profiter du trajet.' },
 ];
 
 export const AVANTAGES = [
   { icon: ShieldCheck, title: 'Véhicules inspectés',      desc: 'Chaque véhicule franchit une inspection technique complète avant d\'entrer dans notre catalogue — vous ne montez que dans des voitures fiables.' },
   { icon: BadgeCheck,  title: 'Chauffeurs certifiés',     desc: 'Professionnels formés, contrôlés et notés après chaque course. La discrétion et la courtoisie font partie du service.' },
-  { icon: CreditCard,  title: 'Paiement 100 % sécurisé',  desc: 'Mobile Money, Orange Money ou carte bancaire : vos fonds sont conservés par la plateforme jusqu\'à la bonne fin du trajet.' },
+  { icon: CreditCard,  title: 'Modes de paiement flexibles', desc: 'Mobile Money, carte bancaire, espèces, chèque ou virement : payez comme vous voulez — vos fonds sont sécurisés jusqu\'à la fin du trajet.' },
   { icon: Wallet,      title: 'Tarifs transparents',      desc: 'Le prix affiché est le prix payé : chauffeur, carburant urbain et assurance compris. Aucun frais caché, aucune surprise.' },
   { icon: Headphones,  title: 'Assistance 24/7',          desc: 'Une équipe locale joignable jour et nuit, avant, pendant et après votre location — en français comme en anglais.' },
   { icon: Timer,       title: 'Flexibilité totale',       desc: 'De 3 heures à plusieurs semaines : nos formules s\'adaptent à votre agenda, pas l\'inverse.' },
@@ -107,7 +107,7 @@ export const FAQS = [
   },
   {
     q: 'Quels moyens de paiement acceptez-vous ?',
-    a: 'Nous acceptons MTN Mobile Money, Orange Money et les cartes bancaires. Votre paiement est sécurisé : les fonds sont conservés par la plateforme et ne sont reversés qu\'après la bonne fin de votre trajet.',
+    a: 'Nos modes de paiement sont flexibles : MTN Mobile Money, Orange Money, carte bancaire, espèces, chèque ou virement. Votre paiement est sécurisé : les fonds sont conservés par la plateforme et ne sont reversés qu\'après la bonne fin de votre trajet.',
   },
   {
     q: 'Toutes les locations incluent-elles un chauffeur ?',

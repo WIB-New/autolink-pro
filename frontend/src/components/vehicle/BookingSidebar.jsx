@@ -111,10 +111,12 @@ export default function BookingSidebar({ vehicle: v }) {
           <span>Total TTC</span>
           <span className="text-teal-600">{total.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} FCFA</span>
         </div>
-        <div className="flex justify-between text-[11px] text-amber-700">
-          <span>Caution (pré-autorisation, non débitée)</span>
-          <span className="font-bold">{deposit.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
-        </div>
+        {deposit > 0 && (
+          <div className="flex justify-between text-[11px] text-amber-700">
+            <span>Caution (pré-autorisation, non débitée)</span>
+            <span className="font-bold">{deposit.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
+          </div>
+        )}
       </div>
 
       <button onClick={() => reserve(v)} disabled={!v.available}
@@ -128,7 +130,7 @@ export default function BookingSidebar({ vehicle: v }) {
 
       <p className="text-[11px] text-slate-400 text-center mt-3 leading-relaxed">
         Annulation gratuite jusqu'à 24h avant le départ.
-        Paiement MTN MoMo, Orange Money ou carte.
+        Modes de paiement flexibles : Mobile Money, carte, espèces ou virement.
       </p>
 
       {/* Favoris + partage */}

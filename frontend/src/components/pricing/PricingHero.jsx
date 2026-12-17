@@ -18,8 +18,8 @@ export default function PricingHero() {
             Vous ne payez que ce que vous voyez — jamais de frais cachés.
           </p>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 font-medium">
-            <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-teal-600" /> Paiement Mobile Money &amp; carte sécurisés</span>
-            <span className="flex items-center gap-1.5"><BadgeCheck size={14} className="text-teal-600" /> Caution simplement pré-autorisée</span>
+            <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-teal-600" /> Modes de paiement flexibles</span>
+            <span className="flex items-center gap-1.5"><BadgeCheck size={14} className="text-teal-600" /> Prix affiché = prix payé</span>
           </div>
         </div>
 

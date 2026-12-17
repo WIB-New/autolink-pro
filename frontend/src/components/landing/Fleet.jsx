@@ -38,12 +38,15 @@ export default function Fleet() {
     <section id="vehicules" className="py-20 bg-slate-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center mb-12">
-          <h2 className="text-2xl md:text-4xl font-black text-slate-700 mb-3">
+          {/* <h2 className="text-2xl md:text-4xl font-black text-slate-700 mb-3">
             Véhicules prêts à partir
+          </h2> */}
+          <h2 className="text-2xl md:text-4xl font-black text-slate-700 mb-3">
+            Nos véhicules disponibles
           </h2>
           <p className="text-slate-500 max-w-2xl mx-auto">
-            Une sélection actualisée de véhicules inspectés, assurés
-            et disponibles dès aujourd'hui dans votre ville.
+            Une sélection de véhicules fiables, inspectés et assurés,
+            disponibles dès aujourd'hui dans votre ville — avec chauffeur professionnel.
           </p>
         </Reveal>
 
