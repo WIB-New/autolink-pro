@@ -214,7 +214,22 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
             <p className="flex justify-between gap-2"><span>Location ({fmt(quote.daily_rate)} F × {quote.days} j)</span><strong>{fmt(quote.rental_amount)} FCFA</strong></p>
             {Number(quote.driver_fee) > 0 && <p className="flex justify-between gap-2"><span>Chauffeur AutoLink ({quote.days} j)</span><strong>{fmt(quote.driver_fee)} FCFA</strong></p>}
             {Number(quote.delivery_fee) > 0 && <p className="flex justify-between gap-2"><span>Livraison du véhicule</span><strong>{fmt(quote.delivery_fee)} FCFA</strong></p>}
-            {Number(quote.intercity_fee) > 0 && <p className="flex justify-between gap-2"><span>Frais intervilles</span><strong>{fmt(quote.intercity_fee)} FCFA</strong></p>}
+            {Number(quote.intercity_fee) > 0 && (() => {
+              const d = quote.intercity_details || {};
+              const route = `${d.dropoff_city || 'ville de restitution'} → ${d.pickup_city || 'ville de départ'}`;
+              return (
+                <div className="rounded-lg bg-surface-container-low p-3 space-y-1.5">
+                  <p className="flex justify-between gap-2"><span className="font-bold">Frais intervilles</span><strong>{fmt(quote.intercity_fee)} FCFA</strong></p>
+                  <p className="text-[11px] text-on-surface-variant leading-snug">
+                    Restitution à {d.dropoff_city || 'une autre ville'} : ces frais couvrent le retour du véhicule à {d.pickup_city || 'la ville de départ'}.
+                  </p>
+                  {Number(quote.intercity_distance_km) > 0 && <p className="flex justify-between gap-2 text-[11px] text-on-surface-variant"><span>Trajet retour {route}</span><span>{fmt(quote.intercity_distance_km)} km</span></p>}
+                  {Number(quote.intercity_fuel_cost) > 0 && <p className="flex justify-between gap-2 text-[11px] text-on-surface-variant"><span>Carburant du retour</span><span>{fmt(quote.intercity_fuel_cost)} F</span></p>}
+                  {Number(quote.intercity_driver_cost) > 0 && <p className="flex justify-between gap-2 text-[11px] text-on-surface-variant"><span>Retour chauffeur{Number(quote.intercity_return_days) > 1 ? ` (${quote.intercity_return_days} j)` : ''}</span><span>{fmt(quote.intercity_driver_cost)} F</span></p>}
+                  {Number(quote.intercity_margin_amount) > 0 && <p className="flex justify-between gap-2 text-[11px] text-on-surface-variant"><span>Frais de service AutoLink</span><span>{fmt(quote.intercity_margin_amount)} F</span></p>}
+                </div>
+              );
+            })()}
             <p className="flex justify-between gap-2"><span>Assurance &amp; frais de service</span><strong className="text-primary">Inclus</strong></p>
             {/* Divider via bg container */}<div className="h-px bg-surface-container-high"/>
             {/* Subtotal */}<p className="flex justify-between gap-2 font-bold"><span>Total à débiter</span><span className="text-primary">{fmt(total)} FCFA</span></p>

@@ -498,6 +498,7 @@ class BookingViewSet(viewsets.ModelViewSet):
             'intercity_consumption_l_100km': str(booking.intercity_consumption_l_100km),
             'intercity_fuel_cost': str(booking.intercity_fuel_cost),
             'intercity_driver_cost': str(booking.intercity_driver_cost),
+            'intercity_return_days': booking.intercity_return_days,
             'intercity_margin_amount': str(booking.intercity_margin_amount),
             'intercity_fee': str(booking.intercity_fee),
             'intercity_details': booking.intercity_details,

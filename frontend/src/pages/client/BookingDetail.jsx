@@ -263,7 +263,12 @@ export default function BookingDetail() {
               <dl className="flex flex-col gap-2 font-body-md text-body-md">
                 <div className="flex justify-between"><dt>{t('{{rate}} FCFA × {{days}} j', { rate: formatNumber(booking.daily_rate), days: booking.days })}</dt><dd>{formatNumber(gross)} FCFA</dd></div>
                 {Number(booking.discount_percent) > 0 && <div className="flex justify-between text-primary"><dt>{t('Remise longue durée ({{p}} %)', { p: booking.discount_percent })}</dt><dd>−{formatNumber(gross - subtotal)} FCFA</dd></div>}
-                {Number(booking.intercity_fee) > 0 && <div className="flex justify-between"><dt>{t('Frais intervilles ({{distance}} km)', { distance: formatNumber(booking.intercity_distance_km) })}</dt><dd>{formatNumber(booking.intercity_fee)} FCFA</dd></div>}
+                {Number(booking.intercity_fee) > 0 && (
+                  <div className="flex flex-col gap-0.5">
+                    <div className="flex justify-between"><dt>{t('Frais intervilles — retour du véhicule ({{distance}} km)', { distance: formatNumber(booking.intercity_distance_km) })}</dt><dd>{formatNumber(booking.intercity_fee)} FCFA</dd></div>
+                    <p className="text-[11px] text-on-surface-variant">{t('Couvre le retour du véhicule à la ville de départ : carburant, chauffeur, frais de service.')}</p>
+                  </div>
+                )}
                 <div className="flex justify-between pt-2 border-t border-outline-variant/40 font-label-lg text-label-lg"><dt>{t('Montant de la location')}</dt><dd>{formatNumber(subtotal)} FCFA</dd></div>
                 {isOwnerView && <div className="flex justify-between text-on-surface-variant"><dt>{t('Commission AutoLink')}</dt><dd>−{formatNumber(booking.commission_amount)} FCFA</dd></div>}
                 {isOwnerView && <div className="flex justify-between font-headline-sm text-headline-sm text-primary"><dt>{t('Net propriétaire')}</dt><dd>{formatNumber(booking.owner_amount)} FCFA</dd></div>}

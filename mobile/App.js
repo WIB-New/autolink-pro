@@ -1910,12 +1910,15 @@ function BookingModal({ vehicle, onClose, onDone }) {
                   ))}
                   <View style={{ flexDirection:'row', justifyContent:'space-between', marginBottom:5 }}>
                     <Text style={{ color:C.muted, fontSize:12 }}>Location</Text>
-                    <Text style={{ color:C.text, fontSize:12, fontWeight:'600' }}>{fmtNum(price)}</Text>
+                    <Text style={{ color:C.text, fontSize:12, fontWeight:'600' }}>{fmtNum(Number(quotation?.rental_amount ?? price))}</Text>
                   </View>
-                  {Number(quotation?.intercity_fee || 0)>0 && <View style={{ flexDirection:'row', justifyContent:'space-between', marginBottom:5 }}>
-                    <Text style={{ color:'#B45309', fontSize:12 }}>Frais intervilles</Text>
-                    <Text style={{ color:'#B45309', fontSize:12, fontWeight:'600' }}>+{fmtNum(quotation.intercity_fee)}</Text>
-                  </View>}
+                  {Number(quotation?.intercity_fee || 0)>0 && <>
+                    <View style={{ flexDirection:'row', justifyContent:'space-between', marginBottom:2 }}>
+                      <Text style={{ color:'#B45309', fontSize:12 }}>Frais intervilles</Text>
+                      <Text style={{ color:'#B45309', fontSize:12, fontWeight:'600' }}>+{fmtNum(quotation.intercity_fee)}</Text>
+                    </View>
+                    <Text style={{ color:C.muted, fontSize:10, marginBottom:5 }}>Retour du véhicule {quotation?.intercity_details?.dropoff_city ? `de ${quotation.intercity_details.dropoff_city} ` : ''}à la ville de départ ({fmtNum(quotation?.intercity_distance_km)} km)</Text>
+                  </>}
                   <View style={{ borderTopWidth:1, borderTopColor:C.border, paddingTop:8, marginTop:4, flexDirection:'row', justifyContent:'space-between' }}>
                     <Text style={{ fontWeight:'800', color:C.text }}>Total a debiter</Text>
                     <Text style={{ fontWeight:'900', color:C.primary, fontSize:15 }}>{fmtNum(price+deposit)}</Text>

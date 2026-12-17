@@ -267,7 +267,7 @@ const HTML = `<div class="flex flex-col w-full">
 <!-- Ville de restitution -->
 <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
 <label class="font-headline-md text-headline-md text-on-surface" for="dropoff-city">Ville de restitution</label>
-<p class="font-body-sm text-body-sm text-on-surface-variant">Choisir une autre ville ajoute des frais intervilles calculés sur la réservation.</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Choisir une autre ville ajoute des frais intervilles : ils couvrent le retour du véhicule à la ville de départ (carburant, chauffeur de retour, marge AutoLink).</p>
 <select class="w-full rounded-lg bg-surface-container-low text-on-surface p-space-md" id="dropoff-city"><option value="__CURRENT_CITY__">__CURRENT_CITY__</option></select>
 </div>
 <!-- Note to Host / Agence Instructions Textarea -->

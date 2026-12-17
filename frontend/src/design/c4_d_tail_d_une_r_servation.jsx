@@ -529,7 +529,7 @@ export default function C4DetailReservation() {
     const beforeStart = nowTs < startTs;
     const depPct = Math.round(Number(b.deposit_refund_percent ?? 90));
     const remainingDays = Math.max(0, Math.round((endTs - nowTs) / 864e5));
-    const dailyPart = (Number(b.subtotal || 0) - Number(b.delivery_fee || 0)) / days;
+    const dailyPart = (Number(b.subtotal || 0) - Number(b.delivery_fee || 0) - Number(b.intercity_fee || 0)) / days;
     const refundRes = beforeStart ? Number(b.subtotal || 0) : dailyPart * remainingDays;
     const refundDep = beforeStart ? Number(b.deposit_amount || 0) * depPct / 100 : Number(b.deposit_amount || 0);
     const resPct = beforeStart ? 100 : Math.round(100 * remainingDays / days);
@@ -553,7 +553,7 @@ export default function C4DetailReservation() {
       .replace(/data-alt="[^"]*" src="[^"]+">/, b.vehicle_image ? `src="${esc(b.vehicle_image)}">` : (m) => m)
       .replace('MAT-LT-4921-CM • Châssis vérifié CEMAC', `${esc(b.vehicle_plate || '')} • ${esc(b.vehicle_city || '')}`)
       .replace('55 000 FCFA<span', `${fmt(b.daily_rate)} FCFA<span`)
-      .replace(/55 000 FCFA/g, `${fmt(Number(b.subtotal || 0) - Number(b.driver_fee || 0) - Number(b.delivery_fee || 0))} FCFA`)
+      .replace(/55 000 FCFA/g, `${fmt(Number(b.subtotal || 0) - Number(b.driver_fee || 0) - Number(b.delivery_fee || 0) - Number(b.intercity_fee || 0))} FCFA`)
       .replace('73 500 FCFA (100%)', `${fmt(refundRes)} FCFA (${resPct}%)`)
       .replace(/73 500 FCFA/g, `${fmt(b.subtotal)} FCFA`)
       .replace(/150 000 FCFA/g, `${fmt(b.deposit_amount)} FCFA`)
@@ -617,10 +617,17 @@ ${drvName ? `<div class="flex items-center justify-between mt-1"><span class="fo
     // Lignes financières : montants réels ou masquage
     const drvFee = Number(b.driver_fee || 0);
     const delFee = Number(b.delivery_fee || 0);
+    const icFee = Number(b.intercity_fee || 0);
     if (drvFee > 0) h = h.replace('10 000 FCFA', `${fmt(drvFee)} FCFA`);
     else h = h.replace(/<div class="flex items-center justify-between text-on-surface-variant">\s*<span class="flex items-center gap-1\.5">\s*<span class="">Chauffeur AutoLink[\s\S]*?<\/div>\n/, '');
     if (delFee > 0) h = h.replace('5 000 FCFA', `${fmt(delFee)} FCFA`);
     else h = h.replace(/<div class="flex items-center justify-between text-on-surface-variant">\s*<span class="">Livraison du véhicule<\/span>[\s\S]*?<\/div>\n/, '');
+    // Frais intervilles : insérer une ligne avant « Frais de service & Assurance »
+    if (icFee > 0) {
+      const icDist = Number(b.intercity_distance_km || 0);
+      h = h.replace('<div class="flex items-center justify-between text-on-surface-variant">\n<span class="">Frais de service & Assurance tous risques</span>',
+        `<div class="flex items-center justify-between text-on-surface-variant">\n<span class="">Frais intervilles — retour du véhicule${icDist > 0 ? ` (${fmt(icDist)} km)` : ''}</span>\n<span class="font-semibold text-on-surface">${fmt(icFee)} FCFA</span>\n</div>\n<div class="flex items-center justify-between text-on-surface-variant">\n<span class="">Frais de service & Assurance tous risques</span>`);
+    }
     // Chauffeur : masquer les boutons d'appel si aucun chauffeur
     if (!drvName) {
       h = h.replace(/<a aria-label="Appeler le chauffeur"[\s\S]*?<\/a>/, '')
