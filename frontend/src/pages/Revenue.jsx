@@ -96,7 +96,9 @@ export default function Revenue() {
   const exportCsv = () => {
     const header = isOwner ? ['Dossier', 'Début', 'Fin', 'Véhicule', 'Locataire', 'Brut', 'Commission', 'Net', 'Statut'] : ['Course', 'Date', 'Véhicule', 'Gain'];
     const data = filteredRows.map((r) => (isOwner
-      ? [`BK-${r.id}`, r.start_date, r.end_date, r.vehicle_name, r.client_name, r.subtotal, r.commission_amount, r.owner_amount, r.status]
+      ? [`BK-${r.id}`, r.start_date, r.end_date, r.vehicle_name, r.client_name,
+         Number(r.subtotal || 0) - Number(r.driver_fee || 0) - Number(r.delivery_fee || 0) - Number(r.intercity_fee || 0),
+         r.commission_amount, r.owner_amount, r.status]
       : [r.booking_reference, r.created_at, r.vehicle_name, r.amount]));
     const csv = [header, ...data].map((row) => row.map((c) => `"${String(c ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
     const url = URL.createObjectURL(new Blob([`\ufeff${csv}`], { type: 'text/csv;charset=utf-8' }));
@@ -228,7 +230,7 @@ export default function Revenue() {
             <table className="w-full min-w-[760px]">
               <thead className="table-head">
                 <tr>
-                  {(isOwner ? ['Date & dossier', 'Véhicule loué', 'Locataire', 'Montant brut', 'Commission', 'Gain net', 'Statut'] : ['Date & course', 'Véhicule', 'Gain']).map((h) => <th key={h} className="px-4 py-3">{t(h)}</th>)}
+                  {(isOwner ? ['Date & dossier', 'Véhicule loué', 'Locataire', 'Montant location', 'Commission', 'Gain net', 'Statut'] : ['Date & course', 'Véhicule', 'Gain']).map((h) => <th key={h} className="px-4 py-3">{t(h)}</th>)}
                 </tr>
               </thead>
               <tbody className="divide-y divide-outline-variant/20 dark:divide-slate-700">
@@ -237,7 +239,7 @@ export default function Revenue() {
                     <td className="px-4 py-3"><div className="font-label-md text-label-md text-on-surface dark:text-white">{formatDate(row.start_date)}</div><div className="font-mono text-[11px] text-on-surface-variant">BK-{String(row.id).padStart(4, '0')}</div></td>
                     <td className="px-4 py-3"><div className="font-label-md text-label-md text-on-surface dark:text-white">{row.vehicle_name}</div><div className="text-[11px] text-on-surface-variant">{row.vehicle_plate}</div></td>
                     <td className="px-4 py-3"><div className="font-label-md text-label-md text-on-surface dark:text-white">{row.client_name}</div><div className="text-[11px] text-on-surface-variant">{t('{{count}} jour(s)', { count: row.days })}</div></td>
-                    <td className="px-4 py-3 font-body-md text-body-md">{formatNumber(row.subtotal)} FCFA</td>
+                    <td className="px-4 py-3 font-body-md text-body-md">{formatNumber(Number(row.subtotal || 0) - Number(row.driver_fee || 0) - Number(row.delivery_fee || 0) - Number(row.intercity_fee || 0))} FCFA</td>
                     <td className="px-4 py-3 font-body-md text-body-md text-error">−{formatNumber(row.commission_amount)} FCFA</td>
                     <td className="px-4 py-3 font-headline-sm text-headline-sm text-primary">{formatNumber(row.owner_amount)}</td>
                     <td className="px-4 py-3"><span className={row.status === 'completed' ? 'badge-success' : 'badge-warning'}>{row.status === 'completed' ? t('Versé') : t('En séquestre')}</span></td>

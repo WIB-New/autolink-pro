@@ -232,6 +232,7 @@ export default function RentalRequests() {
                       <div className="overline">{t('Montant location')}</div>
                       <div className="font-label-lg text-label-lg text-on-surface dark:text-white">{formatNumber(booking.subtotal)} FCFA</div>
                       <div className="font-body-sm text-body-sm text-primary">{booking.payment_status === 'completed' ? t('Payée') : t('Paiement en attente')}</div>
+                      {Number(booking.intercity_fee) > 0 && <div className="text-[11px] text-on-surface-variant mt-1">{t('dont {{n}} F frais intervilles (AutoLink)', { n: formatNumber(booking.intercity_fee) })}</div>}
                       {Number(booking.deposit_amount) > 0 && <div className="text-[11px] text-on-surface-variant mt-1">{t('Caution historique : {{n}} F', { n: formatNumber(booking.deposit_amount) })}</div>}
                     </div>
                   </div>
