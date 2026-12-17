@@ -114,7 +114,7 @@ function DisputeResponse({ b, onDone }) {
 
 /* Panneau droit — dossier de la réservation, décomposition financière et
    seule action propriétaire autorisée par le backend : confirmer la restitution. */
-export default function RequestDetail({ b, onComplete, busy, onRefresh }) {
+export default function RequestDetail({ b, onComplete, onStart, busy, onRefresh }) {
   const commissionRate = useCommissionRate();
   if (!b) return (
     <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-8 text-center text-slate-400 text-sm sticky top-4">
@@ -185,6 +185,13 @@ export default function RequestDetail({ b, onComplete, busy, onRefresh }) {
       </div>
 
       {b.status === 'completed' && <RateClient key={b.id} b={b} onDone={onRefresh} />}
+
+      {b.status === 'confirmed' && started && (
+        <button onClick={() => onStart(b.id)} disabled={busy === b.id}
+          className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm py-3.5 rounded-xl transition-colors disabled:opacity-50">
+          <CheckCircle2 size={15} /> Véhicule remis au client — démarrer
+        </button>
+      )}
 
       {canComplete && (
         <button onClick={() => onComplete(b.id)} disabled={busy === b.id}

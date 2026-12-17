@@ -54,6 +54,15 @@ export default function OwnerRequests() {
     load();
   };
 
+  const start = async (id) => {
+    setBusy(id);
+    setError('');
+    try { await bookingsAPI.updateStatus(id, 'active'); }
+    catch (e) { setError(e.response?.data?.detail || 'Impossible de démarrer cette location.'); }
+    setBusy(null);
+    load();
+  };
+
   const visible = useMemo(() => {
     const t = TABS.find(x => x.id === tab);
     const q = search.trim().toLowerCase();
@@ -110,7 +119,7 @@ export default function OwnerRequests() {
               <RequestCard key={b.id} b={b} selected={selected?.id === b.id} onSelect={setSelected} />
             ))}
           </div>
-          <RequestDetail b={selected || visible[0]} onComplete={complete} busy={busy} onRefresh={load} />
+          <RequestDetail b={selected || visible[0]} onComplete={complete} onStart={start} busy={busy} onRefresh={load} />
         </div>
       </div>
     </OwnerLayout>

@@ -747,9 +747,14 @@ class BookingViewSet(viewsets.ModelViewSet):
             return
 
         if user.role == 'OWNER':
-            # Le propriétaire peut marquer sa voiture récupérée → fin de location
+            # Le propriétaire remet le véhicule (avec son chauffeur) → début,
+            # puis le marque récupéré → fin de location
             if booking.vehicle.owner_id != user.id:
                 raise PermissionDenied('Ce véhicule ne vous appartient pas.')
+            if new_status == 'active' and booking.status == 'confirmed':
+                serializer.save(status='active')
+                serializer.instance.sync_vehicle_status()
+                return
             if new_status == 'completed' and booking.status in ('confirmed', 'active'):
                 booking.finish()
                 serializer.instance = booking

@@ -184,8 +184,8 @@ class FullHappyPathTests(CircuitBase):
         booking.refresh_from_db()
         self.assertEqual(booking.owner_response, 'accepted')
 
-        # 7. L'admin démarre la location (le chauffeur du proprio n'a pas de compte)
-        self.client.force_authenticate(self.admin)
+        # 7. Le propriétaire remet le véhicule (avec son chauffeur) → démarre
+        self.client.force_authenticate(self.owner)
         act = self.client.patch(f'/api/bookings/{booking.pk}/', {'status': 'active'}, format='json')
         self.assertEqual(act.status_code, 200, act.data)
         booking.refresh_from_db()
