@@ -25,6 +25,8 @@ const initials = n => (n || 'C').split(' ').map(x => x[0]).join('').slice(0, 2).
 /* Carte réservation — uniquement des données réelles de l'API. */
 export default function RequestCard({ b, selected, onSelect }) {
   const st = STATUS[b.status] || STATUS.pending;
+  const differentCity = Boolean(b.dropoff_city)
+    && (b.dropoff_city || '').trim().toLowerCase() !== (b.pickup_city || '').trim().toLowerCase();
 
   return (
     <div onClick={() => onSelect?.(b)}
@@ -68,7 +70,7 @@ export default function RequestCard({ b, selected, onSelect }) {
       <div className="grid grid-cols-3 gap-3 mb-4">
         {[
           { label: 'Période', v1: fmtDate(b.start_date), v2: `→ ${fmtDate(b.end_date)} · ${b.days || '—'} j` },
-          { label: 'Restitution', v1: b.dropoff_address || 'Lieu de prise en charge', v2: '' },
+          { label: 'Restitution', v1: differentCity ? `→ ${b.dropoff_city}` : (b.dropoff_address || 'Lieu de prise en charge'), v2: '' },
           { label: 'Montant', v1: `${fmt(b.subtotal)} FCFA`, v2: Number(b.deposit_amount) > 0 ? `Caution historique ${fmt(b.deposit_amount)} F` : '' },
         ].map(c => (
           <div key={c.label} className="min-w-0">

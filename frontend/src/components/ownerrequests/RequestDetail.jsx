@@ -127,6 +127,12 @@ export default function RequestDetail({ b, onComplete, onStart, busy, onRefresh 
   const gross = Number(b.subtotal || 0);
   const commission = Number(b.commission_amount ?? gross - net);
   const ratePct = gross > 0 ? Math.round(commission / gross * 1000) / 10 : null;
+  const differentCity = Boolean(b.dropoff_city)
+    && (b.dropoff_city || '').trim().toLowerCase() !== (b.pickup_city || '').trim().toLowerCase();
+  const drvFee = Number(b.driver_fee || 0);
+  const delFee = Number(b.delivery_fee || 0);
+  const icFee = Number(b.intercity_fee || 0);
+  const rentalOnly = gross - drvFee - delFee - icFee;
   const started = new Date(b.start_date) <= new Date();
   const canComplete = ['confirmed', 'active'].includes(b.status) && started;
 
@@ -153,8 +159,11 @@ export default function RequestDetail({ b, onComplete, onStart, busy, onRefresh 
           : <span className="text-slate-400">Téléphone non renseigné</span>}</Row>
         {b.client_email && <Row icon={Mail}>{b.client_email}</Row>}
         <Row icon={MapPin}>
-          <strong>Départ :</strong> {b.pickup_address || 'non précisé'}<br />
-          <strong>Retour :</strong> {b.dropoff_address || 'identique au départ'}
+          <strong>Départ :</strong> {b.pickup_address || b.pickup_city || 'non précisé'}<br />
+          <strong>Retour :</strong> {differentCity
+            ? `${b.dropoff_city}${b.dropoff_address ? ` — ${b.dropoff_address}` : ''}`
+            : (b.dropoff_address || 'identique au départ')}
+          {differentCity && <><br /><span className="text-teal-600 font-bold">La voiture restera à {b.dropoff_city}</span></>}
         </Row>
         <Row icon={UserCheck}>
           {DRIVER_LABEL[b.driver_type] || DRIVER_LABEL.none}
@@ -183,11 +192,14 @@ export default function RequestDetail({ b, onComplete, onStart, busy, onRefresh 
       <div>
         <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Décomposition financière</span>
         <div className="mt-2.5 space-y-1.5 text-[11px]">
-          <div className="flex justify-between text-slate-600"><span>Location ({fmt(b.daily_rate)} FCFA × {b.days || '—'} j)</span><strong>{fmt(gross)} FCFA</strong></div>
+          <div className="flex justify-between text-slate-600"><span>Location ({fmt(b.daily_rate)} FCFA × {b.days || '—'} j)</span><strong>{fmt(rentalOnly)} FCFA</strong></div>
+          {drvFee > 0 && <div className="flex justify-between text-slate-600"><span>Chauffeur du propriétaire ({b.days || '—'} j)</span><strong>+ {fmt(drvFee)} FCFA</strong></div>}
+          {delFee > 0 && <div className="flex justify-between text-slate-600"><span>Livraison</span><strong>+ {fmt(delFee)} FCFA</strong></div>}
+          {icFee > 0 && <div className="flex justify-between text-slate-600"><span>Frais intervilles <span className="text-slate-400">(AutoLink)</span></span><strong>+ {fmt(icFee)} FCFA</strong></div>}
           {Number(b.discount_percent) > 0 && <div className="flex justify-between text-emerald-600"><span>Remise longue durée −{b.discount_percent} %</span><strong>incluse</strong></div>}
           <div className="flex justify-between text-slate-600"><span>Commission AutoLink ({ratePct !== null ? `${ratePct} %` : `${Math.round(commissionRate * 100)} %`})</span><strong className="text-red-500">− {fmt(commission)} FCFA</strong></div>
           <div className="flex justify-between pt-2 border-t border-slate-100 font-black text-slate-900 text-sm"><span>Net propriétaire</span><span className="text-teal-600">{fmt(net)} FCFA</span></div>
-          <p className="text-[10px] text-slate-400 pt-1">Versé sur votre solde à la clôture de la location.</p>
+          <p className="text-[10px] text-slate-400 pt-1">Location − commission + forfait chauffeur, versé sur votre solde à la clôture. Les frais intervilles restent chez AutoLink.</p>
         </div>
       </div>
 

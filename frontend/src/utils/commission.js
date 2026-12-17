@@ -8,6 +8,8 @@ export const DEFAULT_OWNER_SHARE = 1 - DEFAULT_COMMISSION_RATE;
 
 /* Part nette propriétaire — montant calculé par le backend en priorité ;
    ownerShare = 1 − taux (configuré ou effectif) pour les réservations
-   sans owner_amount. */
+   sans owner_amount. Le forfait chauffeur est reversé au propriétaire
+   quand le chauffeur est le sien (driver_type 'owner'). */
 export const ownerNet = (b, ownerShare = DEFAULT_OWNER_SHARE) =>
-  Number(b?.owner_amount ?? Number(b?.subtotal || 0) * ownerShare);
+  Number(b?.owner_amount ?? Number(b?.subtotal || 0) * ownerShare)
+  + (b?.driver_type === 'owner' ? Number(b?.driver_fee || 0) : 0);
