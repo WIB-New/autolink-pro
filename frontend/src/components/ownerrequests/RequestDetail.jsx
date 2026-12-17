@@ -172,6 +172,19 @@ export default function RequestDetail({ b, onComplete, onStart, busy, onRefresh 
         {b.notes && <Row icon={StickyNote}>{b.notes}</Row>}
       </div>
 
+      {differentCity && icFee > 0 && (
+        <div className="flex gap-2 bg-indigo-50 border border-indigo-100 rounded-xl p-3 text-[11px] text-indigo-700">
+          <MapPin size={14} className="shrink-0 mt-0.5" />
+          <div>
+            <strong>Restitution à {b.dropoff_city} — frais intervilles.</strong>{' '}
+            Le client paie {fmt(icFee)} FCFA à AutoLink pour couvrir le rapatriement
+            du véhicule vers {b.pickup_city || 'la ville de départ'} (carburant +
+            retour du chauffeur). Ces frais ne font pas partie de votre part :
+            vous touchez la location − commission + le forfait chauffeur.
+          </div>
+        </div>
+      )}
+
       {b.status === 'disputed' && (
         <>
           <div className="flex gap-2 bg-red-50 border border-red-100 rounded-xl p-3 text-[11px] text-red-700">
