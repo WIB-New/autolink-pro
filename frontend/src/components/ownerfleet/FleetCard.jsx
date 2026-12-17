@@ -168,7 +168,19 @@ export default function FleetCard({ v, activeBooking, onDelete, onReposition }) 
         {/* Specs + actions */}
         <div className="mt-4 flex items-end justify-between gap-4 flex-wrap">
           <div className="flex gap-6 sm:gap-8 flex-wrap">
-            <SpecCell label="Tarif journalier" value={<>{fmt(v.daily_rate)} <span className="text-[9px] text-slate-400">FCFA/j</span></>} sub="par jour" />
+            <SpecCell label="Tarif journalier"
+              value={<>
+                {v.promo_active && v.promo_price ? (
+                  <>
+                    <span className="text-slate-400 line-through text-[11px] mr-1">{fmt(v.daily_rate)}</span>
+                    <span className="text-rose-600">{fmt(v.promo_price)} <span className="text-[9px]">FCFA/j</span></span>
+                    <span className="ml-1 bg-rose-100 text-rose-600 text-[9px] font-black px-1.5 py-0.5 rounded">-{v.promo_percent} %</span>
+                  </>
+                ) : (
+                  <>{fmt(v.daily_rate)} <span className="text-[9px] text-slate-400">FCFA/j</span></>
+                )}
+              </>}
+              sub={v.promo_active && v.promo_price ? 'promotion active' : 'par jour'} />
             <SpecCell label="Locations" value={<>{v.total_bookings || 0} <span className="text-[9px] text-slate-400">réservations</span></>}
               sub={v.driver_available ? 'chauffeur disponible' : 'sans chauffeur'} />
             <SpecCell label="Revenus générés" value={<>{fmt(v.total_earned)} <span className="text-[9px] text-slate-400">FCFA</span></>} sub="cumulés" />

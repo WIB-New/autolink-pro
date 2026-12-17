@@ -180,8 +180,8 @@ export default function RequestDetail({ b, onComplete, onStart, busy, onRefresh 
             Le client paie {fmt(icFee)} FCFA de frais intervilles. La part
             rapatriement ({fmt(Number(b.intercity_fuel_cost || 0) + Number(b.intercity_driver_cost || 0))} F —
             carburant + retour de votre chauffeur vers {b.pickup_city || 'la ville de départ'})
-            vous est reversée à la clôture ; seule la marge ({fmt(b.intercity_margin_amount)} F)
-            reste chez AutoLink.
+            vous revient et est versée avec votre gain à la clôture ;
+            seule la marge ({fmt(b.intercity_margin_amount)} F) reste chez AutoLink.
           </div>
         </div>
       )}

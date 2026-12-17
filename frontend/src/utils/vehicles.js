@@ -23,7 +23,13 @@ export function vehicleImage(vehicle) {
 
 export const vehicleName = (vehicle) => [vehicle?.brand, vehicle?.model, vehicle?.year].filter(Boolean).join(' ');
 
-export const vehicleRate = (vehicle) => Number(vehicle?.daily_rate || vehicle?.computed_rate || 0);
+/* Tarif réellement facturé : promotionnel quand la promo est active. */
+export const vehicleRate = (vehicle) =>
+  Number((vehicle?.promo_active && vehicle?.promo_price) ? vehicle.promo_price
+    : (vehicle?.daily_rate || vehicle?.computed_rate || 0));
+
+/* Tarif normal (avant promotion) — pour l'affichage du prix barré. */
+export const vehicleBaseRate = (vehicle) => Number(vehicle?.daily_rate || vehicle?.computed_rate || 0);
 
 /** Chemin de réservation : le tunnel de réservation vit dans l'espace client. */
 export function reservePath(vehicleId, user, extra = '') {

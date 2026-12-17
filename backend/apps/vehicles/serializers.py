@@ -62,6 +62,7 @@ class VehicleSerializer(serializers.ModelSerializer):
     owner_phone = serializers.SerializerMethodField()
     price_min = serializers.ReadOnlyField()
     price_max = serializers.ReadOnlyField()
+    promo_percent = serializers.ReadOnlyField()
     tier_label = serializers.CharField(source='get_tier_display', read_only=True)
 
     class Meta:
@@ -125,6 +126,15 @@ class VehicleSerializer(serializers.ModelSerializer):
                         'daily_rate': (f'Le tarif doit rester entre {lo} et {hi} FCFA/jour '
                                        f'(±{margin:.0%} du tarif indicatif {int(indicative)} F).')
                     })
+        promo = attrs.get('promo_price')
+        active = attrs.get('promo_active', getattr(self.instance, 'promo_active', False))
+        if promo is not None:
+            if float(promo) <= 0:
+                raise serializers.ValidationError({'promo_price': 'Tarif promotionnel invalide.'})
+            rate = float(attrs.get('daily_rate', getattr(self.instance, 'daily_rate', 0) or 0))
+            if active and rate and float(promo) >= rate:
+                raise serializers.ValidationError({
+                    'promo_price': 'Le tarif promotionnel doit être inférieur au tarif normal.'})
         return attrs
 
     def update(self, instance, validated_data):

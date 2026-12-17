@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from './Icon';
 import { formatNumber, uiText, vehicleLabel } from '../i18n';
-import { TIER_BADGES, vehicleImage, vehicleName, vehicleRate } from '../utils/vehicles';
+import { TIER_BADGES, vehicleBaseRate, vehicleImage, vehicleName, vehicleRate } from '../utils/vehicles';
 import { getVehicleImage } from '../utils/carImages';
 
 const t = (text, options) => uiText('components.VehicleCard', text, options);
@@ -25,9 +25,15 @@ export default function VehicleCard({ vehicle, onReserve, favorite, onToggleFavo
           {score > 0 && <span className="flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-lowest/90 text-primary font-label-sm text-label-sm"><Icon name="verified" size={14} />{t('Inspecté {{score}}/10', { score: (score / 10).toFixed(1) })}</span>}
         </span>
         {blocked && <span className="absolute top-3 left-3 mt-12 px-2 py-1 rounded bg-error text-on-error font-label-sm text-label-sm">{t('Indisponible')}</span>}
-        <span className="absolute bottom-3 right-3 px-2 py-1 rounded-lg bg-surface-container-lowest/95 font-label-md text-label-md text-on-surface">
+        <span className="absolute bottom-3 right-3 px-2 py-1 rounded-lg bg-surface-container-lowest/95 font-label-md text-label-md text-on-surface flex items-center gap-1.5">
+          {vehicle.promo_percent > 0 && <span className="text-[10px] font-bold text-error line-through">{formatNumber(vehicleBaseRate(vehicle))}</span>}
           {formatNumber(vehicleRate(vehicle))} <span className="text-[10px]">FCFA/j</span>
         </span>
+        {vehicle.promo_percent > 0 && (
+          <span className="absolute bottom-3 left-3 px-2 py-1 rounded-lg bg-rose-600 text-white font-label-sm text-label-sm">
+            -{vehicle.promo_percent} %
+          </span>
+        )}
       </Link>
       <div className="p-4 flex flex-col gap-3 flex-1">
         <div className="flex items-center justify-between gap-2 font-body-sm text-body-sm text-on-surface-variant dark:text-slate-400">
@@ -56,6 +62,9 @@ export default function VehicleCard({ vehicle, onReserve, favorite, onToggleFavo
         <div className="mt-auto flex items-end justify-between gap-2 pt-1">
           <div>
             <div className="font-body-sm text-body-sm text-on-surface-variant">{t('Total pour 24h')}</div>
+            {vehicle.promo_percent > 0 && (
+              <div className="font-label-sm text-label-sm text-on-surface-variant line-through">{formatNumber(vehicleBaseRate(vehicle))} FCFA</div>
+            )}
             <div className="font-headline-md text-headline-md text-primary">{formatNumber(vehicleRate(vehicle))} <span className="font-label-sm text-label-sm">FCFA</span></div>
           </div>
           {blocked

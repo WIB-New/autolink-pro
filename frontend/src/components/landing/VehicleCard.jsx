@@ -21,6 +21,11 @@ export default function VehicleCard({ v }) {
         <span className="absolute top-3 right-3 bg-teal-600 text-white text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm flex items-center gap-1">
           <span className="w-1.5 h-1.5 bg-white rounded-full" /> Disponible
         </span>
+        {v.promoPercent > 0 && (
+          <span className="absolute bottom-3 left-3 bg-rose-600 text-white text-[11px] font-black px-2.5 py-1 rounded-full shadow-sm">
+            -{v.promoPercent} %
+          </span>
+        )}
       </Link>
       <div className="p-4">
         <div className="flex items-center justify-between mb-2">
@@ -37,6 +42,11 @@ export default function VehicleCard({ v }) {
         </div>
         <div className="flex items-center justify-between pt-3 border-t border-slate-50">
           <div>
+            {v.oldPrice > 0 && (
+              <span className="block text-[11px] text-slate-400 line-through">
+                {v.oldPrice.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} FCFA
+              </span>
+            )}
             <span className="font-black text-teal-700 text-sm">{v.price.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} FCFA</span>
             <span className="text-slate-400 text-xs">/jour</span>
           </div>

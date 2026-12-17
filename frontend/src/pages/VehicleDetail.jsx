@@ -10,6 +10,7 @@ import { CATALOG_VEHICLES, getVehicleImage } from '../utils/carImages';
 import { mediaUrl, vehicleCover } from '../utils/media';
 import { normalizeVehicle } from '../utils/vehicleMeta';
 import { vehiclesAPI } from '../services/api';
+import { vehicleRate } from '../utils/vehicles';
 
 /* Mappe un véhicule API vers la fiche */
 const mapApiVehicle = (v) => normalizeVehicle({
@@ -19,7 +20,9 @@ const mapApiVehicle = (v) => normalizeVehicle({
   tier: v.tier || 'standard',
   image: vehicleCover(v) || v.image_url || getVehicleImage(v.category),
   gallery: (v.photos || []).map(p => mediaUrl(p.image)),
-  price: Number(v.daily_rate || v.computed_rate) || 25000,
+  price: vehicleRate(v) || 25000,
+  oldPrice: (v.promo_active && v.promo_price) ? Number(v.daily_rate || v.computed_rate) : null,
+  promoPercent: v.promo_percent || 0,
   kmIncluded: v.km_included_per_day || 200,
   kmRate: v.extra_km_rate || 150,
 

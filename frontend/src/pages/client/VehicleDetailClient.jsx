@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
 import Icon from '../../components/Icon';
-import { vehicleImage, vehicleName, vehicleRate } from '../../utils/vehicles';
+import { vehicleBaseRate, vehicleImage, vehicleName, vehicleRate } from '../../utils/vehicles';
 import { formatNumber, uiText, vehicleLabel } from '../../i18n';
 
 const t = (text, options) => uiText('pages.client.VehicleDetailClient', text, options);
@@ -123,6 +123,12 @@ export default function VehicleDetailClient() {
             </div>
 
             <div className="p-4 rounded-xl bg-surface-container-low dark:bg-slate-900">
+              {vehicle.promo_percent > 0 && (
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="bg-rose-100 text-rose-600 font-label-sm text-label-sm px-2 py-0.5 rounded-md">-{vehicle.promo_percent} %</span>
+                  <span className="font-label-md text-label-md text-on-surface-variant line-through">{formatNumber(vehicleBaseRate(vehicle))} FCFA</span>
+                </div>
+              )}
               <div className="font-headline-xl text-headline-xl text-primary">{formatNumber(vehicleRate(vehicle))} <span className="font-label-lg text-label-lg">FCFA / jour</span></div>
               <div className="font-body-sm text-body-sm text-on-surface-variant mt-1">
                 {t('Prix tout compris — frais intervilles calculés avant paiement')}

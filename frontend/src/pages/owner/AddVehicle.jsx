@@ -14,6 +14,7 @@ const PHOTO_SLOT_IDS = PHOTO_SLOTS.map(s => s.id);
 const EMPTY = {
   name: '', brand: '', model: '', year: '', plate: '', category: '', gear: '',
   fuel: '', seats: '', color: '', dailyRate: '', mode: '', description: '',
+  promoOn: false, promoPrice: '',
   insurance: '', insuranceExpiry: '', technicalControl: '',
   mileage: '', marketValue: '', city: 'Douala', driverAvailable: true,
   driverName: '', driverPhone: '', enginePower: '',
@@ -70,6 +71,7 @@ export default function AddVehicle() {
           plate: v.plate || '', category: v.category || '', gear: v.gear || '',
           fuel: v.fuel || '', seats: v.seats || '', color: v.color || '',
           dailyRate: v.daily_rate || '', mode: v.mode || '', description: v.description || '',
+          promoOn: !!v.promo_active, promoPrice: v.promo_price || '',
           insurance: v.insurance_type || '', insuranceExpiry: v.insurance_expiry || '',
           technicalControl: v.technical_control_date || '', mileage: v.mileage ?? '',
           enginePower: v.engine_power_hp ?? '',
@@ -201,6 +203,9 @@ export default function AddVehicle() {
       // Chauffeur du propriétaire : chaînes vides acceptées (effacement possible)
       fd.append('driver_name', form.driverName || '');
       fd.append('driver_phone', form.driverPhone || '');
+      // Promotion : promo_active booléen ; promo_price seulement quand renseigné
+      fd.append('promo_active', form.promoOn ? 'true' : 'false');
+      if (form.promoOn && form.promoPrice) fd.append('promo_price', Number(form.promoPrice));
       // Documents légaux (FileFields du modèle Vehicle)
       if (form.doc_registration) fd.append('registration_doc', form.doc_registration);
       if (form.doc_insurance) fd.append('insurance_doc', form.doc_insurance);

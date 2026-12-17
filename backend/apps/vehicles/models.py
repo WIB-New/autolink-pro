@@ -185,6 +185,12 @@ class Vehicle(models.Model):
 
     daily_rate = models.DecimalField(max_digits=10, decimal_places=2)
     computed_rate = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    promo_active = models.BooleanField(
+        default=False,
+        help_text='Le propriétaire a activé un tarif promotionnel sur ce véhicule.')
+    promo_price = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True,
+        help_text='Tarif journalier promotionnel — affiché et facturé quand la promotion est active.')
 
     # ── Données objectives de classification / tarification ──
     market_value = models.DecimalField(
@@ -333,6 +339,21 @@ class Vehicle(models.Model):
     @property
     def price_max(self):
         return round(float(self.computed_rate or 0) * (1 + float(pricing_config()['price_margin'])))
+
+    @property
+    def effective_rate(self):
+        """Tarif journalier réellement facturé — promotionnel si active."""
+        if self.promo_active and self.promo_price:
+            return self.promo_price
+        return self.daily_rate or self.computed_rate
+
+    @property
+    def promo_percent(self):
+        """Remise en % vs tarif normal — 0 si pas de promotion active."""
+        if (self.promo_active and self.promo_price and self.daily_rate
+                and self.promo_price < self.daily_rate):
+            return int(round((self.daily_rate - self.promo_price) * 100 / self.daily_rate))
+        return 0
 
     def save(self, *args, **kwargs):
         cfg = pricing_config()

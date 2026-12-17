@@ -36,6 +36,11 @@ export default function CatalogCard({ v, formuleLabel = '24h', wide = false }) {
               <span className={`${tier.cls} text-white text-[10px] font-black uppercase tracking-wide px-2.5 py-1 rounded-md shadow-sm`}>
                 {tier.label}
               </span>
+              {v.promoPercent > 0 && (
+                <span className="bg-rose-600 text-white text-[10px] font-black px-2.5 py-1 rounded-md shadow-sm">
+                  -{v.promoPercent} %
+                </span>
+              )}
               {/* <span className="bg-white/95 text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-md shadow-sm flex items-center gap-1">
                 <UserCheck size={10} className="text-teal-600" /> {v.inspected}
               </span> */}
@@ -79,6 +84,11 @@ export default function CatalogCard({ v, formuleLabel = '24h', wide = false }) {
           <div className="flex items-center justify-between gap-3 pt-4 border-t border-slate-100">
             <div>
               <div className="text-[10px] text-slate-400 uppercase tracking-wider mb-1 whitespace-nowrap">Total pour {formuleLabel}</div>
+              {v.oldPrice > 0 && (
+                <div className="text-[11px] text-slate-400 line-through">
+                  {v.oldPrice.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} FCFA
+                </div>
+              )}
               <div className={`font-black text-slate-900 ${wide ? 'text-xl' : 'text-lg'}`}>
                 {v.price.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} <span className="text-xs font-bold text-teal-600">FCFA</span>
               </div>

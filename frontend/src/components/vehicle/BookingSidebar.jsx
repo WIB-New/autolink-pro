@@ -41,6 +41,12 @@ export default function BookingSidebar({ vehicle: v }) {
           <div className="text-[11px] text-slate-400 mt-0.5">{v.plate} · {v.city}</div>
         </div>
         <div className="text-right">
+          {v.oldPrice > 0 && (
+            <div className="flex items-center justify-end gap-1.5">
+              <span className="bg-rose-100 text-rose-600 text-[10px] font-black px-1.5 py-0.5 rounded">-{v.promoPercent} %</span>
+              <span className="text-xs text-slate-400 line-through">{v.oldPrice.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))}</span>
+            </div>
+          )}
           <div className="text-2xl font-black text-teal-600">{v.price.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))}</div>
           <div className="text-[10px] text-slate-400 font-bold uppercase">FCFA / jour</div>
         </div>

@@ -136,7 +136,7 @@ class BookingSerializer(serializers.ModelSerializer):
         if accepted and authorized:
             validated_data.update(terms_accepted_at=timezone.now(), debit_authorized_at=timezone.now(), terms_version='location-v1')
         vehicle = validated_data['vehicle']
-        validated_data['daily_rate'] = vehicle.daily_rate or vehicle.computed_rate
+        validated_data['daily_rate'] = vehicle.effective_rate
         validated_data['pickup_city'] = validated_data.get('pickup_city') or vehicle.current_city or vehicle.city
         validated_data['dropoff_city'] = validated_data.get('dropoff_city') or validated_data['pickup_city']
         validated_data['deposit_amount'] = 0

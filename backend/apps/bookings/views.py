@@ -484,7 +484,7 @@ class BookingViewSet(viewsets.ModelViewSet):
         vehicle = data['vehicle']
         data.setdefault('pickup_city', vehicle.current_city or vehicle.city)
         data.setdefault('dropoff_city', data['pickup_city'])
-        booking = Booking(**data, daily_rate=vehicle.daily_rate or vehicle.computed_rate, deposit_amount=0)
+        booking = Booking(**data, daily_rate=vehicle.effective_rate, deposit_amount=0)
         booking.calculate_price()
         balance = request.user.balance or Decimal('0')
         required = booking.subtotal

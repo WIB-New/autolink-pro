@@ -235,6 +235,47 @@ class FullHappyPathTests(CircuitBase):
         self.assertEqual(booking.vehicle.mileage, 60800)
 
 
+class PromoPricingTests(CircuitBase):
+    """Promotion propriétaire : tarif journalier réduit affiché et facturé."""
+
+    def test_promo_price_used_for_booking(self):
+        vehicle = make_vehicle(self.owner, 'LT-900-PM', city='Douala', daily_rate=25000)
+        vehicle.promo_active = True
+        vehicle.promo_price = Decimal('17500')
+        vehicle.save()  # save() re-borne daily_rate mais conserve la promo
+        vehicle.refresh_from_db()
+        expected_pct = int(round((vehicle.daily_rate - 17500) * 100 / vehicle.daily_rate))
+        self.assertEqual(vehicle.promo_percent, expected_pct)
+        self.assertGreater(vehicle.promo_percent, 0)
+        self.assertEqual(vehicle.effective_rate, Decimal('17500'))
+
+        self.topup(self.client_user, 1_000_000)
+        self.client.force_authenticate(self.client_user)
+        resp = self.book(self.client_user, vehicle)
+        self.assertEqual(resp.status_code, 201, resp.data)
+        booking = self.booking_of(resp)
+        self.assertEqual(booking.daily_rate, Decimal('17500'))
+
+        # Promo désactivée → le tarif normal redevient le prix facturé
+        vehicle.promo_active = False
+        vehicle.save()
+        vehicle.refresh_from_db()
+        resp2 = self.book(self.client_user, vehicle,
+                          start_date=str(self.end + timedelta(days=5)),
+                          end_date=str(self.end + timedelta(days=7)))
+        self.assertEqual(resp2.status_code, 201, resp2.data)
+        self.assertEqual(self.booking_of(resp2).daily_rate, vehicle.daily_rate)
+
+    def test_promo_must_be_below_normal_rate(self):
+        vehicle = make_vehicle(self.owner, 'LT-901-PM', city='Douala', daily_rate=25000)
+        self.client.force_authenticate(self.owner)
+        resp = self.client.patch(f'/api/vehicles/{vehicle.pk}/', {
+            'promo_active': 'true', 'promo_price': '30000',
+        }, format='multipart')
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn('promo_price', resp.data)
+
+
 class IntercityDriftTests(CircuitBase):
     """Dérive interville : locations successives et rapatriement."""
 

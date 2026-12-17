@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import {
   CalendarDays, Clock, Zap, MapPin, ShieldCheck, Gauge,
-  Calculator, Smartphone, Building2, Check,
+  Calculator, Smartphone, Building2, Check, Tag,
 } from 'lucide-react';
 import { fleetImage } from '../ownerfleet/FleetCard';
 import useCommissionRate from '../../utils/useCommissionRate';
@@ -226,6 +226,48 @@ export default function StepAvailability({ form, set, v, config, preview, setPre
           <div className="flex justify-between text-[9px] font-bold text-slate-400 mb-4">
             <span>{fmt(rateMin)} FCFA</span><span>{preview ? `Indicatif : ${fmt(preview.computed_rate)} FCFA` : 'Calcul du tarif indicatif…'}</span><span>{fmt(rateMax)} FCFA</span>
           </div>
+          {/* Promotion ponctuelle */}
+          <div className="flex items-center justify-between gap-3 bg-rose-50/60 border border-rose-100 rounded-xl px-4 py-3 mb-3">
+            <div className="flex items-center gap-2.5">
+              <Tag size={13} className="text-rose-500" />
+              <div>
+                <div className="text-[11px] font-black text-slate-800">Mettre ce véhicule en promotion</div>
+                <div className="text-[9px] text-slate-400">Saisissez le nouveau tarif journalier — la remise est calculée automatiquement.</div>
+              </div>
+            </div>
+            <Toggle on={!!form.promoOn} onChange={v => set('promoOn', v)} />
+          </div>
+          {form.promoOn && (
+            <div className="grid sm:grid-cols-[1fr_1fr_auto] gap-3 items-end bg-rose-50/60 border border-rose-100 rounded-xl px-4 py-3 mb-4">
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1.5">Ancien prix</label>
+                <div className="bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-400 line-through">
+                  {fmt(rate || preview?.computed_rate)} FCFA/j
+                </div>
+              </div>
+              <div>
+                <label className="text-[9px] font-black uppercase tracking-widest text-rose-500 block mb-1.5">Nouveau prix promotionnel</label>
+                <div className="flex items-center gap-2 bg-white border border-rose-200 rounded-xl px-4 py-2.5">
+                  <input type="number" min="1" value={form.promoPrice || ''} onChange={e => set('promoPrice', e.target.value)}
+                    placeholder="Tarif promo / jour"
+                    className="w-full bg-transparent text-sm font-black text-slate-900 focus:outline-none" />
+                  <span className="text-[9px] font-bold text-slate-400">FCFA/j</span>
+                </div>
+              </div>
+              <div className={`text-sm font-black whitespace-nowrap pb-2.5 ${
+                Number(form.promoPrice) > 0 && Number(form.promoPrice) < (rate || preview?.computed_rate || Infinity)
+                  ? 'text-rose-600' : 'text-slate-400'}`}>
+                {Number(form.promoPrice) > 0 && rate > 0
+                  ? (Number(form.promoPrice) < rate
+                    ? `−${Math.round((rate - Number(form.promoPrice)) / rate * 100)} %`
+                    : '≥ au tarif normal')
+                  : '−… %'}
+              </div>
+            </div>
+          )}
+          {form.promoOn && Number(form.promoPrice) >= rate && rate > 0 && (
+            <p className="text-[10px] font-bold text-red-600 mb-3">Le tarif promotionnel doit être inférieur au prix normal.</p>
+          )}
           <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-2">Réductions automatiques (longue durée)</div>
           <div className="flex gap-3 flex-wrap">
             {discountRules.length > 0 ? discountRules.map(r => (
