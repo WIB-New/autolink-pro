@@ -18,11 +18,13 @@ export default function CatalogCard({ v, formuleLabel = '24h', wide = false }) {
   const reserve = useReserve();
   const { isAuthenticated, user } = useAuth();
   const tier = TIER_STYLE[v.tier] || TIER_STYLE.standard;
-  // Client connecté → fiche dans son espace ; sinon fiche publique (la
-  // réservation invite à se connecter).
-  const detailUrl = (isAuthenticated && user?.role === 'CLIENT')
-    ? `/client/vehicule/${v.id}`
-    : `/vehicule/${v.id}${v.fromApi ? '' : '?src=cat'}`;
+  // Client connecté → fiche dans son espace ; visiteur → incité à se
+  // connecter puis renvoyé sur la fiche client (?next=).
+  const detailUrl = !isAuthenticated
+    ? `/login?next=${encodeURIComponent(`/client/vehicule/${v.id}`)}`
+    : user?.role === 'CLIENT'
+      ? `/client/vehicule/${v.id}`
+      : `/vehicule/${v.id}${v.fromApi ? '' : '?src=cat'}`;
   const reserveUrl = isAuthenticated ? `/client/booking?vehicle=${v.id}` : '/login';
 
   return (

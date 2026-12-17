@@ -29,8 +29,9 @@ const mapApi = (v) => normalizeVehicle({
    approuvés (disponibles) via GET /vehicles/{id}/similar/. Aucun fallback statique. */
 export default function SimilarVehicles({ vehicle }) {
   const { isAuthenticated, user } = useAuth();
-  const detailUrl = (id) => (isAuthenticated && user?.role === 'CLIENT')
-    ? `/client/vehicule/${id}` : `/vehicule/${id}`;
+  const detailUrl = (id) => !isAuthenticated
+    ? `/login?next=${encodeURIComponent(`/client/vehicule/${id}`)}`
+    : user?.role === 'CLIENT' ? `/client/vehicule/${id}` : `/vehicule/${id}`;
   const [similar, setSimilar] = useState([]);
 
   useEffect(() => {

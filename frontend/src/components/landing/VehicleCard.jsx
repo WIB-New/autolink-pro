@@ -9,9 +9,11 @@ import { useAuth } from '../../contexts/AuthContext';
 export default function VehicleCard({ v }) {
   const reserve = useReserve();
   const { isAuthenticated, user } = useAuth();
-  const detailUrl = (isAuthenticated && user?.role === 'CLIENT')
-    ? `/client/vehicule/${v.id}`
-    : `/vehicule/${v.id}${v.fromApi ? '' : '?src=cat'}`;
+  const detailUrl = !isAuthenticated
+    ? `/login?next=${encodeURIComponent(`/client/vehicule/${v.id}`)}`
+    : user?.role === 'CLIENT'
+      ? `/client/vehicule/${v.id}`
+      : `/vehicule/${v.id}${v.fromApi ? '' : '?src=cat'}`;
 
   return (
     <div className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
