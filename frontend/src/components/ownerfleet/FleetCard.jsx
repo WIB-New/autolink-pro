@@ -58,7 +58,7 @@ const Btn = ({ children, cls = '', ...p }) => (
 );
 
 /* Carte véhicule riche de la page « Mes Véhicules & Flotte ». */
-export default function FleetCard({ v, activeBooking, onDelete }) {
+export default function FleetCard({ v, activeBooking, onDelete, onReposition }) {
   const navigate = useNavigate();
   const q = quality(v);
   const baseCity = (v.city || '').trim();
@@ -178,6 +178,12 @@ export default function FleetCard({ v, activeBooking, onDelete }) {
               <Btn onClick={() => navigate(`/owner/edit-vehicle/${v.id}`)} cls="bg-white border border-slate-200 text-slate-600 hover:border-teal-400"><FileText size={12} /> Documents</Btn>
             ) : (
               <Btn onClick={() => navigate(`/owner/vehicles/${v.id}`)} cls="bg-white border border-slate-200 text-slate-600 hover:border-teal-400 hover:text-teal-700"><CalendarRange size={12} /> Calendrier &amp; Prix</Btn>
+            )}
+            {away && onReposition && (
+              <Btn onClick={() => onReposition(v)} title={`Déclarer le retour du véhicule à ${baseCity}`}
+                cls="bg-teal-50 border border-teal-100 text-teal-700 hover:bg-teal-100">
+                <Navigation size={12} /> Récupéré à {baseCity}
+              </Btn>
             )}
             <Btn onClick={() => navigate(`/owner/edit-vehicle/${v.id}`)} title="Modifier" cls="bg-white border border-slate-200 text-slate-400 hover:text-teal-600 !px-2.5"><Pencil size={12} /></Btn>
             {onDelete && (

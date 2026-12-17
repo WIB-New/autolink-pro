@@ -202,6 +202,40 @@ class VehicleViewSet(ModelViewSet):
                             'computed_rate': str(v.computed_rate)})
         return Response({'updated': len(updated), 'vehicles': updated})
 
+    @action(detail=True, methods=['post'], url_path='reposition')
+    def reposition(self, request, pk=None):
+        """Déclare le rapatriement physique du véhicule dans une ville —
+        retour hors location (chauffeur AutoLink ou propriétaire qui
+        récupère lui-même sa voiture). Bloqué tant qu'une réservation
+        attend le véhicule dans sa ville de départ actuelle."""
+        vehicle = self.get_object()
+        new_city = (request.data.get('city') or '').strip()
+        if not new_city:
+            return Response({'city': 'Indiquez la ville où se trouve désormais le véhicule.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if vehicle.bookings.filter(status__in=('pending', 'confirmed', 'active')).exists():
+            return Response({'city': 'Une réservation est en cours ou à venir — la ville de départ '
+                                     'du véhicule est déjà fixée pour ce client.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if new_city == vehicle.current_city:
+            return Response({'current_city': vehicle.current_city})
+        old_city = vehicle.current_city
+        vehicle.current_city = new_city
+        vehicle.save(update_fields=['current_city', 'updated_at'])
+        from apps.users.models import Notification, User
+        if request.user != vehicle.owner:
+            Notification.objects.create(
+                user=vehicle.owner, title='Véhicule repositionné',
+                message=f'Votre véhicule {vehicle} a été déclaré à {new_city} par AutoLink '
+                        f'(précédemment {old_city}).')
+        else:
+            for admin in User.objects.filter(role='ADMIN', is_active=True):
+                Notification.objects.create(
+                    user=admin, title='Véhicule repositionné',
+                    message=f'{vehicle} déclaré à {new_city} par son propriétaire '
+                            f'{vehicle.owner.get_full_name()} (précédemment {old_city}).')
+        return Response({'current_city': vehicle.current_city})
+
     @action(detail=False, methods=['get', 'put', 'delete'], url_path='draft')
     def draft(self, request):
         """Brouillon du wizard « Ajouter un véhicule » — persisté côté serveur.

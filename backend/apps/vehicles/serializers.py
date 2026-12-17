@@ -127,6 +127,19 @@ class VehicleSerializer(serializers.ModelSerializer):
                     })
         return attrs
 
+    def update(self, instance, validated_data):
+        old_city = instance.current_city
+        vehicle = super().update(instance, validated_data)
+        request = self.context.get('request')
+        if (old_city != vehicle.current_city and request
+                and request.user != vehicle.owner):
+            from apps.users.models import Notification
+            Notification.objects.create(
+                user=vehicle.owner, title='Véhicule repositionné',
+                message=f'Votre véhicule {vehicle} a été déclaré à {vehicle.current_city} '
+                        f'par AutoLink (précédemment {old_city}).')
+        return vehicle
+
 
 class VehicleAvailabilitySerializer(serializers.ModelSerializer):
     class Meta:

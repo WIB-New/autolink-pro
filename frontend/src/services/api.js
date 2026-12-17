@@ -85,6 +85,7 @@ export const vehiclesAPI = {
   removeFavorite: (vehicle) => api.delete(`/vehicles/favorites/${vehicle}/`),
   reviews: (id) => api.get(`/vehicles/${id}/reviews/`),
   similar: (id) => api.get(`/vehicles/${id}/similar/`),
+  reposition: (id, city) => api.post(`/vehicles/${id}/reposition/`, { city }),
   bulkPricing: (payload) => api.post('/vehicles/bulk-pricing/', payload),
   ratePreview: (payload) => api.post('/vehicles/rate-preview/', payload),
   draft: {

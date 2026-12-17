@@ -272,3 +272,52 @@ class VehicleMediaAndDiscoveryTests(APITestCase):
         listing = self.client.get('/api/vehicles/favorites/')
         self.assertEqual(listing.status_code, 200)
         self.assertEqual(listing.data[0]['id'], self.vehicle.pk)
+
+
+class VehicleRepositionTests(APITestCase):
+    def setUp(self):
+        self.owner = make_user('repo-owner', 'OWNER')
+        self.admin = make_user('repo-admin', 'ADMIN')
+        self.other = make_user('repo-other', 'OWNER')
+        self.vehicle = make_vehicle(self.owner, 'LT-950-AB', city='Douala')
+        self.vehicle.current_city = 'Bafoussam'
+        self.vehicle.save(update_fields=['current_city'])
+
+    def test_owner_declares_return_to_base_city(self):
+        self.client.force_authenticate(self.owner)
+        r = self.client.post(f'/api/vehicles/{self.vehicle.pk}/reposition/',
+                             {'city': 'Douala'}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        self.vehicle.refresh_from_db()
+        self.assertEqual(self.vehicle.current_city, 'Douala')
+        from apps.users.models import Notification
+        self.assertTrue(Notification.objects.filter(
+            user=self.admin, title='Véhicule repositionné').exists())
+
+    def test_reposition_blocked_while_booking_expected(self):
+        Booking.objects.create(
+            client=self.other, vehicle=self.vehicle, status='confirmed',
+            start_date=date.today() + timedelta(days=5),
+            end_date=date.today() + timedelta(days=6),
+            daily_rate=25000, days=1, subtotal=0, commission_amount=0, owner_amount=0)
+        self.client.force_authenticate(self.owner)
+        r = self.client.post(f'/api/vehicles/{self.vehicle.pk}/reposition/',
+                             {'city': 'Douala'}, format='json')
+        self.assertEqual(r.status_code, 400)
+        self.vehicle.refresh_from_db()
+        self.assertEqual(self.vehicle.current_city, 'Bafoussam')
+
+    def test_other_owner_cannot_reposition(self):
+        self.client.force_authenticate(self.other)
+        r = self.client.post(f'/api/vehicles/{self.vehicle.pk}/reposition/',
+                             {'city': 'Douala'}, format='json')
+        self.assertIn(r.status_code, (403, 404))
+
+    def test_admin_reposition_notifies_owner(self):
+        self.client.force_authenticate(self.admin)
+        r = self.client.post(f'/api/vehicles/{self.vehicle.pk}/reposition/',
+                             {'city': 'Douala'}, format='json')
+        self.assertEqual(r.status_code, 200, r.data)
+        from apps.users.models import Notification
+        notif = Notification.objects.get(user=self.owner, title='Véhicule repositionné')
+        self.assertIn('Douala', notif.message)

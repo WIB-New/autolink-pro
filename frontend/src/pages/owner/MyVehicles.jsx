@@ -75,6 +75,25 @@ export default function MyVehicles() {
     } catch (_) { /* silencieux */ }
   };
 
+  const reposition = async (v) => {
+    const target = (v.city || '').trim();
+    if (!(await confirm({
+      title: `Véhicule récupéré à ${target} ?`,
+      message: `${v.brand} ${v.model} (${v.plate}) sera proposé depuis ${target} — sa ville de départ pour les prochaines locations.`,
+      confirmLabel: 'Confirmer la position',
+    }))) return;
+    try {
+      await vehiclesAPI.reposition(v.id, target);
+      await load();
+    } catch (e) {
+      await confirm({
+        title: 'Repositionnement impossible',
+        message: e?.response?.data?.city || e?.response?.data?.detail || 'Le serveur a refusé la déclaration.',
+        confirmLabel: 'Compris',
+      });
+    }
+  };
+
   const resumeDraft = (d) =>
     navigate(d.vehicle ? `/owner/edit-vehicle/${d.vehicle}` : '/owner/add-vehicle');
 
@@ -198,7 +217,7 @@ export default function MyVehicles() {
           </div>
         ) : (
           <div className={grid ? 'grid xl:grid-cols-2 gap-5' : 'space-y-5'}>
-            {visible.map(v => <FleetCard key={v.id} v={v} activeBooking={activeBookingFor(v)} onDelete={deleteVehicle} />)}
+            {visible.map(v => <FleetCard key={v.id} v={v} activeBooking={activeBookingFor(v)} onDelete={deleteVehicle} onReposition={reposition} />)}
           </div>
         )}
 

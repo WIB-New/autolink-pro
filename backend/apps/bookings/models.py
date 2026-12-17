@@ -220,14 +220,16 @@ class Booking(models.Model):
                 booking.status = self.Status.COMPLETED
                 booking.save(update_fields=['status', 'updated_at'])
                 city = booking.dropoff_city or booking.pickup_city
+                moved_to = None
                 if city and city != booking.vehicle.current_city:
                     booking.vehicle.current_city = city
                     booking.vehicle.save(update_fields=['current_city', 'updated_at'])
+                    moved_to = city
                 booking.sync_vehicle_status()
                 booking._release_escrow()
                 booking._credit_referral()
                 booking._release_deposit()
-                booking._notify_end()
+                booking._notify_end(moved_to)
             booking._record_driver_earning()
             self.status = booking.status
             self.updated_at = booking.updated_at
@@ -283,12 +285,16 @@ class Booking(models.Model):
         except Exception:
             pass
 
-    def _notify_end(self):
+    def _notify_end(self, moved_to=None):
         from apps.users.models import Notification
+        message = (f'La location de votre véhicule {self.vehicle} par {self.client.get_full_name()} '
+                   f'est terminée. Votre part de {self.owner_amount} FCFA a été versée sur votre solde.')
+        if moved_to:
+            message += f' Votre véhicule se trouve désormais à {moved_to}.'
         Notification.objects.create(
             user=self.vehicle.owner,
             title='Location terminée',
-            message=f'La location de votre véhicule {self.vehicle} par {self.client.get_full_name()} est terminée. Votre part de {self.owner_amount} FCFA a été versée sur votre solde.',
+            message=message,
         )
         Notification.objects.create(
             user=self.client,
