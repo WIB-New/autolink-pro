@@ -61,7 +61,9 @@ const Btn = ({ children, cls = '', ...p }) => (
 export default function FleetCard({ v, activeBooking, onDelete }) {
   const navigate = useNavigate();
   const q = quality(v);
-  const city = v.city || '—';
+  const baseCity = (v.city || '').trim();
+  const city = v.current_city || v.city || '—';
+  const away = !!baseCity && !!v.current_city && v.current_city.trim().toLowerCase() !== baseCity.toLowerCase();
   const photoCount = v.photos?.length || 0;
   const name = `${v.brand || ''} ${v.model || ''} ${v.year || ''}`.trim();
   const seats = v.seats;
@@ -120,7 +122,7 @@ export default function FleetCard({ v, activeBooking, onDelete }) {
               <span className="text-[9px] font-black text-slate-400 bg-slate-50 border border-slate-100 px-2 py-0.5 rounded-md tracking-widest">{v.plate || '—'}</span>
             </div>
             <p className="text-[11px] text-slate-500 mt-1">
-              {city}{v.availability_prefs?.pickup_hub ? ` · ${v.availability_prefs.pickup_hub}` : ''} · {v.gear || '—'} · {v.fuel || '—'}{seats ? ` · ${seats} places` : ''}
+              {city}{away ? ` · base : ${baseCity}` : ''}{v.availability_prefs?.pickup_hub ? ` · ${v.availability_prefs.pickup_hub}` : ''} · {v.gear || '—'} · {v.fuel || '—'}{seats ? ` · ${seats} places` : ''}
             </p>
             <p className={`flex items-center gap-1.5 text-[11px] font-bold mt-1.5 ${statusLine.cls}`}>
               <span className="w-1.5 h-1.5 rounded-full bg-current" /> {statusLine.text}

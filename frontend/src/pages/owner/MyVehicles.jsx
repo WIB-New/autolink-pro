@@ -82,12 +82,12 @@ export default function MyVehicles() {
     bookings.find(b => ['active', 'confirmed'].includes(b.status) && (b.vehicle === v.id || b.vehicle_id === v.id)),
   [bookings]);
 
-  const cities = useMemo(() => [...new Set(vehicles.map(v => v.city).filter(Boolean))], [vehicles]);
+  const cities = useMemo(() => [...new Set(vehicles.map(v => v.current_city || v.city).filter(Boolean))], [vehicles]);
 
   const visible = useMemo(() => {
     const q = search.trim().toLowerCase();
     return filterByTab(vehicles, tab)
-      .filter(v => !city || v.city === city)
+      .filter(v => !city || (v.current_city || v.city) === city)
       .filter(v => !q || `${v.brand} ${v.model} ${v.plate}`.toLowerCase().includes(q))
       .sort(SORTERS[sort] || SORTERS.revenue);
   }, [vehicles, tab, city, search, sort]);

@@ -226,7 +226,9 @@ export default function RentalRequests() {
                     </div>
                     <div className="p-3 rounded-xl bg-surface-container-low dark:bg-slate-900">
                       <div className="overline">{t('Restitution')}</div>
-                      <div className="font-label-lg text-label-lg text-on-surface dark:text-white truncate">{booking.dropoff_address || t('Même lieu')}</div>
+                      <div className="font-label-lg text-label-lg text-on-surface dark:text-white truncate">{booking.dropoff_address || booking.dropoff_city || t('Même lieu')}</div>
+                      {(booking.dropoff_city || '').trim().toLowerCase() !== (booking.pickup_city || '').trim().toLowerCase() &&
+                        <div className="font-body-sm text-body-sm text-primary">{t('La voiture restera à {{city}}', { city: booking.dropoff_city })}</div>}
                     </div>
                     <div className="p-3 rounded-xl bg-surface-container-low dark:bg-slate-900">
                       <div className="overline">{t('Montant location')}</div>
