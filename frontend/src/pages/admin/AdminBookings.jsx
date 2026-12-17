@@ -33,7 +33,7 @@ const TABS = [
   { id: 'completed', label: 'Terminées' },
 ];
 
-const DRIVER_LABEL = { internal: 'Chauffeur AutoLink', owner: 'Chauffeur proprio', none: 'Sans chauffeur' };
+const DRIVER_LABEL = { internal: 'Chauffeur AutoLink (ancien)', owner: 'Chauffeur proprio', none: 'Sans chauffeur' };
 
 const fmt = n => Math.round(Number(n || 0)).toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'));
 
@@ -304,13 +304,7 @@ export default function AdminBookings() {
                         <div className="flex justify-end items-center gap-1.5">
                           <button disabled={busy === b.id} onClick={() => setStatus(b, 'active')} title="Démarrer"
                             className="text-[9px] font-black px-2.5 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors disabled:opacity-50">Démarrer</button>
-                          <button disabled={busy === b.id} onClick={() => openAssign(b)} title="Assigner un chauffeur"
-                            className="p-1.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg transition-colors disabled:opacity-50"><UserCheck size={13} /></button>
                         </div>
-                      )}
-                      {b.status === 'pending' && (
-                        <button disabled={busy === b.id} onClick={() => openAssign(b)} title="Assigner un chauffeur"
-                          className="mt-1.5 text-[9px] font-black px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-200 rounded-lg transition-colors disabled:opacity-50">+ Chauffeur</button>
                       )}
                     </td>
                   </tr>

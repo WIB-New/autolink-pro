@@ -156,7 +156,7 @@ export default function PlatformSettings() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
               <label className="p-4 rounded-xl bg-surface-container-low dark:bg-slate-900 flex flex-col gap-2">
                 <span className="font-label-lg text-label-lg text-on-surface dark:text-white">{t('Tarif chauffeur / jour')}</span>
-                <span className="font-body-sm text-body-sm text-on-surface-variant">{t('Facturé au client pour l\'option « Chauffeur AutoLink ».')}</span>
+                <span className="font-body-sm text-body-sm text-on-surface-variant">{t('Facturé au client pour le chauffeur du propriétaire — reversé au propriétaire.')}</span>
                 <span className="flex items-center gap-2 px-3 rounded-lg bg-surface-container-lowest dark:bg-slate-800">
                   <input type="number" min={0} step={500} value={Math.round(Number(form.driver_daily_fee || 0))}
                     onChange={(e) => set('driver_daily_fee')(e.target.value)}

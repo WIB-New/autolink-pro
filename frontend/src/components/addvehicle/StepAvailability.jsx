@@ -189,8 +189,8 @@ export default function StepAvailability({ form, set, v, config, preview, setPre
             <div className="flex items-center gap-2.5">
               <ShieldCheck size={13} className="text-teal-600" />
               <div>
-                <div className="text-[11px] font-black text-slate-800">Location avec chauffeur professionnel AutoLink <span className="text-teal-600">+{fmt(driverFee)} FCFA/j facturés au client</span></div>
-                <div className="text-[9px] text-slate-400">Votre véhicule à disposition des cadres expatriés et délégations internationales, un chauffeur agréé</div>
+                <div className="text-[11px] font-black text-slate-800">Location avec chauffeur du propriétaire <span className="text-teal-600">+{fmt(driverFee)} FCFA/j facturés au client</span></div>
+                <div className="text-[9px] text-slate-400">Vous présentez votre chauffeur à chaque prise en charge — le forfait chauffeur vous est reversé.</div>
               </div>
             </div>
             <span className="text-xs font-bold text-teal-700">Systématique</span>

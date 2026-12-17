@@ -14,7 +14,7 @@ const TABS = [
   { value: 'completed', label: 'Terminées' },
 ];
 
-const DRIVER_LABELS = { none: 'Sans chauffeur (autonome)', internal: 'Chauffeur AutoLink', owner: 'Votre chauffeur' };
+const DRIVER_LABELS = { none: 'Sans chauffeur (autonome)', internal: 'Chauffeur AutoLink (ancien)', owner: 'Votre chauffeur' };
 
 const matchesTab = (booking, tab) => {
   if (tab === 'completed') return booking.status === 'completed';

@@ -74,10 +74,20 @@ export default function StepSpecs({ form, set }) {
         <label className={`flex items-center gap-3 p-4 rounded-2xl border-2 cursor-pointer transition-all ${form.driverAvailable ? 'border-teal-500 bg-teal-50/50' : 'border-slate-200'}`}>
           <input type="checkbox" className="w-4 h-4 accent-teal-600" checked={form.driverAvailable} onChange={e => set('driverAvailable', e.target.checked)} />
           <div>
-            <div className="font-bold text-xs text-slate-900">Je peux fournir mon propre chauffeur</div>
-            <div className="text-[10px] text-slate-500">Si un client demande « chauffeur du propriétaire », vous devrez vous présenter avec votre chauffeur.</div>
+            <div className="font-bold text-xs text-slate-900">Mon véhicule est loué avec mon chauffeur</div>
+            <div className="text-[10px] text-slate-500">Les véhicules sont loués avec chauffeur : vous présentez le vôtre à chaque prise en charge.</div>
           </div>
         </label>
+        {form.driverAvailable && (
+          <div className="grid sm:grid-cols-2 gap-3 mt-3">
+            <F label="Nom du chauffeur">
+              <input className={input} placeholder="Nom complet du chauffeur" value={form.driverName} onChange={e => set('driverName', e.target.value)} />
+            </F>
+            <F label="Téléphone du chauffeur">
+              <input className={input} placeholder="+237 6XX XX XX XX" value={form.driverPhone} onChange={e => set('driverPhone', e.target.value)} />
+            </F>
+          </div>
+        )}
       </div>
 
       {/* État */}

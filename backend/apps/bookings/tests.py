@@ -275,6 +275,7 @@ class BookingFlowTests(APITestCase):
         r = self._book()
         self.assertEqual(r.status_code, 400)
 
+    @override_settings(INTERNAL_DRIVERS_ENABLED=True)
     def test_internal_driver_auto_assigned(self):
         self.client_user.balance = 5_000_000
         self.client_user.save()
@@ -283,6 +284,37 @@ class BookingFlowTests(APITestCase):
         self.assertEqual(r.status_code, 201)
         booking = Booking.objects.get(pk=r.data['id'])
         self.assertEqual(booking.driver, self.driver)
+
+    def test_internal_driver_not_assigned_when_disabled(self):
+        """Les chauffeurs AutoLink sont désactivés : plus d'assignation auto."""
+        self.client_user.balance = 5_000_000
+        self.client_user.save()
+        DriverProfile.objects.create(driver=self.driver, is_online=True)
+        r = self._book(driver_type='internal')
+        self.assertEqual(r.status_code, 201)
+        booking = Booking.objects.get(pk=r.data['id'])
+        self.assertIsNone(booking.driver_id)
+
+    def test_owner_driver_fee_paid_to_owner(self):
+        """Le forfait chauffeur revient au propriétaire quand c'est son chauffeur."""
+        from apps.users.models import PlatformSettings
+        settings = PlatformSettings.current()
+        settings.driver_daily_fee = Decimal('10000')
+        settings.save()
+        self.client_user.balance = 5_000_000
+        self.client_user.save()
+        r = self._book(driver_type='owner')
+        self.assertEqual(r.status_code, 201, r.data)
+        booking = Booking.objects.get(pk=r.data['id'])
+        self.assertEqual(booking.driver_fee, Decimal('20000'))
+        owner_balance = self.owner.balance or 0
+        booking.finish()
+        self.owner.refresh_from_db()
+        # Part location (escrow) + forfait chauffeur
+        self.assertEqual(self.owner.balance,
+                         owner_balance + booking.payment.owner_payout + Decimal('20000'))
+        self.assertTrue(WalletTransaction.objects.filter(
+            user=self.owner, reference=f'DRV-{booking.pk:04d}').exists())
 
     # ── Annulation ──────────────────────────────────────────────────────────
     def test_client_cancel_refunds(self):

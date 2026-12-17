@@ -151,7 +151,7 @@ export default function RequestDetail({ b, onComplete, busy, onRefresh }) {
         </Row>
         <Row icon={UserCheck}>
           {DRIVER_LABEL[b.driver_type] || DRIVER_LABEL.none}
-          {b.driver_type === 'internal' && b.driver_name && ` — ${b.driver_name}${b.driver_phone ? ` (${b.driver_phone})` : ''}`}
+          {b.driver_name && ` — ${b.driver_name}${b.driver_phone ? ` (${b.driver_phone})` : ''}`}
         </Row>
         {b.notes && <Row icon={StickyNote}>{b.notes}</Row>}
       </div>

@@ -10,7 +10,7 @@ export const CLIENT_FAQ = [
   },
   {
     q: 'Les véhicules sont-ils loués avec chauffeur ?',
-    a: "Oui. Tous nos véhicules sont loués avec un chauffeur professionnel : « Chauffeur AutoLink » (assigné automatiquement) ou « Chauffeur du propriétaire » quand le véhicule le propose. Vous voyagez en passager, l'esprit tranquille.",
+    a: "Oui. Tous nos véhicules sont loués avec un chauffeur professionnel : le chauffeur du propriétaire, dont le nom et le téléphone figurent dans votre réservation. Vous voyagez en passager, l'esprit tranquille.",
   },
   {
     q: 'Quels documents dois-je fournir ?',

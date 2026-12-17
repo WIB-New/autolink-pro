@@ -18,7 +18,7 @@ export const STATUS = {
   disputed:  { label: 'Litige en arbitrage',    cls: 'bg-red-50 text-red-600' },
 };
 
-export const DRIVER_LABEL = { none: 'Sans chauffeur', internal: 'Chauffeur AutoLink', owner: 'Votre chauffeur' };
+export const DRIVER_LABEL = { none: 'Sans chauffeur', internal: 'Chauffeur AutoLink (ancien)', owner: 'Votre chauffeur' };
 
 const initials = n => (n || 'C').split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
 

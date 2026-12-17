@@ -348,7 +348,7 @@ export default function C2TunnelEtape3Confirmation() {
         .replace('08:30 GMT+1', `${b.end_time ? String(b.end_time).slice(0, 5) : '—'} GMT+1`)
         .replace('Hub Central AutoLink Akwa (Face Hôtel Douala Bercy) ou Livraison Terminal Douala International (DLA).', esc(b.pickup_address || 'Prise en charge à convenir'))
         .replace('Hub Central AutoLink Akwa (Même point ou dépôt conventionné Yaoundé disponible).', esc(b.dropoff_address || 'Restitution à convenir'))
-        .replace('Jean-Pierre M.', esc(b.driver_name || 'Chauffeur AutoLink (assigné par le hub)'))
+        .replace('Jean-Pierre M.', esc(b.driver_name || 'Chauffeur du propriétaire'))
         .replace('+237 670 •• •• 12', esc(b.driver_phone || '—'))
         .replace('+10 000 FCFA', `+${fmt(b.driver_fee || 0)} FCFA`);
     }

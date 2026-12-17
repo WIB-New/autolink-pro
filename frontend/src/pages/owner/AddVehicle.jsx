@@ -16,7 +16,7 @@ const EMPTY = {
   fuel: '', seats: '', color: '', dailyRate: '', mode: '', description: '',
   insurance: '', insuranceExpiry: '', technicalControl: '',
   mileage: '', marketValue: '', city: 'Douala', driverAvailable: true,
-  enginePower: '',
+  driverName: '', driverPhone: '', enginePower: '',
   conditionChecks: [],
   // Étape 5 — disponibilités & tarification
   availDays: { Lun: 1, Mar: 1, Mer: 1, Jeu: 1, Ven: 1, Sam: 1, Dim: 0 },
@@ -75,6 +75,7 @@ export default function AddVehicle() {
           enginePower: v.engine_power_hp ?? '',
           marketValue: v.market_value ?? '', city: v.city || 'Douala',
           driverAvailable: v.driver_available !== false,
+          driverName: v.driver_name || '', driverPhone: v.driver_phone || '',
           availDays: p.avail_days || f.availDays,
           dropTime: p.drop_time || f.dropTime, returnTime: p.return_time || f.returnTime,
           instantBooking: p.instant_booking !== false, noticeHours: p.notice_hours ?? f.noticeHours,
@@ -197,6 +198,9 @@ export default function AddVehicle() {
       }));
       // N'envoie pas les champs vides — '' est rejeté par les Decimal/Date côté backend
       Object.entries(fields).forEach(([k, v]) => { if (v !== '' && v !== null && v !== undefined) fd.append(k, v); });
+      // Chauffeur du propriétaire : chaînes vides acceptées (effacement possible)
+      fd.append('driver_name', form.driverName || '');
+      fd.append('driver_phone', form.driverPhone || '');
       // Documents légaux (FileFields du modèle Vehicle)
       if (form.doc_registration) fd.append('registration_doc', form.doc_registration);
       if (form.doc_insurance) fd.append('insurance_doc', form.doc_insurance);

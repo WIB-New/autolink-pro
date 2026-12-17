@@ -49,7 +49,7 @@ const PAYMENT_METHODS = [
 ];
 
 const DRIVER_OPTIONS = [
-  { value: 'internal', label: 'Avec chauffeur professionnel', sub: 'Tous nos véhicules sont loués avec chauffeur', icon: 'badge' },
+  { value: 'owner', label: 'Avec chauffeur professionnel', sub: 'Tous nos véhicules sont loués avec chauffeur', icon: 'badge' },
 ];
 
 const chargeDiscount = (days) => (days >= 30 ? 10 : days > 3 ? 5 : 0);
@@ -67,7 +67,7 @@ function BookingFunnel({ vehicle, cities, onClose }) {
   const [rentalType, setRentalType] = useState(() => RENTAL_TYPES.find((item) => item.id === requestedType) || RENTAL_TYPES[2]);
   const [form, setForm] = useState({
     date: query.get('start') || '', time: '08:00', pickup: '', destination: '', dropoff_city: vehicle.city, days: Math.max(2, requestedDays),
-    driverType: 'internal', paymentMethod: 'wallet', phone: user?.phone || '',
+    driverType: 'owner', paymentMethod: 'wallet', phone: user?.phone || '',
   });
   const [configuredMethods, setConfiguredMethods] = useState(['wallet']);
   const [balance, setBalance] = useState(null);
@@ -251,7 +251,6 @@ function BookingFunnel({ vehicle, cities, onClose }) {
               <div className="p-3 rounded-xl bg-surface-container-low dark:bg-slate-900"><dt className="overline">{t('Lieu')}</dt><dd className="font-label-lg text-label-lg">{form.pickup || t('Non précisé')}</dd></div>
               <div className="p-3 rounded-xl bg-surface-container-low dark:bg-slate-900"><dt className="overline">{t('Montant')}</dt><dd className="font-label-lg text-label-lg text-primary">{formatNumber(booking?.subtotal || basePrice)} FCFA</dd></div>
             </dl>
-            {form.driverType === 'internal' && <p className="font-body-md text-body-md text-secondary">{t('Un chauffeur AutoLink vous sera assigné automatiquement.')}</p>}
             {form.driverType === 'owner' && <p className="font-body-md text-body-md text-secondary">{t('Le propriétaire se présentera avec son chauffeur.')}</p>}
             <p className="font-body-md text-body-md text-on-surface-variant">
               {saved ? t('Paiement reçu — le propriétaire a été notifié et doit encore accepter votre demande.') : t('Enregistrée — en attente de confirmation du paiement.')}

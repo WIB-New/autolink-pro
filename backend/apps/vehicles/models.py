@@ -176,6 +176,12 @@ class Vehicle(models.Model):
         default=True,
         help_text='Le propriétaire peut fournir son propre chauffeur avec ce véhicule.'
     )
+    driver_name = models.CharField(
+        max_length=120, blank=True,
+        help_text='Nom du chauffeur du propriétaire — affiché au client.')
+    driver_phone = models.CharField(
+        max_length=30, blank=True,
+        help_text='Téléphone du chauffeur du propriétaire — affiché au client.')
 
     daily_rate = models.DecimalField(max_digits=10, decimal_places=2)
     computed_rate = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)

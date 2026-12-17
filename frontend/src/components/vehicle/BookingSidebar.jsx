@@ -6,7 +6,7 @@ import {
 import useReserve from '../../hooks/useReserve';
 import { vehiclesAPI } from '../../services/api';
 
-const DRIVER_FEE = 5000;      // chauffeur AutoLink / jour
+const DRIVER_FEE = 10000;     // chauffeur du propriétaire / jour
 
 /* Sidebar « Réserver ce véhicule » — calcul du total + entrée dans
    le flux de réservation (compte requis si non connecté). */
@@ -16,7 +16,7 @@ export default function BookingSidebar({ vehicle: v }) {
   const [fin, setFin] = useState('');
   const [heureDebut, setHeureDebut] = useState('08:30');
   const [heureFin, setHeureFin] = useState('08:30');
-  const driver = 'internal';
+  const driver = 'owner';
   const [fav, setFav] = useState(false);
 
   /* Jours facturés sur les heures réelles : ≤24 h = 1 j, ≤48 h = 2 j… */
@@ -30,7 +30,7 @@ export default function BookingSidebar({ vehicle: v }) {
 
   const base = v.price * days;
 
-  const driverFee = driver === 'internal' ? DRIVER_FEE * days : 0;
+  const driverFee = driver === 'owner' ? DRIVER_FEE * days : 0;
   const total     = Math.round(base + driverFee);
 
   return (
@@ -97,7 +97,7 @@ export default function BookingSidebar({ vehicle: v }) {
         </div>
         {driverFee > 0 && (
           <div className="flex justify-between text-slate-600">
-            <span>Chauffeur AutoLink</span>
+            <span>Chauffeur du propriétaire</span>
             <span className="font-semibold text-slate-800">+{driverFee.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
           </div>
         )}

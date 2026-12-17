@@ -563,13 +563,13 @@ export default function C4DetailReservation() {
       .replace('Hub Central Akwa, Douala (Face Direction MTN)', esc(pickup))
       .replace('Hub Akwa ou Dépose Aéroport International DLA', esc(b.dropoff_address || pickup))
       .replace('Location véhicule (24 heures)', `Location véhicule (${days} jour${days > 1 ? 's' : ''} / ${days * 24}h)`)
-      .replace('Chauffeur privé certifié (24h)', `Chauffeur AutoLink (${days} jour${days > 1 ? 's' : ''})`)
+      .replace('Chauffeur privé certifié (24h)', `${b.driver_type === 'owner' ? 'Chauffeur du propriétaire' : 'Chauffeur AutoLink'} (${days} jour${days > 1 ? 's' : ''})`)
       .replace('Livraison personnalisée (Hub / Aéroport DLA)', 'Livraison du véhicule')
       .replace('3 500 FCFA', 'Inclus')
       .replace('Portefeuille AutoLink • 27 Octobre', `${esc(b.payment_method === 'wallet' ? 'Portefeuille AutoLink' : b.payment_method || 'Portefeuille')} • ${esc(createdShort)}`)
       .replace('Jean-Pierre Mbida', esc(drvName || 'Sans chauffeur attitré'))
       .replace('Chauffeur professionnel bilingue (FR/EN) • 4.98 ★ (184 courses)',
-        esc(drvName ? `Chauffeur AutoLink — ${DRESP[b.driver_response] || 'assigné'}` : 'Aucun chauffeur attitré à cette location'))
+        esc(drvName ? (b.driver_type === 'owner' ? 'Chauffeur du propriétaire' : `Chauffeur AutoLink — ${DRESP[b.driver_response] || 'assigné'}`) : 'Aucun chauffeur attitré à cette location'))
       .replace(/\+237 670 42 18 90|\+237 699 12 34 56/g, esc(drvPhone || b.owner_phone || ''))
       .replace(/tel:\+237670421890/g, `tel:+${phoneDigits}`)
       .replace(/wa\.me\/237670421890/g, `wa.me/${phoneDigits}`)
@@ -619,7 +619,7 @@ ${drvName ? `<div class="flex items-center justify-between mt-1"><span class="fo
     const delFee = Number(b.delivery_fee || 0);
     const icFee = Number(b.intercity_fee || 0);
     if (drvFee > 0) h = h.replace('10 000 FCFA', `${fmt(drvFee)} FCFA`);
-    else h = h.replace(/<div class="flex items-center justify-between text-on-surface-variant">\s*<span class="flex items-center gap-1\.5">\s*<span class="">Chauffeur AutoLink[\s\S]*?<\/div>\n/, '');
+    else h = h.replace(/<div class="flex items-center justify-between text-on-surface-variant">\s*<span class="flex items-center gap-1\.5">\s*<span class="">Chauffeur[^<]*[\s\S]*?<\/div>\n/, '');
     if (delFee > 0) h = h.replace('5 000 FCFA', `${fmt(delFee)} FCFA`);
     else h = h.replace(/<div class="flex items-center justify-between text-on-surface-variant">\s*<span class="">Livraison du véhicule<\/span>[\s\S]*?<\/div>\n/, '');
     // Frais intervilles : insérer une ligne avant « Frais de service & Assurance »

@@ -3,13 +3,14 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     AdminDriverApplicationViewSet,
     AdminDriverProfileViewSet,
-    DriverApplicationViewSet,
     DriverEarningListView,
     DriverProfileViewSet,
 )
 
+# La candidature publique de chauffeur est retirée : les véhicules sont loués
+# avec le chauffeur du propriétaire. Les candidatures existantes restent
+# consultables côté admin (AdminDriverApplicationViewSet).
 router = DefaultRouter()
-router.register(r'applications', DriverApplicationViewSet, basename='driver-application')
 router.register(r'profiles', DriverProfileViewSet, basename='driver-profile')
 router.register(r'earnings', DriverEarningListView, basename='driver-earning')
 

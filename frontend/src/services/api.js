@@ -249,25 +249,14 @@ export const agentsAPI = {
 };
 
 export const driversAPI = {
-  // Candidatures chauffeur — POST public (landing), GET réservé admin/candidat
-  // Content-Type undefined → le navigateur pose multipart/form-data + boundary
-  // (sinon axios sérialise le FormData en JSON et l'upload fichier échoue)
-  apply: (payload) => api.post('/drivers/applications/', payload, {
-    headers: { 'Content-Type': undefined },
-  }),
-  list: (params) => api.get('/drivers/applications/', { params }),
-  detail: (id) => api.get(`/drivers/applications/${id}/`),
-  update: (id, payload) => api.patch(`/drivers/applications/${id}/`, payload),
+  // Candidatures chauffeur — consultation admin uniquement : la candidature
+  // publique est retirée (les véhicules sont loués avec chauffeur du propriétaire).
+  list: (params) => api.get('/drivers/admin/applications/', { params }),
+  detail: (id) => api.get(`/drivers/admin/applications/${id}/`),
+  update: (id, payload) => api.patch(`/drivers/admin/applications/${id}/`, payload),
   // 'status' est read-only dans le serializer — l'approbation passe par ces actions
-  approve: (id) => api.post(`/drivers/applications/${id}/approve/`),
-  reject: (id) => api.post(`/drivers/applications/${id}/reject/`),
-  applications: (params) => api.get('/drivers/applications/', { params }),
-  createApplication: (payload) => api.post('/drivers/applications/', payload, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  }),
-  updateApplication: (id, payload) => api.patch(`/drivers/applications/${id}/`, payload, {
-    headers: payload instanceof FormData ? { 'Content-Type': 'multipart/form-data' } : undefined,
-  }),
+  approve: (id) => api.post(`/drivers/admin/applications/${id}/approve/`),
+  reject: (id) => api.post(`/drivers/admin/applications/${id}/reject/`),
   adminApplications: (params) => api.get('/drivers/admin/applications/', { params }),
   updateAdminApplication: (id, payload) => api.patch(`/drivers/admin/applications/${id}/`, payload),
   profiles: (params) => api.get('/drivers/profiles/', { params }),

@@ -53,7 +53,7 @@ const HTML = `<div class="w-full max-w-6xl mx-auto py-8 px-4 lg:grid lg:grid-col
 <input id="edit-dropoff" type="text" class="w-full px-4 py-3 rounded-xl bg-surface-container-low text-on-surface outline-none focus:ring-2 focus:ring-primary" placeholder="Ex: Aéroport International de Douala" value="Aéroport DLA" />
 <label class="flex items-center gap-3 mt-4 cursor-pointer">
 <input id="edit-driver" type="checkbox" class="w-5 h-5 accent-[#00a86b]" />
-<span class="font-label-md text-label-md text-on-surface">Avec chauffeur AutoLink (+10 000 FCFA / jour)</span>
+<span class="font-label-md text-label-md text-on-surface">Avec chauffeur du propriétaire (+10 000 FCFA / jour)</span>
 </label>
 </div>
 
@@ -103,7 +103,7 @@ export default function C4ModificationReservation() {
       ...(v('edit-end') ? { end_date: v('edit-end').slice(0, 10), end_time: v('edit-end').slice(11, 16) } : {}),
       pickup_address: v('edit-pickup'),
       dropoff_address: v('edit-dropoff'),
-      driver_type: b.driver_type === 'owner' ? 'owner' : 'internal',
+      driver_type: b.driver_type === 'none' ? 'none' : 'owner',
     })
       .then(() => setConfirm((d) => ({ ...d, saving: false, done: true })))
       .catch((err) => setConfirm((d) => ({ ...d, saving: false, err: [err?.response?.data?.detail, err?.response?.data?.amount, err?.response?.data?.balance].flat().filter(Boolean)[0] || 'La modification a échoué.' })));

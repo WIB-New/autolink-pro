@@ -121,7 +121,7 @@ ${sims.length ? `<div class="flex flex-col gap-4">
 </div>
 <div class="flex flex-col gap-2 py-3 border-y border-outline-variant/30 font-body-sm text-body-sm">
 <div class="flex justify-between"><span class="text-on-surface-variant" id="veh-rate-line">24 heures — ${fmt(v.daily_rate)} F × 1 j</span><span class="text-on-surface" id="veh-rate-amt">${fmt(v.daily_rate)} F</span></div>
-<div class="flex justify-between" id="veh-driver-line"><span class="text-on-surface-variant">Chauffeur AutoLink</span><span class="text-on-surface" id="veh-driver-amt">+10 000 F</span></div>
+<div class="flex justify-between" id="veh-driver-line"><span class="text-on-surface-variant">Chauffeur du propriétaire</span><span class="text-on-surface" id="veh-driver-amt">+10 000 F</span></div>
 <div class="flex justify-between"><span class="text-on-surface-variant">Assurance & assistance 24/7</span><span class="text-primary font-bold">Inclus</span></div>
 </div>
 <div class="flex items-center justify-between"><span class="font-label-md text-label-md font-bold text-on-surface">Total TTC</span><span class="font-headline-md font-extrabold text-on-surface" id="veh-total">${fmt(Number(v.daily_rate || 0) + 10000)} FCFA</span></div>

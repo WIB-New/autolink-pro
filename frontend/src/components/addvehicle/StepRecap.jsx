@@ -86,7 +86,7 @@ export default function StepRecap({ form, photos, certify, setCertify, preview, 
               ))}
             </div>
             <div className="flex gap-2 flex-wrap mb-4">
-              <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1"><UserCheck size={10} className="text-teal-600" /> Location avec chauffeur professionnel (+{fmt(driverFee)} FCFA/j)</span>
+              <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1"><UserCheck size={10} className="text-teal-600" /> Chauffeur : {form.driverName || 'du propriétaire'} (+{fmt(driverFee)} FCFA/j)</span>
               <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1"><Fuel size={10} className="text-teal-600" /> {form.fuel || '—'}</span>
               {form.mileage && <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1"><Gauge size={10} className="text-teal-600" /> {fmt(form.mileage)} km au compteur</span>}
             </div>

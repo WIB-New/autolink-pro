@@ -569,8 +569,11 @@ class BookingViewSet(viewsets.ModelViewSet):
                     booking.status = Booking.Status.CONFIRMED
                     booking.save(update_fields=['status', 'updated_at'])
 
-            # Chauffeur
-            if driver_type == 'internal':
+            # Chauffeur : seul le chauffeur du propriétaire est utilisé
+            # (driver_type='owner'). Les chauffeurs AutoLink ('internal') sont
+            # désactivés — pas d'auto-assignation ; l'endpoint admin
+            # assign-driver reste disponible pour une éventuelle réactivation.
+            if driver_type == 'internal' and getattr(settings, 'INTERNAL_DRIVERS_ENABLED', False):
                 _assign_internal_driver(booking)
 
             # Notification propriétaire

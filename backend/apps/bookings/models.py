@@ -235,9 +235,11 @@ class Booking(models.Model):
             self.updated_at = booking.updated_at
 
     def _record_driver_earning(self):
-        """Crédite le chauffeur : forfait journalier × jours, versé sur son solde AutoLink."""
-        if not self.driver_id:
-            return
+        """Crédite le forfait chauffeur (journalier × jours).
+
+        Chauffeur plateforme (legacy 'internal') → versé sur son solde AutoLink.
+        Chauffeur du propriétaire ('owner') → versé au propriétaire, qui
+        rémunère lui-même son chauffeur."""
         from apps.drivers.models import DriverEarning, DriverProfile
         from apps.payments.models import WalletTransaction
 
@@ -247,6 +249,21 @@ class Booking(models.Model):
             return
         funded = payment.amount - payment.commission - payment.owner_payout - self.delivery_fee - self.intercity_fee
         if funded < amount:
+            return
+        if not self.driver_id:
+            if self.driver_type != self.DriverType.OWNER:
+                return
+            owner = self.vehicle.owner.__class__.objects.select_for_update().get(pk=self.vehicle.owner_id)
+            reference = f'DRV-{self.pk:04d}'
+            if WalletTransaction.objects.filter(user=owner, reference=reference).exists():
+                return
+            owner.balance = (owner.balance or 0) + amount
+            owner.save(update_fields=['balance', 'updated_at'])
+            WalletTransaction.objects.create(
+                user=owner, kind='topup', method='wallet', amount=amount,
+                balance_after=owner.balance, reference=reference,
+                note=f'Forfait chauffeur du propriétaire — {self}',
+            )
             return
         DriverProfile.objects.get_or_create(driver_id=self.driver_id)
         profile = DriverProfile.objects.select_for_update().get(driver_id=self.driver_id)

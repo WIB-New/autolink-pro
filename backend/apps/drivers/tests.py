@@ -16,23 +16,13 @@ class DriverRecruitmentTests(APITestCase):
         self.applicant = make_user('driver-applicant', 'CLIENT')
         self.client.force_authenticate(self.applicant)
 
-    def test_application_owner_can_submit_and_update_application(self):
-        response = self.client.post('/api/drivers/applications/', {
-            'experience_years': 4,
-            'has_valid_license': True,
-            'license_number': 'LIC-101',
-        }, format='json')
-        self.assertEqual(response.status_code, 201, response.data)
-        application_id = response.data['id']
-        updated = self.client.patch(
-            f'/api/drivers/applications/{application_id}/',
-            {'experience_years': 5, 'status': 'approved', 'reviewer_notes': 'forged'},
-            format='json',
-        )
-        self.assertEqual(updated.status_code, 200, updated.data)
-        self.assertEqual(updated.data['experience_years'], 5)
-        self.assertEqual(updated.data['status'], 'pending')
-        self.assertEqual(updated.data['reviewer_notes'], '')
+    def test_public_application_endpoint_removed(self):
+        """La candidature publique de chauffeur est retirée : les véhicules
+        sont loués avec le chauffeur du propriétaire."""
+        self.assertEqual(self.client.post('/api/drivers/applications/', {
+            'experience_years': 4, 'has_valid_license': True,
+        }, format='json').status_code, 404)
+        self.assertEqual(self.client.get('/api/drivers/applications/').status_code, 404)
 
     def test_admin_approval_promotes_applicant_and_creates_profile(self):
         application = DriverApplication.objects.create(

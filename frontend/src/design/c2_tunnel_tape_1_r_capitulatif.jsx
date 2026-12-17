@@ -158,11 +158,11 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="material-symbols-outlined text-[20px]">person_apron</span>
 </div>
 <div class="flex flex-col">
-<label class="flex items-center gap-2 font-headline-sm text-headline-sm text-on-surface cursor-pointer"><input id="opt-driver" type="checkbox" checked disabled class="hidden"/>Location avec chauffeur professionnel certifié</label>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Chauffeur professionnel certifié par la plateforme AutoLink Pro.</span>
+<label class="flex items-center gap-2 font-headline-sm text-headline-sm text-on-surface cursor-pointer"><input id="opt-driver" type="checkbox" checked disabled class="hidden"/>Location avec chauffeur professionnel</label>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Chauffeur du propriétaire, déclaré sur la fiche véhicule.</span>
 <div class="mt-1 flex items-center gap-1 text-primary font-label-sm text-label-sm font-semibold">
 <span class="material-symbols-outlined text-[14px]">verified_user</span>
-                    Conducteur habilité par la plateforme AutoLink Pro
+                    Véhicule loué avec chauffeur — vous êtes uniquement passager
                   </div>
 </div>
 </div>
@@ -324,7 +324,7 @@ const HTML = `<div class="flex flex-col w-full">
 </div>
 <div class="flex items-center justify-between py-1" id="row-driver" style="display:none">
 <div class="flex items-center gap-1 text-on-surface-variant">
-<span>Option Chauffeur certifié (24h)</span>
+<span>Option Chauffeur (24h)</span>
 </div>
 <span class="font-semibold text-on-surface" id="amt-driver">10 000 FCFA</span>
 </div>
@@ -430,7 +430,7 @@ export default function C2TunnelEtape1Recapitulatif() {
       .replace('08:30 (24h totales)', `${etime} (${realHours}h totales)`)
       .replace(/24h de r.servation/g, `${realHours}h de réservation`)
       .replace(/Location v.hicule \(1 jour \/ 24h\)/g, `Location véhicule (${days} jour${days > 1 ? 's' : ''} facturés / ${realHours}h)`)
-      .replace('Option Chauffeur certifié (24h)', `Option Chauffeur certifié (${days} jour${days > 1 ? 's' : ''})`)
+      .replace('Option Chauffeur (24h)', `Option Chauffeur (${days} jour${days > 1 ? 's' : ''})`)
       .replace('AWD 2022 • Douala Akwa', esc(`${v.category || ''} ${v.year || ''} · ${v.city || ''}`))
       .replace('55 000 FCFA', `${fmt(rate * days)} FCFA`)
       .replace('10 000 FCFA', drv ? `${fmt(10000 * days)} FCFA` : '')
