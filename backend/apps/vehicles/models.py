@@ -280,7 +280,7 @@ class Vehicle(models.Model):
     def _score(self):
         """Score objectif 0–100+ : année, kilométrage, état, valeur marchande."""
         s = 0.0
-        age = timezone.now().year - self.year
+        age = timezone.now().year - (self.year or timezone.now().year)
         s += 12 if age <= 1 else 10 if age <= 3 else 7 if age <= 6 else 4 if age <= 10 else 2
         km = self.mileage or 0
         s += 12 if km < 30000 else 10 if km < 80000 else 7 if km < 150000 else 4 if km < 250000 else 2
@@ -317,7 +317,7 @@ class Vehicle(models.Model):
         base = cfg['tier_base'].get(self.tier, cfg['tier_base']['standard'])
         if self.market_value:
             base = max(base, float(self.market_value) * float(cfg['market_value_rate']))
-        age = timezone.now().year - self.year
+        age = timezone.now().year - (self.year or timezone.now().year)
         if age <= 1:
             base += 5000
         elif age <= 3:
@@ -350,9 +350,10 @@ class Vehicle(models.Model):
     @property
     def promo_percent(self):
         """Remise en % vs tarif normal — 0 si pas de promotion active."""
-        if (self.promo_active and self.promo_price and self.daily_rate
-                and self.promo_price < self.daily_rate):
-            return int(round((self.daily_rate - self.promo_price) * 100 / self.daily_rate))
+        rate = Decimal(str(self.daily_rate or 0))
+        promo = Decimal(str(self.promo_price or 0))
+        if self.promo_active and promo > 0 and rate > 0 and promo < rate:
+            return int(round((rate - promo) * 100 / rate))
         return 0
 
     def save(self, *args, **kwargs):
@@ -367,10 +368,10 @@ class Vehicle(models.Model):
         indicative = float(self.computed_rate)
         margin = float(cfg['price_margin'])
         if not self.daily_rate:
-            self.daily_rate = indicative
+            self.daily_rate = Decimal(str(indicative))
         else:
             lo, hi = indicative * (1 - margin), indicative * (1 + margin)
-            self.daily_rate = min(max(float(self.daily_rate), lo), hi)
+            self.daily_rate = Decimal(str(min(max(float(self.daily_rate), lo), hi)))
         # 4) Défauts liés à la catégorie si non renseignés
         if self.deposit_amount is None:
             self.deposit_amount = cfg['tier_deposit'][self.tier]
