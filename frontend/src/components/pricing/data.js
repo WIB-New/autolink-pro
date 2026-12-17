@@ -60,7 +60,6 @@ export const INVOICE = {
     { label: 'Assurance tous risques — incluse',         amount: '0 FCFA' },
   ],
   total: '73 500 FCFA', totalNote: 'Tout inclus pour 3 jours — soit 24 500 FCFA/jour',
-  caution: '160 000 FCFA', cautionNote: 'Caution pré-autorisée, libérée à la restitution',
 };
 
 /* ── FAQ tarifs ──────────────────────────────────────── */
@@ -70,8 +69,8 @@ export const FAQS_TARIFS = [
     a: 'Le carburant urbain est inclus dans les formules 3H et 8H. Pour les locations de 24 h et plus, le véhicule est remis avec le plein et doit être restitué de la même façon.',
   },
   {
-    q: 'Comment se passe le dépôt et le déblocage de la caution ?',
-    a: 'La caution est simplement pré-autorisée sur votre portefeuille AutoLink Pro — jamais débitée. Elle est libérée automatiquement dès que l\'état de sortie est validé conforme.',
+    q: 'Une caution est-elle demandée ?',
+    a: 'Non. Aucune caution n\'est demandée sur les nouvelles réservations : seul le montant affiché avant paiement est débité.',
   },
   {
     q: 'Y a-t-il des frais cachés ou des frais de dossier ?',

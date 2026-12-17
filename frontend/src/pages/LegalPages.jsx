@@ -39,7 +39,7 @@ const PAGES = {
           'Créer et gérer votre compte (exécution du contrat) ;',
           'Vérifier l\'identité et la fiabilité des utilisateurs — sécurité de la communauté (intérêt légitime et obligation légale) ;',
           'Organiser les locations : mise en relation client–propriétaire–chauffeur, planification et suivi des trajets (exécution du contrat) ;',
-          'Traiter les paiements, cautions et remboursements (exécution du contrat et obligations comptables) ;',
+          'Traiter les paiements, frais intervilles et remboursements (exécution du contrat et obligations comptables) ;',
           'Prévenir la fraude, les usages abusifs et les litiges (intérêt légitime) ;',
           'Vous informer sur vos réservations et, avec votre accord, vous adresser nos offres (consentement, retirable à tout moment) ;',
           'Répondre à vos demandes et à nos obligations légales, fiscales et réglementaires.',
@@ -121,7 +121,7 @@ const PAGES = {
       },
       {
         title: '3. Réservations, paiement et annulation',
-        text: 'Une réservation est soumise à la disponibilité du véhicule et à la confirmation affichée dans l\'application. Le prix, les frais de service, la caution éventuelle, les moyens de paiement et les règles d\'annulation sont présentés avant validation.',
+        text: 'Une réservation est soumise à la disponibilité du véhicule et à la confirmation affichée dans l\'application. Le prix, les frais de service, les éventuels frais intervilles, les moyens de paiement et les règles d\'annulation sont présentés avant validation. Aucune caution n\'est demandée sur les nouvelles réservations.',
         items: [
           'Le paiement est sécurisé ; les fonds sont conservés par la plateforme jusqu\'à la bonne fin de la prestation ;',
           'La modification est gratuite jusqu\'à 15 minutes avant le départ ;',

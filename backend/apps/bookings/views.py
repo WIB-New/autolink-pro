@@ -14,7 +14,7 @@ from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.exceptions import PermissionDenied, ValidationError
-from .models import Booking
+from .models import Booking, RouteCache
 from .serializers import BookingSerializer
 
 # Transitions autorisées par rôle hors admin
@@ -482,15 +482,26 @@ class BookingViewSet(viewsets.ModelViewSet):
         data.pop('terms_accepted', None)
         data.pop('debit_authorized', None)
         vehicle = data['vehicle']
-        booking = Booking(**data, daily_rate=vehicle.daily_rate or vehicle.computed_rate, deposit_amount=vehicle.deposit_amount or 0)
+        data.setdefault('pickup_city', vehicle.current_city or vehicle.city)
+        data.setdefault('dropoff_city', data['pickup_city'])
+        booking = Booking(**data, daily_rate=vehicle.daily_rate or vehicle.computed_rate, deposit_amount=0)
         booking.calculate_price()
         balance = request.user.balance or Decimal('0')
-        required = booking.subtotal + booking.deposit_amount
+        required = booking.subtotal
         return Response({
             'days': booking.days, 'daily_rate': str(booking.daily_rate),
-            'rental_amount': str(booking.subtotal - booking.driver_fee - booking.delivery_fee),
+            'rental_amount': str(booking.subtotal - booking.driver_fee - booking.delivery_fee - booking.intercity_fee),
             'driver_fee': str(booking.driver_fee), 'delivery_fee': str(booking.delivery_fee),
-            'subtotal': str(booking.subtotal), 'deposit_amount': str(booking.deposit_amount),
+            'pickup_city': booking.pickup_city, 'dropoff_city': booking.dropoff_city,
+            'intercity_distance_km': str(booking.intercity_distance_km),
+            'intercity_duration_hours': str(booking.intercity_duration_hours),
+            'intercity_consumption_l_100km': str(booking.intercity_consumption_l_100km),
+            'intercity_fuel_cost': str(booking.intercity_fuel_cost),
+            'intercity_driver_cost': str(booking.intercity_driver_cost),
+            'intercity_margin_amount': str(booking.intercity_margin_amount),
+            'intercity_fee': str(booking.intercity_fee),
+            'intercity_details': booking.intercity_details,
+            'subtotal': str(booking.subtotal), 'deposit_amount': '0', 'deposit_required': False,
             'required_balance': str(required), 'balance': str(balance),
             'remaining_balance': str(balance - required),
             'shortfall': str(max(Decimal('0'), required - balance)),
@@ -511,7 +522,7 @@ class BookingViewSet(viewsets.ModelViewSet):
         # Conflit de dates : une réservation confirmée/active bloque la période
         conflict = Booking.objects.filter(
             vehicle=vehicle,
-            status__in=('confirmed', 'active'),
+            status__in=('confirmed', 'active', 'disputed'),
             start_date__lte=end,
             end_date__gte=start,
         ).exists()
@@ -575,8 +586,7 @@ class BookingViewSet(viewsets.ModelViewSet):
                 'CNI' if cl.id_document else '', 'Permis' if cl.driving_license else ''])) or 'aucun'
             detail = (f'{cl.get_full_name()} ({cl.email}, {cl.phone}) a réservé '
                       f'{vehicle} du {start} au {end} ({booking.days} j) — '
-                      f'{booking.subtotal} FCFA + caution {booking.deposit_amount} FCFA. '
-                      f'Documents : {docs}.')
+                      f'{booking.subtotal} FCFA. Documents : {docs}.')
             from apps.users.models import User as U
             for admin in U.objects.filter(role='ADMIN', is_active=True):
                 _notify(admin, f'Réservation BK-{booking.pk:04d}', detail)
@@ -585,18 +595,17 @@ class BookingViewSet(viewsets.ModelViewSet):
             booking.sync_vehicle_status()
 
     def _pay(self, booking, method, sandbox=False):
-        """Encaisse le client : location + caution de garantie.
-        Séquestre part proprio (85 %) + caution client bloqués jusqu'à la fin."""
+        """Encaisse le client : location + options, sans caution client.
+        Séquestre part proprio jusqu'à la fin."""
         from apps.payments.models import Payment, WalletTransaction
         import uuid
-        deposit = booking.deposit_amount or 0
-        total = booking.subtotal + deposit
+        deposit = Decimal('0')
+        total = booking.subtotal
         payer = booking.client.__class__.objects.select_for_update().get(pk=booking.client_id)
         if method == 'wallet':
             if (payer.balance or 0) < total:
                 raise ValidationError({
-                    'payment': f'Solde insuffisant : {total} F requis '
-                               f'({booking.subtotal} F location + {deposit} F caution).'
+                    'payment': f'Solde insuffisant : {total} F requis.'
                 })
             payer.balance -= total
             payer.save(update_fields=['balance', 'updated_at'])
@@ -615,7 +624,7 @@ class BookingViewSet(viewsets.ModelViewSet):
             booking=booking, payer=payer, method=method,
             status='completed', amount=booking.subtotal,
             commission=booking.commission_amount, owner_payout=booking.owner_amount,
-            escrow_status='held', deposit_amount=deposit, deposit_status='held',
+            escrow_status='held', deposit_amount=0, deposit_status='not_required',
             transaction_ref=f'AL-{uuid.uuid4().hex[:12].upper()}',
             provider_status='SANDBOX' if sandbox else '',
             paid_at=timezone.now(),
@@ -630,14 +639,14 @@ class BookingViewSet(viewsets.ModelViewSet):
         label = f'Location {booking.vehicle} — AutoLink BK-{booking.pk:04d}'
         if method == 'stripe':
             r = providers.stripe_create_checkout(
-                booking.subtotal + (booking.deposit_amount or 0), f'BK-{booking.pk:04d}', label,
+                booking.subtotal, f'BK-{booking.pk:04d}', label,
                 success_url=f'{base}stripe-return/?ctx=booking',
                 cancel_url=f'{base}stripe-return/?canceled=1&ctx=booking',
                 email=booking.client.email)
             ref, url = r['id'], r['url']
         else:
             r = providers.paypal_create_order(
-                booking.subtotal + (booking.deposit_amount or 0), f'BK-{booking.pk:04d}', label,
+                booking.subtotal, f'BK-{booking.pk:04d}', label,
                 return_url=f'{base}paypal-return/?ctx=booking',
                 cancel_url=f'{base}paypal-return/?canceled=1&ctx=booking')
             ref, url = r['id'], r['approval_url']
@@ -645,8 +654,8 @@ class BookingViewSet(viewsets.ModelViewSet):
             booking=booking, payer=booking.client, method=method,
             status='pending', amount=booking.subtotal,
             commission=booking.commission_amount, owner_payout=booking.owner_amount,
-            escrow_status='held', deposit_amount=booking.deposit_amount or 0,
-            deposit_status='held', transaction_ref=ref,
+            escrow_status='held', deposit_amount=0,
+            deposit_status='not_required', transaction_ref=ref,
         )
         return url
 
@@ -661,10 +670,10 @@ class BookingViewSet(viewsets.ModelViewSet):
         ref = f'BK-{booking.pk}-{uuid.uuid4().hex[:8]}'
         payment = Payment.objects.create(
             booking=booking, payer=booking.client, method=method, status='pending',
-            amount=booking.subtotal + (booking.deposit_amount or 0),
+            amount=booking.subtotal,
             commission=booking.commission_amount, owner_payout=booking.owner_amount,
-            escrow_status='held', deposit_amount=booking.deposit_amount or 0,
-            deposit_status='held', transaction_ref=ref,
+            escrow_status='held', deposit_amount=0,
+            deposit_status='not_required', transaction_ref=ref,
         )
         if method == 'mtn':
             result = providers.mtn_request_to_pay(payment.amount, phone, ref)
@@ -749,7 +758,7 @@ class BookingViewSet(viewsets.ModelViewSet):
         if booking.status not in ('pending', 'confirmed') or booking.start_date <= timezone.localdate():
             raise ValidationError({'detail': 'Cette réservation ne peut plus être modifiée.'})
         changes = {f for f, v in serializer.validated_data.items() if getattr(booking, f) != v}
-        allowed = {'start_date', 'end_date', 'start_time', 'end_time', 'pickup_address', 'dropoff_address', 'notes', 'driver_type'}
+        allowed = {'start_date', 'end_date', 'start_time', 'end_time', 'pickup_address', 'dropoff_address', 'dropoff_city', 'notes', 'driver_type'}
         if not changes <= allowed:
             raise PermissionDenied('Seules les dates, les lieux, les notes et le chauffeur sont modifiables.')
         try:
@@ -779,7 +788,8 @@ class BookingViewSet(viewsets.ModelViewSet):
         merged = {
             f: vd.get(f, getattr(booking, f))
             for f in ('start_date', 'end_date', 'start_time', 'end_time',
-                      'driver_type', 'pickup_address', 'dropoff_address', 'notes')
+                      'driver_type', 'pickup_address', 'dropoff_address',
+                      'dropoff_city', 'notes')
         }
         probe = Booking(
             vehicle=booking.vehicle, client=booking.client,
@@ -787,7 +797,9 @@ class BookingViewSet(viewsets.ModelViewSet):
             start_time=merged['start_time'], end_time=merged['end_time'],
             driver_type=merged['driver_type'],
             delivery_requested=booking.delivery_requested,
-            daily_rate=booking.daily_rate, deposit_amount=booking.deposit_amount,
+            daily_rate=booking.daily_rate, deposit_amount=0,
+            pickup_city=booking.pickup_city or booking.vehicle.current_city or booking.vehicle.city,
+            dropoff_city=merged['dropoff_city'],
         )
         probe.calculate_price()
         new_subtotal = probe.subtotal
@@ -825,7 +837,7 @@ class BookingViewSet(viewsets.ModelViewSet):
                 'delta': str(delta), 'subtotal': str(new_subtotal),
                 'pricing': {field: str(getattr(probe, field)) for field in (
                     'days', 'discount_percent', 'driver_fee', 'delivery_fee',
-                    'subtotal', 'commission_amount', 'owner_amount')},
+                    'intercity_fee', 'subtotal', 'commission_amount', 'owner_amount')},
                 'delta_paid': want_extra > 0,
                 'previous_owner_response': prev.get('previous_owner_response', booking.owner_response),
             }
@@ -886,8 +898,8 @@ class BookingViewSet(viewsets.ModelViewSet):
             'days': 'jour(s)' if language != 'en' else 'day(s)',
             'rate': 'Tarif journalier' if language != 'en' else 'Daily rate',
             'discount': 'Remise' if language != 'en' else 'Discount',
-            'subtotal': 'Sous-total' if language != 'en' else 'Subtotal',
-            'deposit': 'Caution (séquestre)' if language != 'en' else 'Deposit (escrow)',
+            'subtotal': 'Total à payer' if language != 'en' else 'Total due',
+            'intercity': 'Frais intervilles' if language != 'en' else 'Intercity fee',
             'payment': 'Paiement' if language != 'en' else 'Payment',
             'issued': 'Date d’émission' if language != 'en' else 'Issue date',
             'footer': ('AutoLink Pro — location de véhicules vérifiés · Douala & Yaoundé · '
@@ -932,8 +944,8 @@ class BookingViewSet(viewsets.ModelViewSet):
         amounts = Table([
             amount_row(tr['rate'], str(booking.daily_rate) + ' FCFA'),
             amount_row(tr['discount'], str(booking.discount_percent) + ' %'),
+            amount_row(tr['intercity'], str(booking.intercity_fee) + ' FCFA'),
             amount_row(tr['subtotal'], str(booking.subtotal) + ' FCFA', strong=True),
-            amount_row(tr['deposit'], str(booking.deposit_amount) + ' FCFA', strong=True),
         ], colWidths=[120 * mm, 55 * mm])
         amounts.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), light),
@@ -1024,8 +1036,8 @@ class BookingViewSet(viewsets.ModelViewSet):
             kv('Prise en charge', escape(booking.pickup_address or 'À convenir')),
             kv('Restitution', escape(booking.dropoff_address or 'À convenir')),
             kv('Chauffeur', escape(booking.driver.get_full_name() if booking.driver_id else 'Sans chauffeur')),
+            kv('Frais intervilles', f'{booking.intercity_fee:,.0f} FCFA'.replace(',', ' ')),
             kv('Total location', f'{booking.subtotal or booking.total_price:,.0f} FCFA'.replace(',', ' ')),
-            kv('Caution (séquestre)', f'{booking.deposit_amount:,.0f} FCFA — restituée 100% après inspection'.replace(',', ' ')),
         ], colWidths=[45 * mm, 130 * mm])
         details.setStyle(TableStyle([
             ('GRID', (0, 0), (-1, -1), 0.25, colors.HexColor('#cbd5e1')),
@@ -1036,8 +1048,8 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         clauses = [
             'Le locataire déclare détenir les pièces requises (CNI, permis valide le cas échéant) conformément à la réglementation CEMAC.',
-            'La caution sous séquestre est restituée intégralement sous 15 jours après restitution conforme du véhicule.',
-            'Toute annulation pendant la location : caution remboursée à 100%, seuls les jours restants sont remboursés.',
+            'Aucune caution n’est demandée au locataire ; les frais intervilles affichés sont calculés selon la ville de restitution.',
+            'Toute annulation ou modification produit un réajustement enregistré dans le dossier de réservation.',
             'Le kilométrage forfaitaire de 250 km/jour s\'applique — 150 FCFA/km supplémentaire.',
             'Assurance Tous Risques Activa Assurances incluse dans le tarif (collision, vol, assistance 24/7).',
             'Ce contrat préliminaire sera confirmé par la signature du contrat définitif à la prise en charge.',
@@ -1094,7 +1106,7 @@ class BookingViewSet(viewsets.ModelViewSet):
         language = get_user_language(booking.client)
         reference = f'BK-{booking.pk:04d}'
         details = (f'Vehicule : {booking.vehicle}\nPeriode : {booking.start_date} → {booking.end_date}\n'
-                   f'Total : {booking.subtotal or booking.total_price} FCFA\nCaution : {booking.deposit_amount} FCFA\n')
+                   f'Total : {booking.subtotal or booking.total_price} FCFA\nFrais intervilles : {booking.intercity_fee} FCFA\n')
         if language == 'en':
             subject = f'Booking confirmed — {reference} | AutoLink Pro'
             body = f'Hello {booking.client.first_name or booking.client.username},\n\nYour booking is confirmed.\n{details}\nReceipt and preliminary contract attached.\n— AutoLink Pro'
@@ -1181,10 +1193,8 @@ class BookingViewSet(viewsets.ModelViewSet):
     @staticmethod
     def _refund_client_cancel(booking):
         """Annulation client : remboursement selon la politique avant/après le début.
-        - Avant le début : réservation 100 % remboursée + caution remboursée
-          partiellement (AutoLink conserve cancel_deposit_keep_percent %).
-        - À/after le début : caution 100 % remboursée + seuls les jours restants
-          de location sont remboursés (le jour d'annulation inclus est dû)."""
+        Les cautions historiques restent traitées ; les nouvelles réservations
+        n'en ont plus et ne remboursent que le montant réellement dû."""
         from apps.payments.models import WalletTransaction
         from apps.users.models import PlatformSettings, User
         try:
@@ -1232,7 +1242,7 @@ class BookingViewSet(viewsets.ModelViewSet):
                     balance_after=client.balance, reference=f'BK-{booking.pk:04d}-REF',
                     note=f'Remboursement annulation {booking.vehicle}')
             payment.escrow_status = 'refunded'
-            payment.deposit_status = 'released'
+            payment.deposit_status = 'released' if deposit else 'not_required'
             payment.status = 'refunded'
             payment.save(update_fields=['escrow_status', 'deposit_status', 'status'])
         _notify(client, 'Réservation annulée',
@@ -1411,6 +1421,30 @@ class BookingViewSet(viewsets.ModelViewSet):
         if page is not None:
             return self.get_paginated_response(self.get_serializer(page, many=True).data)
         return Response(self.get_serializer(queryset, many=True).data)
+
+    @action(detail=False, methods=['get', 'patch'], url_path='route-cache')
+    def route_cache(self, request):
+        """Distances routières mises en cache — consultation/correction admin."""
+        if request.user.role != 'ADMIN':
+            raise PermissionDenied('Réservé à l’administration.')
+        if request.method == 'GET':
+            rows = RouteCache.objects.all()[:500]
+            return Response([{
+                'id': r.id, 'origin_city': r.origin_city, 'destination_city': r.destination_city,
+                'distance_km': str(r.distance_km), 'duration_hours': str(r.duration_hours),
+                'provider': r.provider, 'updated_at': r.updated_at,
+            } for r in rows])
+        from .intercity import norm_city
+        cache, _ = RouteCache.objects.update_or_create(
+            origin_city=norm_city(request.data.get('origin_city')),
+            destination_city=norm_city(request.data.get('destination_city')),
+            defaults={
+                'distance_km': Decimal(str(request.data.get('distance_km') or 0)),
+                'duration_hours': Decimal(str(request.data.get('duration_hours') or 0)),
+                'provider': 'admin_override',
+            },
+        )
+        return Response({'id': cache.id, 'provider': cache.provider})
 
     @action(detail=False, methods=['get'])
     def stats(self, request):

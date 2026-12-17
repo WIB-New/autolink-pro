@@ -36,7 +36,7 @@ const MOCK_VEHICLE = {
   rating_count: 8,
   status: 'approved',
   daily_rate: 20000,
-  deposit_amount: 50000,
+  deposit_amount: 0,
   description: 'Toyota Corolla 2016 en excellent état, très bien entretenue. Parfait pour vos déplacements en ville et trajets interurbains. Climatisation fonctionnelle, consommation économique et confort optimal.',
   equipments: ['Climatisation', 'Bluetooth', 'USB', 'Régulateur de vitesse'],
   image_url: 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80',
@@ -125,7 +125,7 @@ export default function VehicleDetailClient() {
             <div className="p-4 rounded-xl bg-surface-container-low dark:bg-slate-900">
               <div className="font-headline-xl text-headline-xl text-primary">{formatNumber(vehicleRate(vehicle))} <span className="font-label-lg text-label-lg">FCFA / jour</span></div>
               <div className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                {t('Caution : {{amount}} FCFA', { amount: formatNumber(vehicle.deposit_amount || 0) })}
+                {t('Aucune caution — frais intervilles calculés avant paiement')}
               </div>
             </div>
 
@@ -193,7 +193,7 @@ export default function VehicleDetailClient() {
             </li>
             <li className="flex items-start gap-2">
               <Icon name="check_circle" className="text-primary shrink-0 mt-0.5" size={18} />
-              <span>{t('Caution bloquée et restituée après retour conforme')}</span>
+              <span>{t('Aucune caution ; inspection de restitution documentée')}</span>
             </li>
             <li className="flex items-start gap-2">
               <Icon name="check_circle" className="text-primary shrink-0 mt-0.5" size={18} />

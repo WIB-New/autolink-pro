@@ -92,8 +92,8 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 </div>
 <div class="flex flex-col">
 <span class="font-label-sm text-label-sm text-primary font-semibold uppercase tracking-wider">Étape 2 • Sécurisée</span>
-<span class="font-headline-sm text-headline-sm text-on-surface text-[15px] leading-snug">Séquestre caution</span>
-<span class="text-on-surface-variant font-body-sm text-body-sm">150 000 FCFA bloqués</span>
+<span class="font-headline-sm text-headline-sm text-on-surface text-[15px] leading-snug">Paiement sécurisé</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">Aucune caution</span>
 </div>
 </div>
 <!-- Step 3 (Active Upcoming) -->
@@ -125,8 +125,8 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 </div>
 <div class="flex flex-col">
 <span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Étape 5 • Finalisation</span>
-<span class="font-headline-sm text-headline-sm text-on-surface text-[15px] leading-snug">Déblocage caution</span>
-<span class="text-on-surface-variant font-body-sm text-body-sm">Sous 15 min après retour</span>
+<span class="font-headline-sm text-headline-sm text-on-surface text-[15px] leading-snug">Clôture location</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">Validation après retour</span>
 </div>
 </div>
 </div>
@@ -296,20 +296,16 @@ const HTML = `<div class="flex flex-col w-full pb-16">
             </div>
 </div>
 </div>
-<!-- Caution Séquestre Box -->
+<!-- Sécurité paiement -->
 <div class="p-4 rounded-xl bg-surface-container-high/60 flex flex-col gap-2.5">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-1.5 text-on-surface font-label-md text-label-md font-bold">
-<span class="material-symbols-outlined text-primary text-[18px]">account_balance</span>
-              Caution bloquée sous séquestre
+<span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+              Aucune caution demandée
             </div>
-<span class="font-currency-display text-[17px] font-bold text-on-surface">150 000 FCFA</span>
+<span class="font-currency-display text-[17px] font-bold text-on-surface">0 FCFA</span>
 </div>
-<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
-          </p>
-<div class="flex items-center gap-2 pt-1 text-[11px] font-label-sm text-primary">
-<span class="material-symbols-outlined text-[15px]">verified</span>
-          </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">Seul le montant de la réservation est débité.</p>
 </div>
 </section>
 <!-- Bloc Annulation & Remboursement calculé en direct -->
@@ -338,11 +334,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <span class="">Remboursement réservation :</span>
 <span class="font-bold text-primary">73 500 FCFA (100%)</span>
 </div>
-<div class="flex items-center justify-between font-label-md text-label-md text-on-surface">
-<span class="">Déblocage caution :</span>
-</div>
-<span class="text-body-sm font-body-sm text-[11px] text-on-surface-variant mt-1">
-          </span>
+<span class="text-body-sm font-body-sm text-[11px] text-on-surface-variant mt-1">Aucune caution à débloquer.</span>
 </div>
 <button class="w-full py-2.5 px-4 rounded-lg bg-error-container text-error hover:bg-error hover:text-on-error transition-all font-label-md text-label-md font-semibold flex items-center justify-center gap-2" type="button">
 <span class="material-symbols-outlined text-[18px]">cancel</span>

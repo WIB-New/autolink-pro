@@ -103,7 +103,7 @@ function DisputeModal({ booking, onClose, onDone }) {
   return (
     <Modal title={t('Signaler un problème')} icon="report" onClose={onClose}
       footer={<><button onClick={onClose} className="btn-secondary flex-1">{t('Annuler')}</button><button onClick={submit} disabled={!reason.trim() || sending} className="btn-danger flex-1">{sending ? t('Envoi…') : t('Ouvrir le litige')}</button></>}>
-      <p className="font-body-md text-body-md text-on-surface-variant">{t('Véhicule :')} <strong>{booking.vehicle_name}</strong>. {t('En cas de panne ou de problème imputable au véhicule, la caution reste gelée et un administrateur AutoLink arbitre votre dossier.')}</p>
+      <p className="font-body-md text-body-md text-on-surface-variant">{t('Véhicule :')} <strong>{booking.vehicle_name}</strong>. {t('En cas de panne ou de problème imputable au véhicule, le paiement reste gelé et un administrateur AutoLink arbitre votre dossier.')}</p>
       <label><span className="label">{t('Décrivez le problème')}</span><textarea className="input-field resize-none" rows={3} placeholder={t('Ex : panne moteur, climatisation HS, véhicule non conforme…')} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
       {error && <p className="rounded-xl px-3 py-2 bg-error-container text-on-error-container font-body-sm text-body-sm">{error}</p>}
     </Modal>
@@ -164,7 +164,7 @@ export default function MyBookings() {
   const cancelBooking = async (id) => {
     const confirmed = await confirm({
       title: t('Annuler cette réservation ?'),
-      message: t('Cette action annulera la réservation et recréditera la location et la caution sur votre portefeuille.'),
+      message: t('Cette action annulera la réservation et recréditera le montant éligible sur votre portefeuille.'),
       confirmLabel: t('Annuler la réservation'),
       danger: true,
     });
@@ -180,7 +180,7 @@ export default function MyBookings() {
   const upcomingCount = (counts.confirmed || 0) + (counts.pending || 0);
 
   return (
-    <DashboardLayout title={t('Mes réservations')} subtitle={t('Suivez vos locations, cautions, reçus et litiges.')}
+    <DashboardLayout title={t('Mes réservations')} subtitle={t('Suivez vos locations, paiements, reçus et litiges.')}
       actions={<button onClick={() => navigate('/client/search')} className="btn-primary"><Icon name="add" size={20} />{t('Nouvelle réservation')}</button>}>
       <div className="flex flex-col gap-6">
         {payBanner === 'success' && <div className="rounded-xl px-4 py-3 bg-primary-fixed/40 text-on-primary-fixed-variant font-label-lg text-label-lg flex items-center gap-2"><Icon name="check_circle" />{t('Paiement confirmé — votre réservation est validée. Le propriétaire a été notifié.')}</div>}
@@ -246,15 +246,15 @@ export default function MyBookings() {
                       <span className="flex items-center gap-1.5"><Icon name="badge" size={18} />{driverLabel(b)}</span>
                       <span className="flex items-center gap-1.5"><Icon name="credit_card" size={18} />{t(PAY_LABEL[b.payment_method] || '—')}</span>
                     </div>
-                    {b.escrow_status === 'held' && <p className="flex items-center gap-1.5 font-body-sm text-body-sm text-primary"><Icon name="lock" size={16} />{t("Paiement sécurisé — caution bloquée jusqu'à la fin de la location")}</p>}
-                    {b.escrow_status === 'disputed' && <p className="flex items-center gap-1.5 font-body-sm text-body-sm text-error"><Icon name="gavel" size={16} />{t("Litige en cours — la caution est gelée en attendant l'arbitrage AutoLink")}</p>}
+                    {b.escrow_status === 'held' && <p className="flex items-center gap-1.5 font-body-sm text-body-sm text-primary"><Icon name="lock" size={16} />{t("Paiement sécurisé jusqu'à la fin de la location")}</p>}
+                    {b.escrow_status === 'disputed' && <p className="flex items-center gap-1.5 font-body-sm text-body-sm text-error"><Icon name="gavel" size={16} />{t("Litige en cours — le paiement est gelé en attendant l'arbitrage AutoLink")}</p>}
                     {b.client_rating && <div className="flex">{Array.from({ length: b.client_rating }).map((_, i) => <Icon key={i} name="star" fill size={16} className="text-tertiary-container" />)}</div>}
                   </div>
                   <div className="md:text-right flex md:flex-col justify-between gap-1">
                     <div>
                       <div className="font-headline-lg text-headline-lg text-on-surface dark:text-white">{formatNumber(b.subtotal)} <span className="font-label-sm text-label-sm text-on-surface-variant">FCFA</span></div>
                       {Number(b.discount_percent) > 0 && <div className="font-body-sm text-body-sm text-primary">{t('-{{p}} % longue durée appliqué', { p: b.discount_percent })}</div>}
-                      {Number(b.deposit_amount) > 0 && <div className="font-body-sm text-body-sm text-tertiary">{t('Caution {{n}} F', { n: formatNumber(b.deposit_amount) })} {b.deposit_status === 'released' ? t('· restituée') : b.deposit_status === 'held' ? t('· bloquée') : b.deposit_status === 'forfeited' ? t('· retenue') : ''}</div>}
+                      {Number(b.deposit_amount) > 0 && <div className="font-body-sm text-body-sm text-tertiary">{t('Caution historique {{n}} F', { n: formatNumber(b.deposit_amount) })} {b.deposit_status === 'released' ? t('· restituée') : b.deposit_status === 'held' ? t('· bloquée') : b.deposit_status === 'forfeited' ? t('· retenue') : ''}</div>}
                     </div>
                   </div>
                 </div>

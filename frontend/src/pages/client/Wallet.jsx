@@ -111,8 +111,8 @@ export default function Wallet() {
 
   return (
     <DashboardLayout
-      title={t('Mon Portefeuille & Gestion des Cautions')}
-      subtitle={t('Gérez votre solde numérique, rechargez vos fonds et suivez vos cautions sous séquestre en toute transparence.')}
+      title={t('Mon Portefeuille')}
+      subtitle={t('Gérez votre solde numérique, rechargez vos fonds et consultez votre historique financier en toute transparence.')}
       actions={(
         <>
           <button onClick={() => setModal({ amount: 25000 })} className="btn-primary"><Icon name="add_circle" size={20} />{t('Recharger mon portefeuille')}</button>
@@ -132,8 +132,8 @@ export default function Wallet() {
           <div className="flex items-start gap-3">
             <span className="w-10 h-10 rounded-full bg-surface-container-high text-primary flex items-center justify-center shrink-0"><Icon name="verified_user" /></span>
             <div>
-              <div className="font-headline-sm text-headline-sm text-on-surface dark:text-white">{t('Garantie séquestre des cautions')}</div>
-              <p className="font-body-sm text-body-sm text-on-surface-variant dark:text-slate-400">{t('Les cautions ne sont jamais encaissées par les propriétaires : elles restent bloquées pendant la location puis vous sont restituées après l’état des lieux retour.')}</p>
+              <div className="font-headline-sm text-headline-sm text-on-surface dark:text-white">{t('Paiement sécurisé')}</div>
+              <p className="font-body-sm text-body-sm text-on-surface-variant dark:text-slate-400">{t('Seul le montant de votre réservation est débité. Les éventuelles cautions déjà restituées restent visibles dans votre historique.')}</p>
             </div>
           </div>
           <div className="flex gap-2 shrink-0">
@@ -161,13 +161,13 @@ export default function Wallet() {
           <div className="lg:col-span-5 card-dark flex flex-col justify-between gap-5">
             <div>
               <div className="flex items-center justify-between">
-                <span className="font-label-sm text-label-sm uppercase tracking-wider text-surface-variant font-bold">{t('Caution bloquée sous séquestre')}</span>
+                <span className="font-label-sm text-label-sm uppercase tracking-wider text-surface-variant font-bold">{t('Cautions historiques')}</span>
                 <span className="w-9 h-9 rounded-full bg-surface-variant/15 flex items-center justify-center text-tertiary-fixed-dim"><Icon name="lock" /></span>
               </div>
               <div className="font-headline-xl text-headline-xl tracking-tight text-surface-bright mt-3">{formatNumber(heldDeposit)} <span className="font-headline-sm text-headline-sm text-surface-variant">FCFA</span></div>
             </div>
             <div className="flex flex-col gap-2">
-              {held.length === 0 && <p className="font-body-sm text-body-sm text-surface-variant">{t('Aucune caution bloquée actuellement.')}</p>}
+              {held.length === 0 && <p className="font-body-sm text-body-sm text-surface-variant">{t('Aucune caution historique à afficher.')}</p>}
               {held.slice(0, 2).map((item) => (
                 <Link key={item.booking} to={`/client/bookings/${item.booking}`} className="rounded-lg bg-surface-variant/10 hover:bg-surface-variant/20 p-3 flex items-center justify-between gap-3">
                   <span className="flex items-center gap-2 min-w-0">
@@ -181,7 +181,7 @@ export default function Wallet() {
                 </Link>
               ))}
             </div>
-            <p className="font-body-sm text-body-sm text-surface-variant border-t border-surface-variant/15 pt-3">{t('Caution restituée automatiquement à la clôture de la location sans dommage.')}</p>
+            <p className="font-body-sm text-body-sm text-surface-variant border-t border-surface-variant/15 pt-3">{t('Les nouvelles réservations ne requièrent aucune caution.')}</p>
           </div>
 
           <div className="lg:col-span-3 card flex flex-col gap-3">

@@ -32,9 +32,9 @@ export const STEPS_5 = [
   },
   {
     num: '05', icon: ShieldCheck,
-    title: 'Restitution & caution débloquée',
-    desc: 'À la fin de la location, l’état de sortie est comparé à l’état d’entrée. Si tout est conforme, votre caution est débloquée immédiatement — sans discussion.',
-    mock: { tag: 'Fin de location', lines: ['État conforme — aucune retenue', 'Caution reversée : +150 000 FCFA'], btn: 'Voir le détail' },
+    title: 'Restitution & localisation actualisée',
+    desc: 'À la fin de la location, l’état de sortie est comparé à l’état d’entrée et la ville actuelle du véhicule est mise à jour pour la réservation suivante.',
+    mock: { tag: 'Fin de location', lines: ['État conforme — inspection validée', 'Ville actuelle : Bafoussam'], btn: 'Voir le détail' },
   },
 ];
 
@@ -42,32 +42,32 @@ export const STEPS_5 = [
 export const WALLET_FEATURES = [
   { icon: Wallet,       title: 'Dépôt instantané',             desc: 'Alimentez votre portefeuille par Mobile Money en quelques secondes.' },
   { icon: Zap,          title: 'Paiement en 1 clic',           desc: 'Réglez vos locations sans ressaisir vos informations à chaque fois.' },
-  { icon: ShieldCheck,  title: 'Caution automatique',          desc: 'La caution est bloquée puis libérée automatiquement, sans intervention.' },
+  { icon: ShieldCheck,  title: 'Aucune caution',               desc: 'Les nouvelles réservations ne demandent aucun dépôt de garantie.' },
   { icon: Timer,        title: 'Remboursement ultra rapide',   desc: 'Annulation ou fin de location : vos fonds repartent sous 24 h.' },
 ];
 
-/* ── Caution sécurisée : avant / après ───────────────── */
+/* ── Restitution contrôlée : avant / après ───────────── */
 export const CAUTION_RISKS = [
-  'Caution en espèces jamais restituée intégralement',
-  'Retenues abusives justifiées après coup',
-  'Aucune preuve de l’état du véhicule au départ',
+  'Restitution improvisée sans preuve horodatée',
+  'Ville actuelle du véhicule mal suivie',
+  'Frais intervilles opaques ou négociés au cas par cas',
   'Litiges interminables sans médiateur',
 ];
 export const CAUTION_GAINS = [
   'État des lieux photo horodaté à l’entrée et à la sortie',
-  'Caution sur compte séquestre — jamais chez le propriétaire',
-  'Déblocage automatique si l’état de sortie est conforme',
-  'Médiation AutoLink Pro et dédommagement en cas de litige',
+  'Aucune caution sur les nouvelles réservations',
+  'Frais intervilles calculés avant paiement',
+  'Médiation AutoLink Pro en cas de litige',
 ];
 export const CAUTION_REFUND = [
   'État de sortie validé en moins de 24 h',
-  'Remboursement automatique sous 48 h maximum',
-  'Suivi en temps réel dans votre Portefeuille AutoLink',
+  'Remboursement éligible suivi dans le dossier',
+  'Historique complet dans votre Portefeuille AutoLink',
 ];
 export const CAUTION_SEQUESTER = [
-  'Fonds bloqués chez un partenaire de paiement agréé',
-  'Jamais sur le compte du propriétaire ni d’AutoLink Pro',
-  'Traçabilité complète de chaque franc séquestré',
+  'Paiement limité au montant affiché avant validation',
+  'Frais intervilles détaillés : carburant, chauffeur, marge',
+  'Traçabilité complète de chaque réservation',
 ];
 export const CAUTION_DISPUTE = [
   'Médiateur neutre AutoLink Pro qui tranche sous 7 jours',

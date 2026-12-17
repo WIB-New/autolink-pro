@@ -91,11 +91,11 @@ export default function StepRecap({ form, photos, certify, setCertify, preview, 
               {form.mileage && <span className="text-[9px] font-bold text-slate-500 bg-slate-50 border border-slate-100 px-2.5 py-1.5 rounded-lg flex items-center gap-1"><Gauge size={10} className="text-teal-600" /> {fmt(form.mileage)} km au compteur</span>}
             </div>
             <div className="bg-slate-50 rounded-2xl p-4">
-              <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-2.5">Conditions tarifaires &amp; Caution — Sécurisation Orange Money / MTN MoMo</div>
+              <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-2.5">Conditions tarifaires — Sécurisation Orange Money / MTN MoMo</div>
               <div className="grid grid-cols-3 gap-3">
                 {[
                   { l: 'Tarif journalier de base', v: `${fmt(rate)} FCFA`, s: discountText || 'Aucune remise longue durée' },
-                  { l: 'Caution séquestre', v: `${fmt(preview?.deposit)} FCFA`, s: 'Définie par la grille de la gamme — libérée après restitution' },
+                  { l: 'Caution client', v: '0 FCFA', s: 'Aucune caution sur les nouvelles réservations' },
                   { l: 'Points de remise', v: `${hubs.length} Hub${hubs.length > 1 ? 's' : ''}`, s: `Hub gratuit · Livraison +${fmt(deliveryFee)} F` },
                 ].map(c => (
                   <div key={c.l}>
@@ -152,7 +152,7 @@ export default function StepRecap({ form, photos, certify, setCertify, preview, 
                 CEMAC</strong> déposés.
               </span>
             </label>
-            <p className="text-[9px] text-slate-400 flex items-center gap-1.5 mb-4"><ShieldCheck size={11} className="text-teal-600" /> Caution et versements garantis par séquestre bancaire &amp; API Orange / MTN Mobile Money</p>
+            <p className="text-[9px] text-slate-400 flex items-center gap-1.5 mb-4"><ShieldCheck size={11} className="text-teal-600" /> Versements garantis par séquestre bancaire &amp; API Orange / MTN Mobile Money</p>
             <button onClick={onEdit}
               className="w-full flex items-center justify-center gap-1.5 text-[10px] font-bold text-slate-600 border border-slate-200 hover:border-teal-400 py-2.5 rounded-xl transition-colors"><Pencil size={11} /> Modifier l'annonce</button>
           </div>

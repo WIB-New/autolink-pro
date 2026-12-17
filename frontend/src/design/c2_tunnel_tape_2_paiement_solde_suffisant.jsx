@@ -27,6 +27,7 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
     start_time: stime, end_time: etime,
     driver_type: 'internal',
     delivery_requested: params.get('delivery') === '1',
+    dropoff_city: params.get('dropoff_city') || '',
   }), [vid, start, end, stime, etime, params]);
   const hours = (new Date(`${end}T${etime}`) - new Date(`${start}T${stime}`)) / 36e5;
   const valid = Boolean(vid && start && end && Number.isFinite(hours) && hours >= 0);
@@ -79,7 +80,7 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
         const data = await refreshQuote();
         if (active && data && Number(data.shortfall) === 0) {
           setRechargeOpen(false);
-          setRechargeMessage('Votre portefeuille couvre maintenant la réservation et la caution. Vous pouvez confirmer le paiement.');
+          setRechargeMessage('Votre portefeuille couvre maintenant la réservation. Vous pouvez confirmer le paiement.');
           requestAnimationFrame(() => {
             paymentButton.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
             paymentButton.current?.focus();
@@ -135,7 +136,6 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
   };
 
   const total = Number(quote?.subtotal || 0);
-  const deposit = Number(quote?.deposit_amount || 0);
   const required = Number(quote?.required_balance || 0);
   const enough = quote && Number(quote.shortfall) === 0;
   const name = vehicle ? `${vehicle.brand} ${vehicle.model} ${vehicle.year}` : '';
@@ -170,20 +170,17 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
           {/* Balance Status Card (Solde Suffisant) */}
           <section className={panel}>
             {/* Positive Eligibility Indicator */}
-            <p role="status" className={`p-4 rounded-lg font-bold flex items-center gap-2 ${enough ? 'bg-primary/10 text-primary' : 'bg-error-container text-on-error-container'}`}><Icon>{enough ? 'check_circle' : 'info'}</Icon>{enough ? 'Solde suffisant pour régler la réservation et bloquer la caution' : `Solde insuffisant : ${fmt(quote.shortfall)} FCFA à recharger`}</p>
+            <p role="status" className={`p-4 rounded-lg font-bold flex items-center gap-2 ${enough ? 'bg-primary/10 text-primary' : 'bg-error-container text-on-error-container'}`}><Icon>{enough ? 'check_circle' : 'info'}</Icon>{enough ? 'Solde suffisant pour régler la réservation' : `Solde insuffisant : ${fmt(quote.shortfall)} FCFA à recharger`}</p>
             {/* Financial Flow Breakdown */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {[['account_balance_wallet', 'Solde actuel disponible', quote.balance], ['remove_circle_outline', 'Montant mobilisé (location + caution)', required], ['savings', 'Solde restant projeté', quote.remaining_balance]].map(([icon, label, value]) => <div key={icon} className="p-4 rounded-lg bg-surface-container-low"><span className="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm"><Icon>{icon}</Icon>{label}</span><p className="mt-2 font-bold text-headline-sm text-on-surface">{fmt(value)} <small className="text-label-sm">FCFA</small></p></div>)}
+              {[['account_balance_wallet', 'Solde actuel disponible', quote.balance], ['remove_circle_outline', 'Montant à débiter', required], ['savings', 'Solde restant projeté', quote.remaining_balance]].map(([icon, label, value]) => <div key={icon} className="p-4 rounded-lg bg-surface-container-low"><span className="flex items-center gap-1 text-on-surface-variant font-label-sm text-label-sm"><Icon>{icon}</Icon>{label}</span><p className="mt-2 font-bold text-headline-sm text-on-surface">{fmt(value)} <small className="text-label-sm">FCFA</small></p></div>)}
             </div>
             {!enough && <button type="button" className="px-4 py-3 bg-primary text-on-primary rounded-xl font-bold" onClick={() => { setAmount(String(Math.max(500, Math.ceil(Number(quote.shortfall))))); setRechargeError(''); setRechargeMessage(''); setRechargeOpen(true); }}>Recharger mon portefeuille</button>}
             {rechargeMessage && !rechargeOpen && <p role="status" className="text-primary">{rechargeMessage}</p>}
           </section>
-          {/* Escrow / Deposit Management */}
           <section className={panel}>
-            <h2 className="font-headline-sm text-headline-sm flex items-center gap-2"><Icon>gavel</Icon>Gestion de la Caution sous Séquestre</h2>
-            {/* Escrow Method Selector */}
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">Mode de provisionnement du séquestre</span>
-            <div className="p-4 rounded-lg border border-primary flex items-center justify-between"><span className="flex items-center gap-2"><Icon>account_balance_wallet</Icon>Portefeuille AutoLink lié</span><Icon>lock</Icon></div>
+            <h2 className="font-headline-sm text-headline-sm flex items-center gap-2"><Icon>verified</Icon>Aucune caution à avancer</h2>
+            <p className="text-on-surface-variant">Le débit porte uniquement sur la location, les options et les éventuels frais intervilles affichés.</p>
           </section>
           {/* Legal & Contract Acceptance */}
           <section className={panel}>
@@ -191,7 +188,7 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
             {/* Checkbox 1 */}
             <div className="flex items-start gap-3"><input id="accept-terms" type="checkbox" checked={accepted} onChange={(e) => setAccepted(e.target.checked)} className="mt-1 w-5 h-5 accent-primary"/><label htmlFor="accept-terms">J’accepte les </label><button type="button" onClick={() => setTermsOpen(true)} className="text-primary underline text-left">Conditions Générales de Location AutoLink Pro</button></div>
             {/* Checkbox 2 */}
-            <label className="flex items-start gap-3"><input type="checkbox" checked={authorized} onChange={(e) => setAuthorized(e.target.checked)} className="mt-1 w-5 h-5 accent-primary"/><span>J’autorise le débit de <strong>{fmt(total)} FCFA</strong> pour la réservation et le blocage de <strong>{fmt(deposit)} FCFA</strong> de caution sur mon portefeuille, soit <strong>{fmt(required)} FCFA</strong> mobilisés au total.</span></label>
+            <label className="flex items-start gap-3"><input type="checkbox" checked={authorized} onChange={(e) => setAuthorized(e.target.checked)} className="mt-1 w-5 h-5 accent-primary"/><span>J’autorise le débit de <strong>{fmt(required)} FCFA</strong> sur mon portefeuille pour cette réservation.</span></label>
           </section>
           {/* Main Action CTA */}
           <button ref={paymentButton} type="button" disabled={!enough || !accepted || !authorized || busy} onClick={pay} className="w-full py-4 bg-primary text-on-primary rounded-xl font-bold flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"><Icon>lock</Icon>{busy ? 'Paiement en cours…' : `Confirmer et Payer ${fmt(total)} FCFA`}</button>
@@ -217,10 +214,10 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
             <p className="flex justify-between gap-2"><span>Location ({fmt(quote.daily_rate)} F × {quote.days} j)</span><strong>{fmt(quote.rental_amount)} FCFA</strong></p>
             {Number(quote.driver_fee) > 0 && <p className="flex justify-between gap-2"><span>Chauffeur AutoLink ({quote.days} j)</span><strong>{fmt(quote.driver_fee)} FCFA</strong></p>}
             {Number(quote.delivery_fee) > 0 && <p className="flex justify-between gap-2"><span>Livraison du véhicule</span><strong>{fmt(quote.delivery_fee)} FCFA</strong></p>}
+            {Number(quote.intercity_fee) > 0 && <p className="flex justify-between gap-2"><span>Frais intervilles</span><strong>{fmt(quote.intercity_fee)} FCFA</strong></p>}
             <p className="flex justify-between gap-2"><span>Assurance &amp; frais de service</span><strong className="text-primary">Inclus</strong></p>
             {/* Divider via bg container */}<div className="h-px bg-surface-container-high"/>
-            {/* Subtotal */}<p className="flex justify-between gap-2 font-bold"><span>Sous-total à débiter</span><span className="text-primary">{fmt(total)} FCFA</span></p>
-            {/* Caution Escrow Reminder */}<p className="flex justify-between gap-2 p-3 rounded-lg bg-surface-container-low"><span>Caution bloquée</span><strong>{fmt(deposit)} FCFA</strong></p>
+            {/* Subtotal */}<p className="flex justify-between gap-2 font-bold"><span>Total à débiter</span><span className="text-primary">{fmt(total)} FCFA</span></p>
           </div>
         </aside>
       </div>}
@@ -228,14 +225,14 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
         <h2 id="rental-terms-title" className="font-bold text-headline-md">Conditions Générales de Location — version location-v1</h2>
         <p>La réservation porte sur le véhicule, les dates, les heures et les options présentés dans le récapitulatif. Vérifiez ces informations avant de payer.</p>
         <h3 className="font-bold">Durée et prix</h3><p>Toute tranche de 24 heures commencée est facturée comme une journée, avec un minimum d’un jour. Le chauffeur AutoLink sélectionné coûte 10 000 FCFA par jour facturé. La livraison sélectionnée coûte 5 000 FCFA par réservation. L’assurance et les frais de service affichés comme inclus ne sont pas facturés en supplément.</p>
-        <h3 className="font-bold">Paiement et caution</h3><p>Le portefeuille doit couvrir la location, les options et la caution. La location est débitée et la caution est bloquée séparément. Le blocage de la caution réduit votre solde disponible ; il ne constitue pas une seconde facturation de la location. Tout remboursement ou traitement de la caution dépend du suivi de la réservation et des éventuels litiges.</p>
+        <h3 className="font-bold">Paiement</h3><p>Le portefeuille doit couvrir la location, les options et les éventuels frais intervilles. Aucune caution n’est bloquée sur les nouvelles réservations.</p>
         <h3 className="font-bold">Remise et restitution</h3><p>Présentez une pièce d’identité. Votre chauffeur AutoLink est habilité et respecte le code de la route. Signalez les dommages et incidents à AutoLink. La prise en charge et la restitution donnent lieu à une vérification du véhicule.</p>
         <h3 className="font-bold">Modification, annulation et assistance</h3><p>Effectuez les demandes de modification, d’annulation ou de litige depuis votre réservation. Leur résultat et les éventuels remboursements sont enregistrés dans votre dossier. Les instructions de prise en charge sont enregistrées avec la réservation et accessibles aux intervenants autorisés. Contactez l’assistance depuis votre espace client en cas de difficulté.</p>
         <button type="button" onClick={() => setTermsOpen(false)} className="px-4 py-2 bg-primary text-on-primary rounded-lg">Fermer</button>
       </section></div>}
       {rechargeOpen && <div className="fixed inset-0 z-[90] bg-black/50 p-4 flex items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="recharge-title"><form onSubmit={recharge} className="bg-surface-container-lowest text-on-surface rounded-xl p-6 max-w-lg w-full space-y-4">
         <h2 id="recharge-title" className="font-bold text-headline-md">Recharger mon portefeuille</h2>
-        <p>Montant manquant pour la réservation et la caution : <strong>{fmt(quote?.shortfall)} FCFA</strong>.</p>
+        <p>Montant manquant pour la réservation : <strong>{fmt(quote?.shortfall)} FCFA</strong>.</p>
         <label className="block">Moyen de recharge<select value={method} onChange={(e) => setMethod(e.target.value)} className={inputClass}><option value="mtn">MTN MoMo</option><option value="orange">Orange Money</option></select></label>
         <label className="block">Numéro Mobile Money<input type="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} className={inputClass}/></label>
         <label className="block">Montant (FCFA)<input type="number" required min="500" step="1" value={amount} onChange={(e) => setAmount(e.target.value)} className={inputClass}/></label>

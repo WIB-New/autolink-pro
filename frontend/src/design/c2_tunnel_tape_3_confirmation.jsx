@@ -211,7 +211,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <!-- Financial Card -->
 <div class="rounded-xl bg-surface-container-lowest p-6 lg:p-8 shadow-sm flex flex-col gap-6">
 <div class="flex items-center justify-between">
-<h2 class="font-headline-lg text-headline-lg text-on-surface">Règlement & Caution</h2>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Règlement de la réservation</h2>
 <span class="material-symbols-outlined text-primary text-2xl" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
 </div>
 <!-- Total Débité Breakdown -->
@@ -234,13 +234,12 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <span class="font-currency-display text-currency-display text-primary font-extrabold">73 500 FCFA</span>
 </div>
 </div>
-<!-- Caution Callout (High Trust) -->
 <div class="p-4 rounded-xl bg-secondary-container/40 flex flex-col gap-2">
 <div class="flex items-center justify-between">
 <span class="font-label-sm text-label-sm text-secondary uppercase font-bold flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[18px]">gavel</span> Caution sous séquestre bancaire
+<span class="material-symbols-outlined text-[18px]">verified</span> Aucune caution demandée
               </span>
-<span class="font-headline-sm text-headline-sm text-on-surface">150 000 FCFA</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">0 FCFA</span>
 </div>
 </div>
 <!-- Remaining Wallet Balance -->
@@ -341,7 +340,6 @@ export default function C2TunnelEtape3Confirmation() {
         .replace('Jeudi 30 Oct. 2025', dmy(b.end_date))
         .replace('58 000 FCFA', `${fmt(b.subtotal || b.total_price)} FCFA`)
         .replace(/73 500 FCFA/g, `${fmt(b.subtotal || b.total_price || 0)} FCFA`)
-        .replace(/150 000 FCFA/g, `${fmt(b.deposit_amount)} FCFA`)
         .replace(/src="https:\/\/lh3\.googleusercontent\.com[^"]*"/, `src="${b.vehicle_image || ''}"`)
         .replace('Toyota RAV4 AWD Hybrid 2022', esc(name))
         .replace('5 Places', `${b.days || 1} jour(s) · ${b.vehicle_tier || ''}`)
@@ -398,13 +396,13 @@ export default function C2TunnelEtape3Confirmation() {
           `DTEND:${stamp(b.end_date, b.end_time)}`,
           `SUMMARY:Location AutoLink — ${b.vehicle_name || 'Véhicule'} (BK-${String(b.id).padStart(4, '0')})`,
           `LOCATION:${(b.pickup_address || 'Prise en charge à convenir').replace(/,/g, '\\,')}`,
-          `DESCRIPTION:Référence BK-${String(b.id).padStart(4, '0')} — Caution ${b.deposit_amount || 0} FCFA sous séquestre. ${(b.dropoff_address || '')}`,
+          `DESCRIPTION:Référence BK-${String(b.id).padStart(4, '0')} — Aucune caution. ${(b.dropoff_address || '')}`,
           'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Prise en charge dans 2h', 'END:VALARM',
           'END:VEVENT', 'END:VCALENDAR',
         ].join('\r\n');
         const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
         const a = document.createElement('a'); a.href = url; a.download = `location-BK-${String(b.id).padStart(4, '0')}.ics`; a.click(); URL.revokeObjectURL(url);
-        const gUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Location AutoLink — ${b.vehicle_name || 'Véhicule'} (BK-${String(b.id).padStart(4, '0')})`)}&dates=${stamp(b.start_date, b.start_time)}/${stamp(b.end_date, b.end_time)}&details=${encodeURIComponent(`Caution ${b.deposit_amount || 0} FCFA sous séquestre.`)}&location=${encodeURIComponent(b.pickup_address || '')}`;
+        const gUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Location AutoLink — ${b.vehicle_name || 'Véhicule'} (BK-${String(b.id).padStart(4, '0')})`)}&dates=${stamp(b.start_date, b.start_time)}/${stamp(b.end_date, b.end_time)}&details=${encodeURIComponent('Réservation AutoLink Pro — aucune caution.')}&location=${encodeURIComponent(b.pickup_address || '')}`;
         window.open(gUrl, '_blank', 'noopener');
       }
     };

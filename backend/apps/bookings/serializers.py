@@ -35,7 +35,12 @@ class BookingSerializer(serializers.ModelSerializer):
         read_only_fields = ['client', 'driver', 'daily_rate', 'days', 'subtotal',
                             'driver_fee', 'delivery_fee', 'terms_accepted_at', 'debit_authorized_at', 'terms_version',
                             'commission_amount', 'owner_amount', 'discount_percent',
-                            'deposit_amount',
+                            'deposit_amount', 'deposit_required',
+                            'intercity_distance_km', 'intercity_duration_hours',
+                            'intercity_average_speed_kmh', 'intercity_consumption_l_100km',
+                            'intercity_fuel_liters', 'intercity_fuel_cost',
+                            'intercity_return_days', 'intercity_driver_cost',
+                            'intercity_margin_amount', 'intercity_fee', 'intercity_details',
                             'dispute_reason', 'dispute_opened_at',
                             'dispute_owner_response', 'dispute_owner_responded_at',
                             'dispute_decision', 'dispute_resolution_note',
@@ -85,6 +90,28 @@ class BookingSerializer(serializers.ModelSerializer):
         if vehicle and start and end and (not self.instance or {'vehicle', 'start_date', 'end_date'} & attrs.keys()):
             if vehicle.unavailable_periods.filter(start_date__lte=end, end_date__gte=start).exists():
                 raise serializers.ValidationError({'vehicle': 'Le propriétaire a bloqué ce véhicule sur cette période.'})
+            conflict = Booking.objects.filter(
+                vehicle=vehicle,
+                status__in=('confirmed', 'active', 'disputed'),
+                start_date__lte=end,
+                end_date__gte=start,
+            )
+            if self.instance:
+                conflict = conflict.exclude(pk=self.instance.pk)
+            if conflict.exists():
+                raise serializers.ValidationError({'vehicle': 'Ce véhicule est déjà réservé sur cette période.'})
+        if vehicle:
+            pickup = attrs.get('pickup_city') or getattr(self.instance, 'pickup_city', '') or vehicle.current_city or vehicle.city
+            dropoff = attrs.get('dropoff_city') or getattr(self.instance, 'dropoff_city', '') or pickup
+            attrs['pickup_city'] = pickup
+            attrs['dropoff_city'] = dropoff
+            current = vehicle.current_city or vehicle.city
+            if pickup.strip().lower() != (current or '').strip().lower():
+                raise serializers.ValidationError({'pickup_city': f'Ce véhicule part actuellement de {current}.'})
+            from .intercity import norm_city, platform_cities
+            known = {norm_city(city) for city in platform_cities()}
+            if dropoff and norm_city(dropoff) not in known:
+                raise serializers.ValidationError({'dropoff_city': 'Choisissez une ville où AutoLink dispose de véhicules.'})
         return attrs
 
     def create(self, validated_data):
@@ -93,7 +120,9 @@ class BookingSerializer(serializers.ModelSerializer):
         if accepted and authorized:
             validated_data.update(terms_accepted_at=timezone.now(), debit_authorized_at=timezone.now(), terms_version='location-v1')
         vehicle = validated_data['vehicle']
-        # Prix affiché (ajusté par le proprio dans la marge encadrée) + caution figée
         validated_data['daily_rate'] = vehicle.daily_rate or vehicle.computed_rate
-        validated_data['deposit_amount'] = vehicle.deposit_amount or 0
+        validated_data['pickup_city'] = validated_data.get('pickup_city') or vehicle.current_city or vehicle.city
+        validated_data['dropoff_city'] = validated_data.get('dropoff_city') or validated_data['pickup_city']
+        validated_data['deposit_amount'] = 0
+        validated_data['deposit_required'] = False
         return super().create(validated_data)

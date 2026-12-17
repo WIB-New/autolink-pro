@@ -13,14 +13,14 @@ import useFavorites from '../../utils/useFavorites';
 import { formatDate, formatNumber, uiText, vehicleLabel } from '../../i18n';
 
 const MOCK_VEHICLES = [
-  { id: 1, brand: 'Toyota', model: 'RAV4 AWD Hybrid', year: 2022, category: 'SUV', tier: 'Premium', seats: 5, fuel: 'Hybride', gearbox: 'Automatique', driver: true, inspected: true, is_new: true, daily_rate: 45000, rating: 9.7, city: 'Douala — Akwa', status: 'approved', image_url: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80', km_included_per_day: 200, extra_km_rate: 150, deposit_amount: 150000 },
-  { id: 2, brand: 'Porsche', model: 'Panamera', year: 2023, category: 'Berline', tier: 'Super Luxe', seats: 5, fuel: 'Hybride', gearbox: 'Automatique', driver: true, inspected: true, is_new: true, daily_rate: 250000, rating: 9.8, city: 'Douala — Bonanjo', status: 'approved', image_url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80', km_included_per_day: 300, extra_km_rate: 600, deposit_amount: 800000 },
-  { id: 3, brand: 'Toyota', model: 'Corolla', year: 2021, category: 'Berline', tier: 'Économique', seats: 5, fuel: 'Essence', gearbox: 'Manuelle', driver: true, inspected: true, is_new: false, daily_rate: 22000, rating: 9.2, city: 'Yaoundé — Bastos', status: 'approved', image_url: 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80', km_included_per_day: 200, extra_km_rate: 120, deposit_amount: 80000 },
-  { id: 4, brand: 'Mercedes', model: 'Classe S 500', year: 2023, category: 'Berline', tier: 'Luxe', seats: 5, fuel: 'Hybride', gearbox: 'Automatique', driver: true, inspected: true, is_new: true, daily_rate: 151200, rating: 9.8, city: 'Douala — Bonapriso', status: 'approved', image_url: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80', km_included_per_day: 250, extra_km_rate: 400, deposit_amount: 500000 },
-  { id: 5, brand: 'Toyota', model: 'Land Cruiser Prado', year: 2022, category: 'SUV', tier: 'Premium', seats: 7, fuel: 'Diesel', gearbox: 'Automatique', driver: true, inspected: true, is_new: false, daily_rate: 75000, rating: 9.6, city: 'Douala — Bonabéri', status: 'approved', image_url: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80', km_included_per_day: 300, extra_km_rate: 250, deposit_amount: 300000 },
-  { id: 6, brand: 'BMW', model: 'X7', year: 2023, category: 'SUV', tier: 'Luxe', seats: 7, fuel: 'Essence', gearbox: 'Automatique', driver: true, inspected: true, is_new: false, daily_rate: 130000, rating: 9.6, city: 'Yaoundé — Nkolbisson', status: 'approved', image_url: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80', km_included_per_day: 250, extra_km_rate: 350, deposit_amount: 450000 },
-  { id: 7, brand: 'Dacia', model: 'Duster', year: 2021, category: 'SUV', tier: 'Économique', seats: 5, fuel: 'Diesel', gearbox: 'Manuelle', driver: true, inspected: true, is_new: false, daily_rate: 28000, rating: 8.8, city: 'Douala — Deïdo', status: 'approved', image_url: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80', km_included_per_day: 200, extra_km_rate: 100, deposit_amount: 100000 },
-  { id: 8, brand: 'Kia', model: 'Sorento', year: 2021, category: 'SUV', tier: 'Intermédiaire', seats: 7, fuel: 'Essence', gearbox: 'Automatique', driver: true, inspected: true, is_new: false, daily_rate: 48000, rating: 9.0, city: 'Douala — Bonanjo', status: 'approved', image_url: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80', km_included_per_day: 250, extra_km_rate: 180, deposit_amount: 180000 },
+  { id: 1, brand: 'Toyota', model: 'RAV4 AWD Hybrid', year: 2022, category: 'SUV', tier: 'Premium', seats: 5, fuel: 'Hybride', gearbox: 'Automatique', driver: true, inspected: true, is_new: true, daily_rate: 45000, rating: 9.7, city: 'Douala — Akwa', status: 'approved', image_url: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80', km_included_per_day: 200, extra_km_rate: 150 },
+  { id: 2, brand: 'Porsche', model: 'Panamera', year: 2023, category: 'Berline', tier: 'Super Luxe', seats: 5, fuel: 'Hybride', gearbox: 'Automatique', driver: true, inspected: true, is_new: true, daily_rate: 250000, rating: 9.8, city: 'Douala — Bonanjo', status: 'approved', image_url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80', km_included_per_day: 300, extra_km_rate: 600 },
+  { id: 3, brand: 'Toyota', model: 'Corolla', year: 2021, category: 'Berline', tier: 'Économique', seats: 5, fuel: 'Essence', gearbox: 'Manuelle', driver: true, inspected: true, is_new: false, daily_rate: 22000, rating: 9.2, city: 'Yaoundé — Bastos', status: 'approved', image_url: 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80', km_included_per_day: 200, extra_km_rate: 120 },
+  { id: 4, brand: 'Mercedes', model: 'Classe S 500', year: 2023, category: 'Berline', tier: 'Luxe', seats: 5, fuel: 'Hybride', gearbox: 'Automatique', driver: true, inspected: true, is_new: true, daily_rate: 151200, rating: 9.8, city: 'Douala — Bonapriso', status: 'approved', image_url: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80', km_included_per_day: 250, extra_km_rate: 400 },
+  { id: 5, brand: 'Toyota', model: 'Land Cruiser Prado', year: 2022, category: 'SUV', tier: 'Premium', seats: 7, fuel: 'Diesel', gearbox: 'Automatique', driver: true, inspected: true, is_new: false, daily_rate: 75000, rating: 9.6, city: 'Douala — Bonabéri', status: 'approved', image_url: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80', km_included_per_day: 300, extra_km_rate: 250 },
+  { id: 6, brand: 'BMW', model: 'X7', year: 2023, category: 'SUV', tier: 'Luxe', seats: 7, fuel: 'Essence', gearbox: 'Automatique', driver: true, inspected: true, is_new: false, daily_rate: 130000, rating: 9.6, city: 'Yaoundé — Nkolbisson', status: 'approved', image_url: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80', km_included_per_day: 250, extra_km_rate: 350 },
+  { id: 7, brand: 'Dacia', model: 'Duster', year: 2021, category: 'SUV', tier: 'Économique', seats: 5, fuel: 'Diesel', gearbox: 'Manuelle', driver: true, inspected: true, is_new: false, daily_rate: 28000, rating: 8.8, city: 'Douala — Deïdo', status: 'approved', image_url: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80', km_included_per_day: 200, extra_km_rate: 100 },
+  { id: 8, brand: 'Kia', model: 'Sorento', year: 2021, category: 'SUV', tier: 'Intermédiaire', seats: 7, fuel: 'Essence', gearbox: 'Automatique', driver: true, inspected: true, is_new: false, daily_rate: 48000, rating: 9.0, city: 'Douala — Bonanjo', status: 'approved', image_url: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80', km_included_per_day: 250, extra_km_rate: 180 },
 ];
 
 const t = (text, options) => uiText('pages.client.SearchVehicles', text, options);
@@ -34,10 +34,10 @@ const mapApiVehicle = (v) => ({
   tier: v.tier || 'standard',
   kmIncluded: v.km_included_per_day || 200,
   kmRate: v.extra_km_rate || 150,
-  deposit: Number(v.deposit_amount) || 0,
-  city: v.city || 'Douala',
+  city: v.current_city || v.city || 'Douala',
   rating: Number(v.rating) || 0,
-  available: v.status === 'approved',
+  availabilityMessage: v.availability_message || '',
+  available: v.status === 'approved' && !v.availability_message,
 });
 
 const PAYMENT_METHODS = [
@@ -57,7 +57,7 @@ const chargedAmount = (rate, days) => Math.round(rate * days * (100 - chargeDisc
 
 const STEP_LABELS = ['Documents & options', 'Paiement', 'Confirmation'];
 
-function BookingFunnel({ vehicle, onClose }) {
+function BookingFunnel({ vehicle, cities, onClose }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const query = new URLSearchParams(window.location.search);
@@ -66,7 +66,7 @@ function BookingFunnel({ vehicle, onClose }) {
   const [step, setStep] = useState(1);
   const [rentalType, setRentalType] = useState(() => RENTAL_TYPES.find((item) => item.id === requestedType) || RENTAL_TYPES[2]);
   const [form, setForm] = useState({
-    date: query.get('start') || '', time: '08:00', pickup: '', destination: '', days: Math.max(2, requestedDays),
+    date: query.get('start') || '', time: '08:00', pickup: '', destination: '', dropoff_city: vehicle.city, days: Math.max(2, requestedDays),
     driverType: 'internal', paymentMethod: 'wallet', phone: user?.phone || '',
   });
   const [configuredMethods, setConfiguredMethods] = useState(['wallet']);
@@ -76,6 +76,7 @@ function BookingFunnel({ vehicle, onClose }) {
   const [apiError, setApiError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [booking, setBooking] = useState(null);
+  const [quote, setQuote] = useState(null);
 
   const loadBalance = () => walletAPI.get().then(({ data }) => setBalance(Number(data.balance))).catch(() => {});
   useEffect(() => {
@@ -92,8 +93,7 @@ function BookingFunnel({ vehicle, onClose }) {
   const days = rentalType.id === 'long_haul' ? form.days : 1;
   const discount = chargeDiscount(days);
   const basePrice = chargedAmount(vehicle.price, days);
-  const deposit = vehicle.deposit || 0;
-  const total = basePrice + deposit;
+  const total = Number(quote?.subtotal ?? basePrice);
   const isWallet = form.paymentMethod === 'wallet';
   const missing = isWallet && balance !== null ? Math.max(0, total - balance) : 0;
   const needsPhone = form.paymentMethod === 'mtn' || form.paymentMethod === 'orange';
@@ -102,6 +102,20 @@ function BookingFunnel({ vehicle, onClose }) {
     end.setDate(end.getDate() + (rentalType.id === 'long_haul' ? form.days : 1));
     return end.toISOString().split('T')[0];
   };
+
+  useEffect(() => {
+    if (!form.date || step !== 2) return undefined;
+    let mounted = true;
+    bookingsAPI.quote({
+      vehicle: vehicle.id,
+      start_date: form.date,
+      end_date: endDate(),
+      pickup_city: vehicle.city,
+      dropoff_city: form.dropoff_city,
+      driver_type: form.driverType,
+    }).then(({ data }) => mounted && setQuote(data)).catch(() => mounted && setQuote(null));
+    return () => { mounted = false; };
+  }, [form.date, form.dropoff_city, form.driverType, form.days, rentalType.id, step]);
 
   const submitBooking = async () => {
     setSubmitting(true);
@@ -113,6 +127,8 @@ function BookingFunnel({ vehicle, onClose }) {
         end_date: endDate(),
         pickup_address: form.pickup,
         dropoff_address: form.destination,
+        pickup_city: vehicle.city,
+        dropoff_city: form.dropoff_city,
         driver_type: form.driverType,
         payment_method: form.paymentMethod,
         phone: form.phone,
@@ -176,7 +192,7 @@ function BookingFunnel({ vehicle, onClose }) {
       </dl>
       <div className="rounded-xl bg-surface-container-low dark:bg-slate-900 p-4 flex flex-col gap-2">
         <div className="flex justify-between items-center"><span className="font-label-lg text-label-lg uppercase">{t('Sous-total location')}</span><span className="font-headline-lg text-headline-lg text-on-surface dark:text-white">{formatNumber(basePrice)} FCFA</span></div>
-        {deposit > 0 && <div className="flex justify-between font-body-sm text-body-sm text-on-surface-variant"><span className="flex items-center gap-1"><Icon name="shield" size={16} />{t('Caution sous séquestre (restituée)')}</span><span>{formatNumber(deposit)} FCFA</span></div>}
+        {Number(quote?.intercity_fee || 0) > 0 && <div className="flex justify-between font-body-sm text-body-sm text-on-surface-variant"><span className="flex items-center gap-1"><Icon name="route" size={16} />{t('Frais intervilles')}</span><span>{formatNumber(quote.intercity_fee)} FCFA</span></div>}
         <div className="flex justify-between pt-2 border-t border-outline-variant/40"><span className="font-label-lg text-label-lg">{t('Total débité')}</span><span className="font-headline-md text-headline-md text-primary">{formatNumber(total)} FCFA</span></div>
       </div>
       {isWallet && balance !== null && (
@@ -189,7 +205,7 @@ function BookingFunnel({ vehicle, onClose }) {
           </div>
         </div>
       )}
-      <p className="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant"><Icon name="event_busy" size={18} />{t('Annulation gratuite avant le début : location et caution intégralement recréditées.')}</p>
+      <p className="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant"><Icon name="event_busy" size={18} />{t('Aucune caution à avancer : seul le montant affiché est débité.')}</p>
     </aside>
   );
 
@@ -238,7 +254,7 @@ function BookingFunnel({ vehicle, onClose }) {
             {form.driverType === 'internal' && <p className="font-body-md text-body-md text-secondary">{t('Un chauffeur AutoLink vous sera assigné automatiquement.')}</p>}
             {form.driverType === 'owner' && <p className="font-body-md text-body-md text-secondary">{t('Le propriétaire se présentera avec son chauffeur.')}</p>}
             <p className="font-body-md text-body-md text-on-surface-variant">
-              {saved ? t('Paiement reçu — la caution est bloquée sous séquestre et le propriétaire a été notifié. Il doit encore accepter votre demande.') : t('Enregistrée — en attente de confirmation du paiement.')}
+              {saved ? t('Paiement reçu — le propriétaire a été notifié et doit encore accepter votre demande.') : t('Enregistrée — en attente de confirmation du paiement.')}
             </p>
             <div className="flex flex-wrap justify-center gap-2 mt-2">
               {booking?.id && <button onClick={() => navigate(`/client/bookings/${booking.id}`)} className="btn-primary"><Icon name="receipt_long" size={18} />{t('Voir ma réservation')}</button>}
@@ -282,6 +298,9 @@ function BookingFunnel({ vehicle, onClose }) {
                     {(rentalType.id === 'intercity' || rentalType.id === 'long_haul') && (
                       <label><span className="label">{t('Destination')}</span><input className="input-field" placeholder={t('Ex : Yaoundé Centre')} value={form.destination} onChange={(e) => set('destination', e.target.value)} /></label>
                     )}
+                    <label><span className="label">{t('Ville de restitution')}</span><select className="input-field" value={form.dropoff_city} onChange={(e) => set('dropoff_city', e.target.value)}>
+                      {[vehicle.city, ...cities.filter((city) => city !== vehicle.city)].map((city) => <option key={city} value={city}>{city}</option>)}
+                    </select></label>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {DRIVER_OPTIONS.filter((opt) => opt.value !== 'owner' || vehicle.driver_available !== false).map((opt) => (
                         <button type="button" key={opt.value} onClick={() => set('driverType', opt.value)}
@@ -374,7 +393,7 @@ export default function SearchVehicles() {
   const [sortOrder, setSortOrder] = useState('desc');
   const [category, setCategory] = useState('');
   const [maxPrice, setMaxPrice] = useState(200000);
-  const [onlyAvailable, setOnly] = useState(true);
+  const [onlyAvailable, setOnly] = useState(false);
   const [selectedVehicle, setSelected] = useState(null);
   const [selectedType, setType] = useState('');
   const [selectedTier, setTier] = useState('');
@@ -383,7 +402,7 @@ export default function SearchVehicles() {
   const [vehicles, setVehicles] = useState([]);
   const [offline, setOffline] = useState(false);
   const [loadingList, setLoadingList] = useState(true);
-  const [facets, setFacets] = useState({ brands: [], models: {}, categories: [], fuels: [], max_rate: 200000 });
+  const [facets, setFacets] = useState({ brands: [], models: {}, categories: [], fuels: [], cities: [], max_rate: 200000 });
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
   const [fuel, setFuel] = useState('');
@@ -399,7 +418,9 @@ export default function SearchVehicles() {
     setLoadingList(true);
     vehiclesAPI.getAll({
       status: 'approved', page_size: 200,
-      ...(onlyAvailable ? { available: 1, ...(availabilityStart ? { start: availabilityStart } : {}), ...(availabilityEnd ? { end: availabilityEnd } : {}) } : {}),
+      ...(availabilityStart ? { start: availabilityStart } : {}),
+      ...(availabilityEnd ? { end: availabilityEnd } : {}),
+      ...(onlyAvailable ? { available: 1 } : {}),
     })
       .then((res) => {
         if (!mounted) return;
@@ -470,7 +491,7 @@ export default function SearchVehicles() {
 
         <div className="flex items-center justify-between">
           <p className="font-label-lg text-label-lg text-on-surface-variant">{t('{{n}} véhicule(s) trouvé(s)', { n: filtered.length })}</p>
-          <p className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1"><Icon name="verified_user" size={16} className="text-primary" />{t('Caution sous séquestre sur toutes les réservations')}</p>
+          <p className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1"><Icon name="verified_user" size={16} className="text-primary" />{t('Aucune caution sur les nouvelles réservations')}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
@@ -490,7 +511,7 @@ export default function SearchVehicles() {
         {loadingList && <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-96 rounded-xl bg-surface-container animate-pulse" />)}</div>}
         </div>
       </div>
-      {selectedVehicle && <BookingFunnel vehicle={selectedVehicle} onClose={closeFunnel} />}
+      {selectedVehicle && <BookingFunnel vehicle={selectedVehicle} cities={facets.cities || []} onClose={closeFunnel} />}
     </DesignShell>
   );
 }

@@ -75,11 +75,11 @@ export default function BookingDetail() {
   const emailReceipt = () => run(() => bookingsAPI.emailReceipt(id), t('Le reçu PDF a été envoyé par e-mail.'));
 
   const finish = async () => {
-    const ok = await confirm({ title: t('Terminer la location ?'), message: t('Le véhicule sera libéré, la part propriétaire versée et la caution restituée au client.'), confirmLabel: t('Terminer') });
+    const ok = await confirm({ title: t('Terminer la location ?'), message: t('Le véhicule sera libéré et sa ville actuelle sera mise à jour selon la restitution.'), confirmLabel: t('Terminer') });
     if (ok) run(() => bookingsAPI.updateStatus(id, 'completed'), t('Location terminée.'));
   };
   const cancel = async () => {
-    const ok = await confirm({ title: t('Annuler cette réservation ?'), message: t('La location et la caution seront recréditées sur votre portefeuille.'), confirmLabel: t('Annuler la réservation'), danger: true });
+    const ok = await confirm({ title: t('Annuler cette réservation ?'), message: t('Le montant éligible sera recrédité sur votre portefeuille.'), confirmLabel: t('Annuler la réservation'), danger: true });
     if (ok) run(() => bookingsAPI.updateStatus(id, 'cancelled'), t('Réservation annulée et remboursée.'));
   };
   const ownerAnswer = async (accept) => {
@@ -107,10 +107,10 @@ export default function BookingDetail() {
 
   const timeline = [
     { label: 'Réservation créée', date: booking.created_at, done: true, icon: 'add_task' },
-    { label: 'Paiement & caution bloquée', done: booking.payment_status === 'completed', icon: 'lock', detail: booking.payment_status ? t(PAY_STATUS[booking.payment_status] || booking.payment_status) : t('En attente') },
+    { label: 'Paiement confirmé', done: booking.payment_status === 'completed', icon: 'lock', detail: booking.payment_status ? t(PAY_STATUS[booking.payment_status] || booking.payment_status) : t('En attente') },
     { label: 'Réponse du propriétaire', date: booking.owner_responded_at, done: booking.owner_response !== 'pending', icon: 'how_to_reg', detail: booking.owner_response === 'accepted' ? t('Acceptée') : booking.owner_response === 'refused' ? t('Refusée') : t('En attente') },
     { label: 'Prise en charge', date: booking.start_date, done: ['active', 'completed'].includes(booking.status), icon: 'key' },
-    { label: booking.status === 'disputed' ? 'Litige en arbitrage' : 'Restitution & caution libérée', date: booking.end_date, done: booking.status === 'completed', icon: booking.status === 'disputed' ? 'gavel' : 'lock_open', alert: booking.status === 'disputed' },
+    { label: booking.status === 'disputed' ? 'Litige en arbitrage' : 'Restitution & véhicule libéré', date: booking.end_date, done: booking.status === 'completed', icon: booking.status === 'disputed' ? 'gavel' : 'lock_open', alert: booking.status === 'disputed' },
   ];
 
   return (
@@ -185,11 +185,11 @@ export default function BookingDetail() {
                   <div className="font-label-lg text-label-lg flex items-center gap-1"><Icon name="verified" size={18} />{t('Décision arbitrale AutoLink')} · {formatDateTime(booking.dispute_resolved_at)}</div>
                   <p className="font-body-md text-body-md mt-1 font-semibold">
                     {booking.dispute_decision === 'refund'
-                      ? t('Litige tranché en faveur du locataire — location et caution intégralement remboursées.')
+                      ? t('Litige tranché en faveur du locataire — montant éligible remboursé.')
                       : booking.dispute_decision === 'refund_deposit'
-                        ? t('Litige tranché : caution restituée au locataire — la location reste due au propriétaire.')
+                        ? t('Litige tranché : la location reste due au propriétaire.')
                         : booking.dispute_decision === 'release'
-                          ? t('Litige tranché en faveur du propriétaire — caution et part location versées.')
+                          ? t('Litige tranché en faveur du propriétaire — part location versée.')
                           : t('Litige résolu par arbitrage AutoLink.')}
                   </p>
                   {booking.dispute_resolution_note && <p className="font-body-md text-body-md mt-1 italic">« {booking.dispute_resolution_note} »</p>}
@@ -248,6 +248,7 @@ export default function BookingDetail() {
                   <label><span className="label">{t('Date de fin')}</span><input className="input-field" type="date" name="end_date" value={form.end_date || ''} onChange={setField} disabled={!walletPaid} /></label>
                   <label><span className="label">{t('Lieu de prise en charge')}</span><input className="input-field" name="pickup_address" value={form.pickup_address || ''} onChange={setField} /></label>
                   <label><span className="label">{t('Lieu de retour')}</span><input className="input-field" name="dropoff_address" value={form.dropoff_address || ''} onChange={setField} /></label>
+                  <label><span className="label">{t('Ville de restitution')}</span><input className="input-field" name="dropoff_city" value={form.dropoff_city || ''} onChange={setField} /></label>
                   <label><span className="label">{t('Chauffeur')}</span><select className="input-field" name="driver_type" value={form.driver_type || 'internal'} onChange={setField} disabled={!walletPaid}>{Object.entries(DRIVER).filter(([value]) => value !== 'none').map(([value, label]) => <option key={value} value={value}>{t(label)}</option>)}</select></label>
                   <label className="sm:col-span-2"><span className="label">{t('Notes')}</span><textarea className="input-field" rows="3" name="notes" value={form.notes || ''} onChange={setField} /></label>
                 </div>
@@ -262,14 +263,15 @@ export default function BookingDetail() {
               <dl className="flex flex-col gap-2 font-body-md text-body-md">
                 <div className="flex justify-between"><dt>{t('{{rate}} FCFA × {{days}} j', { rate: formatNumber(booking.daily_rate), days: booking.days })}</dt><dd>{formatNumber(gross)} FCFA</dd></div>
                 {Number(booking.discount_percent) > 0 && <div className="flex justify-between text-primary"><dt>{t('Remise longue durée ({{p}} %)', { p: booking.discount_percent })}</dt><dd>−{formatNumber(gross - subtotal)} FCFA</dd></div>}
+                {Number(booking.intercity_fee) > 0 && <div className="flex justify-between"><dt>{t('Frais intervilles ({{distance}} km)', { distance: formatNumber(booking.intercity_distance_km) })}</dt><dd>{formatNumber(booking.intercity_fee)} FCFA</dd></div>}
                 <div className="flex justify-between pt-2 border-t border-outline-variant/40 font-label-lg text-label-lg"><dt>{t('Montant de la location')}</dt><dd>{formatNumber(subtotal)} FCFA</dd></div>
                 {isOwnerView && <div className="flex justify-between text-on-surface-variant"><dt>{t('Commission AutoLink')}</dt><dd>−{formatNumber(booking.commission_amount)} FCFA</dd></div>}
                 {isOwnerView && <div className="flex justify-between font-headline-sm text-headline-sm text-primary"><dt>{t('Net propriétaire')}</dt><dd>{formatNumber(booking.owner_amount)} FCFA</dd></div>}
               </dl>
-              <div className="p-3 rounded-xl bg-secondary-fixed/50 text-on-secondary-fixed-variant flex justify-between items-center font-label-lg text-label-lg">
-                <span className="flex items-center gap-1"><Icon name="lock" size={18} />{t('Caution')}</span><span>{formatNumber(deposit)} FCFA</span>
-              </div>
-              {booking.deposit_status && <span className={booking.deposit_status === 'released' ? 'badge-success' : booking.deposit_status === 'forfeited' ? 'badge-error' : 'badge-warning'}>{t(DEPOSIT[booking.deposit_status] || booking.deposit_status)}</span>}
+              {deposit > 0 && <div className="p-3 rounded-xl bg-secondary-fixed/50 text-on-secondary-fixed-variant flex justify-between items-center font-label-lg text-label-lg">
+                <span className="flex items-center gap-1"><Icon name="lock" size={18} />{t('Caution historique')}</span><span>{formatNumber(deposit)} FCFA</span>
+              </div>}
+              {deposit > 0 && booking.deposit_status && <span className={booking.deposit_status === 'released' ? 'badge-success' : booking.deposit_status === 'forfeited' ? 'badge-error' : 'badge-warning'}>{t(DEPOSIT[booking.deposit_status] || booking.deposit_status)}</span>}
             </section>
             <section className="card flex flex-col gap-2 font-body-md text-body-md">
               <h3 className="font-headline-sm text-headline-sm text-on-surface dark:text-white">{t('Paiement')}</h3>

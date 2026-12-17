@@ -16,6 +16,7 @@ const EMPTY = {
   fuel: '', seats: '', color: '', dailyRate: '', mode: '', description: '',
   insurance: '', insuranceExpiry: '', technicalControl: '',
   mileage: '', marketValue: '', city: 'Douala', driverAvailable: true,
+  enginePower: '',
   conditionChecks: [],
   // Étape 5 — disponibilités & tarification
   availDays: { Lun: 1, Mar: 1, Mer: 1, Jeu: 1, Ven: 1, Sam: 1, Dim: 0 },
@@ -71,6 +72,7 @@ export default function AddVehicle() {
           dailyRate: v.daily_rate || '', mode: v.mode || '', description: v.description || '',
           insurance: v.insurance_type || '', insuranceExpiry: v.insurance_expiry || '',
           technicalControl: v.technical_control_date || '', mileage: v.mileage ?? '',
+          enginePower: v.engine_power_hp ?? '',
           marketValue: v.market_value ?? '', city: v.city || 'Douala',
           driverAvailable: v.driver_available !== false,
           availDays: p.avail_days || f.availDays,
@@ -171,6 +173,7 @@ export default function AddVehicle() {
         driver_available: form.driverAvailable,
         daily_rate: Number(form.dailyRate) || 0,
         mileage: Number(form.mileage) || 0,
+        engine_power_hp: form.enginePower ? Number(form.enginePower) : '',
         market_value: Number(form.marketValue) || '',
         city: form.city,
         insurance_type: form.insurance,
@@ -231,7 +234,6 @@ export default function AddVehicle() {
             <div className="text-slate-600 mt-1">
               Prix indicatif : {Number(created.computed_rate || 0).toLocaleString()} F/jour ·
               Votre tarif : {Number(created.daily_rate || 0).toLocaleString()} F/jour<br />
-              Caution client : {Number(created.deposit_amount || 0).toLocaleString()} F ·
               {created.km_included_per_day} km/j inclus · {created.extra_km_rate} F/km supp.
             </div>
           </div>

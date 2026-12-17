@@ -33,10 +33,11 @@ const mapApiVehicle = (v) => normalizeVehicle({
   kmIncluded: v.km_included_per_day || 200,
   kmRate: v.extra_km_rate || 150,
   deposit: Number(v.deposit_amount) || 0,
-  city: v.city,
+  city: v.current_city || v.city,
   rating: Number(v.rating) || 4.7,
   reviews: v.rating_count || 0,
-  available: v.status === 'approved',
+  available: v.status === 'approved' && !v.availability_message,
+  availabilityMessage: v.availability_message || '',
   plate: v.plate,
   seats: v.seats || 5,
   fuel: v.fuel || 'Essence',
@@ -61,7 +62,8 @@ export default function Catalog() {
   const etatParam = params.get('etat');
 
   const [filters, setFilters] = useState({
-    onlyAvailable: true,
+    // false par défaut : un véhicule réservé sur la période reste visible avec son badge
+    onlyAvailable: false,
     gammes: params.get('gamme') ? [params.get('gamme')] : [],
     formule: 'urban_day',
     priceMax: PRICE_MAX,
@@ -73,9 +75,15 @@ export default function Catalog() {
   });
 
   // Chargement : API en priorité, catalogue local en secours
+  const debutParam = params.get('debut');
+  const finParam = params.get('fin');
   useEffect(() => {
     let mounted = true;
-    vehiclesAPI.getAll()
+    // Transmet la période choisie pour que l'API signale les véhicules déjà réservés
+    vehiclesAPI.getAll({
+      ...(debutParam ? { start: debutParam } : {}),
+      ...(finParam ? { end: finParam } : debutParam ? { end: debutParam } : {}),
+    })
       .then(res => {
         if (!mounted) return;
         const list = (res.data.results || res.data || []).map(mapApiVehicle);
@@ -89,7 +97,7 @@ export default function Catalog() {
         setLoading(false);
       });
     return () => { mounted = false; };
-  }, []);
+  }, [debutParam, finParam]);
 
   const filtered = useMemo(() => {
     const list = vehicles.filter(v =>

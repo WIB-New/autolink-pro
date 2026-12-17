@@ -18,6 +18,25 @@ def commission_rate():
     return Decimal(str(PlatformSettings.current().commission_rate or COMMISSION_RATE))
 
 
+class RouteCache(models.Model):
+    """Itinéraire OpenStreetMap mis en cache entre deux villes."""
+    origin_city = models.CharField(max_length=80)
+    destination_city = models.CharField(max_length=80)
+    distance_km = models.DecimalField(max_digits=10, decimal_places=2)
+    duration_hours = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    provider = models.CharField(max_length=40, default='osrm')
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        unique_together = ('origin_city', 'destination_city')
+        indexes = [models.Index(fields=['origin_city', 'destination_city'])]
+        verbose_name = 'Itinéraire interville'
+        verbose_name_plural = 'Itinéraires intervilles'
+
+    def __str__(self):
+        return f'{self.origin_city} → {self.destination_city} ({self.distance_km} km)'
+
+
 class Booking(models.Model):
     class Status(models.TextChoices):
         PENDING = 'pending', 'En attente de paiement'
@@ -58,11 +77,24 @@ class Booking(models.Model):
     delivery_requested = models.BooleanField(default=False)
     driver_fee = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     delivery_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    intercity_distance_km = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    intercity_duration_hours = models.DecimalField(max_digits=8, decimal_places=2, default=0)
+    intercity_average_speed_kmh = models.DecimalField(max_digits=7, decimal_places=2, default=0)
+    intercity_consumption_l_100km = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    intercity_fuel_liters = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    intercity_fuel_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    intercity_return_days = models.IntegerField(default=0)
+    intercity_driver_cost = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    intercity_margin_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    intercity_fee = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    intercity_details = models.JSONField(default=dict, blank=True)
     terms_accepted_at = models.DateTimeField(null=True, blank=True)
     debit_authorized_at = models.DateTimeField(null=True, blank=True)
     terms_version = models.CharField(max_length=30, blank=True)
     pickup_address = models.TextField(blank=True)
     dropoff_address = models.TextField(blank=True)
+    pickup_city = models.CharField(max_length=50, blank=True)
+    dropoff_city = models.CharField(max_length=50, blank=True)
     notes = models.TextField(blank=True)
     modification = models.JSONField(
         null=True, blank=True,
@@ -80,6 +112,9 @@ class Booking(models.Model):
     deposit_amount = models.DecimalField(
         max_digits=10, decimal_places=2, default=0,
         help_text='Caution de garantie bloquée chez le client pendant la location.')
+    deposit_required = models.BooleanField(
+        default=False,
+        help_text='Nouvelles réservations : aucune caution n’est demandée au client.')
 
     dispute_reason = models.TextField(blank=True)
     dispute_opened_at = models.DateTimeField(null=True, blank=True)
@@ -127,16 +162,35 @@ class Booking(models.Model):
             else mid_pct if mid_days and self.days >= mid_days else 0)
         self.driver_fee = Decimal(str(ps.driver_daily_fee)) * self.days if self.driver_type != self.DriverType.NONE else Decimal('0')
         self.delivery_fee = Decimal(str(ps.delivery_fee or 5000)) if timed and self.delivery_requested else Decimal('0')
-        # La commission ne s'applique que sur la location : les frais chauffeur
-        # reviennent au chauffeur, les frais de livraison à la plateforme.
+        self.pickup_city = self.pickup_city or self.vehicle.current_city or self.vehicle.city
+        self.dropoff_city = self.dropoff_city or self.pickup_city
+        self.deposit_amount = Decimal('0')
+        self.deposit_required = False
+
+        from .intercity import estimate_intercity
+        intercity = estimate_intercity(self.vehicle, self.pickup_city, self.dropoff_city)
+        self.intercity_distance_km = intercity['distance_km']
+        self.intercity_duration_hours = intercity['duration_hours']
+        self.intercity_average_speed_kmh = intercity['average_speed_kmh']
+        self.intercity_consumption_l_100km = intercity['consumption_l_100km']
+        self.intercity_fuel_liters = intercity['fuel_liters']
+        self.intercity_fuel_cost = intercity['fuel_cost']
+        self.intercity_return_days = intercity['return_days']
+        self.intercity_driver_cost = intercity['driver_return_cost']
+        self.intercity_margin_amount = intercity['margin_amount']
+        self.intercity_fee = intercity['total_fee']
+        self.intercity_details = intercity['details']
+
+        # La commission ne s'applique que sur la location : les frais chauffeur,
+        # livraison et repositionnement interville sont gérés séparément.
         rental = (gross * Decimal(100 - self.discount_percent) / 100).quantize(Decimal('0.01'))
-        self.subtotal = (rental + self.driver_fee + self.delivery_fee).quantize(Decimal('0.01'))
+        self.subtotal = (rental + self.driver_fee + self.delivery_fee + self.intercity_fee).quantize(Decimal('0.01'))
         self.commission_amount = (rental * commission_rate()).quantize(Decimal('0.01'))
         self.owner_amount = rental - self.commission_amount
 
     def save(self, *args, **kwargs):
         reprice = kwargs.pop('reprice', True)
-        price_fields = ('start_date', 'end_date', 'start_time', 'end_time', 'daily_rate', 'driver_type', 'delivery_requested')
+        price_fields = ('start_date', 'end_date', 'start_time', 'end_time', 'daily_rate', 'driver_type', 'delivery_requested', 'pickup_city', 'dropoff_city')
         previous = type(self).objects.filter(pk=self.pk).values(*price_fields).first() if self.pk else None
         if reprice and (previous is None or any(previous[field] != getattr(self, field) for field in price_fields)):
             self.calculate_price()
@@ -165,6 +219,10 @@ class Booking(models.Model):
             if booking.status != 'completed':
                 booking.status = self.Status.COMPLETED
                 booking.save(update_fields=['status', 'updated_at'])
+                city = booking.dropoff_city or booking.pickup_city
+                if city and city != booking.vehicle.current_city:
+                    booking.vehicle.current_city = city
+                    booking.vehicle.save(update_fields=['current_city', 'updated_at'])
                 booking.sync_vehicle_status()
                 booking._release_escrow()
                 booking._credit_referral()
@@ -185,7 +243,7 @@ class Booking(models.Model):
         payment = getattr(self, 'payment', None)
         if amount <= 0 or not payment or payment.status != 'completed':
             return
-        funded = payment.amount - payment.commission - payment.owner_payout - self.delivery_fee
+        funded = payment.amount - payment.commission - payment.owner_payout - self.delivery_fee - self.intercity_fee
         if funded < amount:
             return
         DriverProfile.objects.get_or_create(driver_id=self.driver_id)

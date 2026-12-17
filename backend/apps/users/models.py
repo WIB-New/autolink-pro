@@ -80,6 +80,28 @@ class User(AbstractUser):
         super().save(*args, **kwargs)
 
 
+def _default_fuel_prices():
+    return {
+        'essence': 730,
+        'super': 730,
+        'diesel': 720,
+        'gasoil': 720,
+        'hybrid': 730,
+        'electric': 0,
+    }
+
+
+def _default_fuel_densities():
+    return {
+        'essence': 750,
+        'super': 750,
+        'diesel': 840,
+        'gasoil': 840,
+        'hybrid': 750,
+        'electric': 0,
+    }
+
+
 class PlatformSettings(models.Model):
     """Paramètres de la plateforme modifiables par l'admin (singleton)."""
     commission_rate = models.DecimalField(max_digits=4, decimal_places=2, default=0.50)
@@ -108,6 +130,44 @@ class PlatformSettings(models.Model):
     delivery_fee = models.DecimalField(
         max_digits=12, decimal_places=2, default=5000,
         help_text='Frais de livraison du véhicule facturés au client.')
+
+    # ── Frais intervilles : carburant + chauffeur de retour + marge AutoLink ──
+    driver_return_daily_fee = models.DecimalField(
+        max_digits=12, decimal_places=2, default=10000,
+        help_text='Forfait journalier du chauffeur chargé de ramener le véhicule.')
+    intercity_margin_rate = models.DecimalField(
+        max_digits=6, decimal_places=4, default=0.15,
+        help_text='Marge AutoLink appliquée à (carburant + retour chauffeur).')
+    intercity_return_day_hours = models.DecimalField(
+        max_digits=4, decimal_places=1, default=8,
+        help_text='Durée de route assimilée à une journée de retour chauffeur.')
+    intercity_fallback_speed_kmh = models.DecimalField(
+        max_digits=5, decimal_places=1, default=45,
+        help_text='Vitesse moyenne utilisée si le routage ne fournit pas de durée fiable.')
+    specific_fuel_consumption_g_kwh = models.DecimalField(
+        max_digits=6, decimal_places=1, default=260,
+        help_text='Consommation spécifique moteur utilisée par l’estimation théorique.')
+    engine_utilization_rate = models.DecimalField(
+        max_digits=4, decimal_places=2, default=0.35,
+        help_text='Charge moteur moyenne retenue pour l’estimation théorique.')
+    default_engine_power_hp = models.DecimalField(
+        max_digits=7, decimal_places=1, default=120,
+        help_text='Puissance de secours si la puissance du véhicule n’est pas renseignée.')
+    consumption_safety_factor = models.DecimalField(
+        max_digits=4, decimal_places=2, default=1.15,
+        help_text='Coefficient de sécurité appliqué à la consommation théorique.')
+    min_consumption_l_100km = models.DecimalField(
+        max_digits=5, decimal_places=1, default=4,
+        help_text='Borne basse de la consommation calculée.')
+    max_consumption_l_100km = models.DecimalField(
+        max_digits=5, decimal_places=1, default=35,
+        help_text='Borne haute de la consommation calculée.')
+    fuel_prices = models.JSONField(
+        default=_default_fuel_prices, blank=True,
+        help_text='Prix par litre en FCFA, indexés par type de carburant.')
+    fuel_densities = models.JSONField(
+        default=_default_fuel_densities, blank=True,
+        help_text='Densité en g/L par type de carburant pour la formule théorique.')
     discount_mid_days = models.PositiveIntegerField(
         default=4,
         help_text='Durée de location (jours) à partir de laquelle la remise intermédiaire s\'applique.')

@@ -264,6 +264,12 @@ const HTML = `<div class="flex flex-col w-full">
 </div>
 </div>
 </div>
+<!-- Ville de restitution -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+<label class="font-headline-md text-headline-md text-on-surface" for="dropoff-city">Ville de restitution</label>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Choisir une autre ville ajoute des frais intervilles calculés sur la réservation.</p>
+<select class="w-full rounded-lg bg-surface-container-low text-on-surface p-space-md" id="dropoff-city"><option value="__CURRENT_CITY__">__CURRENT_CITY__</option></select>
+</div>
 <!-- Note to Host / Agence Instructions Textarea -->
 <div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
 <div class="flex items-center gap-space-xs">
@@ -398,7 +404,6 @@ export default function C2TunnelEtape1Recapitulatif() {
     if (!v) return HTML;
     const name = `${v.brand || ''} ${v.model || ''} ${v.year || ''}`.trim();
     const rate = Number(v.daily_rate || v.computed_rate || 0);
-    const deposit = Number(v.deposit_amount || 0);
     const img = v.photos?.[0]?.image || v.image_url || '';
     const drv = true;
     const opts = rate * days + (drv ? 10000 * days : 0);
@@ -413,6 +418,7 @@ export default function C2TunnelEtape1Recapitulatif() {
       .replace('__CAT__', esc(v.category || 'Traction'))
       .replace('__PICKUP__', esc(v.city ? `${v.city} - Prise en charge à convenir` : 'Lieu à convenir'))
       .replace('__KM__', `${fmt(v.km_included_per_day || 250)} km inclus <span class="text-on-surface-variant font-normal">(${fmt(v.extra_km_rate || 150)} FCFA/km sup)</span>`)
+      .replace(/__CURRENT_CITY__/g, esc(v.current_city || v.city || ''))
       .replace('__BAL__', '…')
       .replace(/Toyota RAV4 Limited AWD 2022/g, esc(name))
       .replace(/Toyota RAV4 Limited/g, esc(name))
@@ -429,8 +435,8 @@ export default function C2TunnelEtape1Recapitulatif() {
       .replace('55 000 FCFA', `${fmt(rate * days)} FCFA`)
       .replace('10 000 FCFA', drv ? `${fmt(10000 * days)} FCFA` : '')
       .replace('>73 500<', `>${fmt(opts)}<`)
-      .replace('150 000 FCFA', `${fmt(deposit)} FCFA`)
-      .replace('45 000 FCFA', `${fmt(deposit)} FCFA`);
+      .replace('Caution sous séquestre', 'Aucune caution')
+      .replace('150 000 FCFA', '0 FCFA');
   }, [v, start, end, days, stime, etime, realHours, params]);
 
   React.useEffect(() => {
@@ -445,6 +451,7 @@ export default function C2TunnelEtape1Recapitulatif() {
         next.set('etime', etime);
         next.set('driver', '1');
         next.set('delivery', document.getElementById('opt-delivery')?.checked ? '1' : '0');
+        next.set('dropoff_city', document.getElementById('dropoff-city')?.value || v.current_city || v.city || '');
         const notes = document.getElementById('bookingNotes');
         if (notes) localStorage.setItem('alp_booking_notes', notes.value);
         window.location.href = `/client/booking/paiement?${next.toString()}`;
@@ -512,6 +519,16 @@ ${docCard('id_document', 'badge', "Pièce d'identité", cniUrl)}
       const cniBadge = document.getElementById('cni-badge');
       if (cniBadge && cniUrl) cniBadge.innerHTML = '<span class="material-symbols-outlined text-[16px]">check_circle</span>Validé';
     };
+    // Villes réellement desservies : la ville actuelle reste sélectionnée par défaut.
+    import('../services/api').then(({ vehiclesAPI }) => {
+      vehiclesAPI.facets().then(({ data }) => {
+        const select = document.getElementById('dropoff-city');
+        if (!select) return;
+        const current = v.current_city || v.city || '';
+        const cities = [current, ...(data.cities || []).filter((city) => city !== current)];
+        select.innerHTML = cities.map((city) => `<option value="${esc(city)}" ${city === (params.get('dropoff_city') || current) ? 'selected' : ''}>${esc(city)}</option>`).join('');
+      }).catch(() => {});
+    });
     // Solde portefeuille reel — cible le seul element, jamais d'ancetre
     import('../services/api').then(({ walletAPI }) => {
       walletAPI.get().then(({ data: w }) => {

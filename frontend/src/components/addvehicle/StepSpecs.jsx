@@ -50,6 +50,7 @@ export default function StepSpecs({ form, set }) {
           </F>
           <F label="Nombre de places"><input type="number" className={input} placeholder="5" min={2} max={20} value={form.seats} onChange={e => set('seats', e.target.value)} /></F>
           <F label="Couleur"><input className={input} placeholder="Blanc, Gris…" value={form.color} onChange={e => set('color', e.target.value)} /></F>
+          <F label="Puissance moteur (ch)"><input type="number" step="0.1" className={input} placeholder="150" min={0} value={form.enginePower ?? ''} onChange={e => set('enginePower', e.target.value)} /></F>
           <F label="Kilométrage compteur (km)"><input type="number" className={input} placeholder="45000" min={0} value={form.mileage} onChange={e => set('mileage', e.target.value)} /></F>
           <F label="Valeur marchande estimée (FCFA)"><input type="number" className={input} placeholder="12000000" min={0} value={form.marketValue} onChange={e => set('marketValue', e.target.value)} /></F>
         </div>

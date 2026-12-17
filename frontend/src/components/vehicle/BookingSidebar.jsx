@@ -17,7 +17,6 @@ export default function BookingSidebar({ vehicle: v }) {
   const [heureDebut, setHeureDebut] = useState('08:30');
   const [heureFin, setHeureFin] = useState('08:30');
   const driver = 'internal';
-  const [extraDriver, setExtraDriver] = useState(false);
   const [fav, setFav] = useState(false);
 
   /* Jours facturés sur les heures réelles : ≤24 h = 1 j, ≤48 h = 2 j… */
@@ -33,7 +32,6 @@ export default function BookingSidebar({ vehicle: v }) {
 
   const driverFee = driver === 'internal' ? DRIVER_FEE * days : 0;
   const total     = Math.round(base + driverFee);
-  const deposit   = v.deposit || Math.round(v.price * 2);
 
   return (
     <aside className="bg-white rounded-2xl border border-slate-100 shadow-lg p-6 lg:sticky lg:top-24">
@@ -111,9 +109,9 @@ export default function BookingSidebar({ vehicle: v }) {
           <span>Total TTC</span>
           <span className="text-teal-600">{total.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} FCFA</span>
         </div>
-        <div className="flex justify-between text-[11px] text-amber-700">
-          <span>Caution (pré-autorisation, non débitée)</span>
-          <span className="font-bold">{deposit.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
+        <div className="flex justify-between text-[11px] text-emerald-700">
+          <span>Caution</span>
+          <span className="font-bold">0 F</span>
         </div>
       </div>
 

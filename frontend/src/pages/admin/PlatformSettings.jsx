@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
 import Icon from '../../components/Icon';
-import { platformAPI, usersAPI, walletAPI } from '../../services/api';
+import { bookingsAPI, platformAPI, usersAPI, walletAPI } from '../../services/api';
 import { formatDateTime, formatNumber, uiText } from '../../i18n';
 
 const t = (text, options) => uiText('pages.admin.PlatformSettings', text, options);
@@ -10,6 +10,7 @@ const t = (text, options) => uiText('pages.admin.PlatformSettings', text, option
 const SECTIONS = [
   { id: 'commissions', label: 'Commissions & frais' },
   { id: 'tiers', label: 'Grille & gammes' },
+  { id: 'routes', label: 'Distances intervilles' },
   { id: 'gateways', label: 'Paiements & seuils' },
   { id: 'rules', label: 'Délais & disponibilité' },
   { id: 'contact', label: 'Coordonnées' },
@@ -60,6 +61,8 @@ export default function PlatformSettings() {
   const [team, setTeam] = useState([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState(null);
+  const [routes, setRoutes] = useState([]);
+  const [routeBusy, setRouteBusy] = useState(0);
 
   useEffect(() => {
     platformAPI.get().then(({ data }) => { setForm(data); setInitial(data); })
@@ -67,7 +70,22 @@ export default function PlatformSettings() {
     walletAPI.methods().then(({ data }) => setConfigured(data.configured_methods || [])).catch(() => {});
     Promise.all([usersAPI.list({ role: 'ADMIN', page_size: 50 }), usersAPI.list({ role: 'CONTROLLER', page_size: 50 })])
       .then(([a, c]) => setTeam([...(a.data.results || []), ...(c.data.results || [])])).catch(() => {});
+    bookingsAPI.routeCache().then(({ data }) => setRoutes(data || [])).catch(() => {});
   }, []);
+
+  const saveRoute = async (row) => {
+    setRouteBusy(row.id);
+    try {
+      await bookingsAPI.saveRoute({
+        origin_city: row.origin_city, destination_city: row.destination_city,
+        distance_km: row.distance_km, duration_hours: row.duration_hours,
+      });
+      setMessage({ text: t('Distance {{route}} corrigée.', { route: `${row.origin_city} → ${row.destination_city}` }) });
+    } catch {
+      setMessage({ error: true, text: t('Correction de la distance impossible.') });
+    }
+    setRouteBusy(0);
+  };
 
   const set = (key) => (value) => setForm((f) => ({ ...f, [key]: value }));
   const dirty = form && initial && JSON.stringify(form) !== JSON.stringify(initial);
@@ -157,6 +175,34 @@ export default function PlatformSettings() {
                 </span>
               </label>
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
+              <label className="p-4 rounded-xl bg-surface-container-low dark:bg-slate-900 flex flex-col gap-2">
+                <span className="font-label-lg text-label-lg">{t('Retour chauffeur / jour')}</span>
+                <input type="number" min={0} step={500} value={Math.round(Number(form.driver_return_daily_fee || 0))} onChange={(e) => set('driver_return_daily_fee')(e.target.value)} className="input-field" />
+              </label>
+              <label className="p-4 rounded-xl bg-surface-container-low dark:bg-slate-900 flex flex-col gap-2">
+                <span className="font-label-lg text-label-lg">{t('Marge interville (%)')}</span>
+                <input type="number" min={0} max={100} step={1} value={Math.round(Number(form.intercity_margin_rate || 0) * 100)} onChange={(e) => set('intercity_margin_rate')((Number(e.target.value) / 100).toFixed(4))} className="input-field" />
+              </label>
+              <label className="p-4 rounded-xl bg-surface-container-low dark:bg-slate-900 flex flex-col gap-2">
+                <span className="font-label-lg text-label-lg">{t('Vitesse secours (km/h)')}</span>
+                <input type="number" min={1} step={1} value={Number(form.intercity_fallback_speed_kmh || 45)} onChange={(e) => set('intercity_fallback_speed_kmh')(e.target.value)} className="input-field" />
+              </label>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+              <label className="p-4 rounded-xl bg-surface-container-low dark:bg-slate-900 flex flex-col gap-2">
+                <span className="font-label-lg text-label-lg">{t('Prix carburant (JSON)')}</span>
+                <textarea rows={4} value={JSON.stringify(form.fuel_prices || {}, null, 2)} onChange={(e) => { try { set('fuel_prices')(JSON.parse(e.target.value)); } catch (_) {} }} className="input-field font-mono text-body-sm" />
+              </label>
+              <label className="p-4 rounded-xl bg-surface-container-low dark:bg-slate-900 flex flex-col gap-2">
+                <span className="font-label-lg text-label-lg">{t('Paramètres consommation')}</span>
+                <div className="grid grid-cols-2 gap-2">
+                  {[['specific_fuel_consumption_g_kwh', 'CS g/kWh'], ['engine_utilization_rate', 'Charge'], ['consumption_safety_factor', 'Sécurité'], ['min_consumption_l_100km', 'Min L/100'], ['max_consumption_l_100km', 'Max L/100'], ['intercity_return_day_hours', 'Heures/jour']].map(([key, label]) => (
+                    <label key={key}><span className="label">{t(label)}</span><input type="number" step="0.01" value={form[key] ?? 0} onChange={(e) => set(key)(e.target.value)} className="input-field" /></label>
+                  ))}
+                </div>
+              </label>
+            </div>
             <div className="mt-4 p-4 rounded-xl bg-secondary-fixed/40 dark:bg-slate-900 flex items-start gap-2 font-body-sm text-body-sm text-on-secondary-fixed-variant dark:text-slate-300">
               <Icon name="info" size={18} />{t('Les réservations existantes conservent la commission calculée lors de leur création.')}
             </div>
@@ -186,10 +232,10 @@ export default function PlatformSettings() {
           </Section>
         </div>
 
-        <Section id="tiers" index={2} icon="tune" title="Grille tarifaire par gamme & caution" subtitle="Barème de classification automatique : prix indicatif, marge propriétaire ±20 % et caution par défaut.">
+        <Section id="tiers" index={2} icon="tune" title="Grille tarifaire par gamme" subtitle="Barème de classification automatique : prix indicatif, marge propriétaire ±20 % et forfait kilométrique. Les cautions ne sont plus demandées sur les nouvelles réservations.">
           <div className="overflow-x-auto rounded-xl border border-outline-variant/30 dark:border-slate-700">
             <table className="w-full min-w-[760px]">
-              <thead className="table-head"><tr>{['Gamme', 'Prix plancher / jour', 'Prix indicatif', 'Prix plafond / jour', 'Caution séquestrée', 'Forfait km', 'Véhicules'].map((h) => <th key={h} className="px-4 py-3">{t(h)}</th>)}</tr></thead>
+              <thead className="table-head"><tr>{['Gamme', 'Prix plancher / jour', 'Prix indicatif', 'Prix plafond / jour', 'Forfait km', 'Véhicules'].map((h) => <th key={h} className="px-4 py-3">{t(h)}</th>)}</tr></thead>
               <tbody className="divide-y divide-outline-variant/20 dark:divide-slate-700">
                 {(form.tiers || []).map((tier) => (
                   <tr key={tier.tier}>
@@ -197,7 +243,6 @@ export default function PlatformSettings() {
                     <td className="px-4 py-3"><span className="px-3 py-1.5 rounded-lg bg-surface-container-low dark:bg-slate-900 font-label-md text-label-md">{formatNumber(tier.min_rate)} FCFA</span></td>
                     <td className="px-4 py-3 font-label-lg text-label-lg">{formatNumber(tier.base_rate)} FCFA</td>
                     <td className="px-4 py-3"><span className="px-3 py-1.5 rounded-lg bg-surface-container-low dark:bg-slate-900 font-label-md text-label-md">{formatNumber(tier.max_rate)} FCFA</span></td>
-                    <td className="px-4 py-3"><span className="px-3 py-1.5 rounded-lg bg-secondary-fixed/50 text-on-secondary-fixed-variant font-label-lg text-label-lg">{formatNumber(tier.deposit)} FCFA</span></td>
                     <td className="px-4 py-3 font-body-sm text-body-sm">{t('{{km}} km/j · {{rate}} F/km sup.', { km: tier.km_included, rate: formatNumber(tier.extra_km_rate) })}</td>
                     <td className="px-4 py-3 font-label-lg text-label-lg">{tier.vehicles}</td>
                   </tr>
@@ -205,6 +250,34 @@ export default function PlatformSettings() {
               </tbody>
             </table>
           </div>
+        </Section>
+
+        <Section id="routes" index={3} icon="route" title="Distances & durées intervilles" subtitle="Itinéraires routiers mis en cache (OSRM / OpenStreetMap). Corrigez une distance si le calcul automatique est inexact — les prochains devis l'utiliseront.">
+          {routes.length ? (
+            <div className="overflow-x-auto rounded-xl border border-outline-variant/30 dark:border-slate-700">
+              <table className="w-full min-w-[640px]">
+                <thead className="table-head"><tr>{['Itinéraire de retour', 'Distance (km)', 'Durée (h)', 'Source', ''].map((h) => <th key={h} className="px-4 py-3">{t(h)}</th>)}</tr></thead>
+                <tbody className="divide-y divide-outline-variant/20 dark:divide-slate-700">
+                  {routes.map((r) => (
+                    <tr key={r.id}>
+                      <td className="px-4 py-3 font-label-md text-label-md">{r.origin_city} → {r.destination_city}</td>
+                      <td className="px-4 py-3"><input type="number" min={0} step="0.1" value={r.distance_km}
+                        onChange={(e) => setRoutes((rs) => rs.map((x) => (x.id === r.id ? { ...x, distance_km: e.target.value } : x)))}
+                        className="w-28 px-3 py-1.5 rounded-lg bg-surface-container-low dark:bg-slate-900 font-label-md text-label-md" /></td>
+                      <td className="px-4 py-3"><input type="number" min={0} step="0.1" value={r.duration_hours}
+                        onChange={(e) => setRoutes((rs) => rs.map((x) => (x.id === r.id ? { ...x, duration_hours: e.target.value } : x)))}
+                        className="w-28 px-3 py-1.5 rounded-lg bg-surface-container-low dark:bg-slate-900 font-label-md text-label-md" /></td>
+                      <td className="px-4 py-3 font-body-sm text-body-sm text-on-surface-variant">{r.provider}</td>
+                      <td className="px-4 py-3"><button onClick={() => saveRoute(r)} disabled={routeBusy === r.id}
+                        className="btn-outline px-3 py-1.5 disabled:opacity-50">{routeBusy === r.id ? t('…') : t('Corriger')}</button></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="font-body-sm text-body-sm text-on-surface-variant">{t('Aucun itinéraire calculé pour le moment — le cache se remplit au premier devis interville.')}</p>
+          )}
         </Section>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">

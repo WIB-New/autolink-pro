@@ -2,11 +2,11 @@
 export const CLIENT_FAQ = [
   {
     q: 'Comment fonctionne le paiement par portefeuille ?',
-    a: "Vous créditez votre portefeuille AutoLink Pro par MTN MoMo, Orange Money ou carte bancaire. À la réservation, le montant de la location est débité et la caution est isolée sous séquestre. Aucun frais caché n'est ajouté.",
+    a: "Vous créditez votre portefeuille AutoLink Pro par MTN MoMo, Orange Money ou carte bancaire. À la réservation, seul le montant affiché (location, options et éventuels frais intervilles) est débité. Aucune caution n'est demandée.",
   },
   {
-    q: "Comment et quand ma caution m'est-elle restituée ?",
-    a: "À la fin de la location, une fois le véhicule restitué sans litige, la caution est automatiquement recréditée sur votre portefeuille. Vous pouvez suivre chaque caution dans « Portefeuille & Caution ».",
+    q: "Des frais intervilles s'appliquent-ils ?",
+    a: "Si la ville de restitution diffère de la ville de départ, des frais intervilles couvrant le carburant, le retour du chauffeur et la marge AutoLink sont calculés avant paiement.",
   },
   {
     q: 'Les véhicules sont-ils loués avec chauffeur ?',
@@ -18,11 +18,11 @@ export const CLIENT_FAQ = [
   },
   {
     q: 'Que se passe-t-il en cas de panne ou de problème ?',
-    a: "Signalez le problème depuis le détail de votre réservation : un litige est ouvert, la caution est gelée et l'équipe AutoLink arbitre. Vous êtes remboursé si le litige est tranché en votre faveur.",
+    a: "Signalez le problème depuis le détail de votre réservation : un litige est ouvert et l'équipe AutoLink arbitre. Vous êtes remboursé si le litige est tranché en votre faveur.",
   },
   {
     q: 'Puis-je annuler ma réservation ?',
-    a: 'Oui, tant que la location n’a pas commencé : l’annulation depuis « Mes réservations » recrédite intégralement la location et la caution sur votre portefeuille.',
+    a: 'Oui, tant que la location n’a pas commencé : l’annulation depuis « Mes réservations » recrédite le montant éligible sur votre portefeuille.',
   },
 ];
 
@@ -45,6 +45,6 @@ export const OWNER_FAQ = [
   },
   {
     q: 'Que se passe-t-il en cas de dommage ?',
-    a: 'Le client verse une caution bloquée pendant toute la location. En cas de litige tranché en votre faveur, la caution vous est versée.',
+    a: 'Aucune caution n’est bloquée sur les nouvelles réservations. En cas de dommage, le dossier est documenté et arbitré par AutoLink selon les conditions de location.',
   },
 ];

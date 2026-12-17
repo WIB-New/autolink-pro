@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, MapPin, Search, Car, ShieldCheck, ChevronDown } from 'lucide-react';
 import { CITIES } from '../../utils/cities';
+import { vehiclesAPI } from '../../services/api';
 
 const TOUTES = 'Toutes';
 const city = (v) => (CITIES.includes(v) ? v : 'Douala');
@@ -18,6 +19,28 @@ export default function SearchWidget({ compact = false, initialValues = {}, onSe
     categorie: initialValues.categorie || TOUTES,
     etat: initialValues.etat || TOUTES,
   });
+  /* Villes réellement desservies = villes des véhicules approuvés (API facets).
+     Repli sur la liste statique si l'API est indisponible. */
+  const [cities, setCities] = useState(CITIES);
+
+  useEffect(() => {
+    vehiclesAPI.facets()
+      .then(({ data }) => {
+        const list = (data?.cities || []).filter(Boolean);
+        if (list.length) setCities(list);
+      })
+      .catch(() => {});
+  }, []);
+
+  /* Recale les sélections sur la liste réelle une fois chargée. */
+  useEffect(() => {
+    setForm(f => {
+      const fallback = cities[0] || 'Douala';
+      const depart = cities.includes(f.depart) ? f.depart : fallback;
+      const retour = cities.includes(f.retour) ? f.retour : fallback;
+      return (depart === f.depart && retour === f.retour) ? f : { ...f, depart, retour };
+    });
+  }, [cities]);
 
   const submit = (e) => {
     e.preventDefault();
@@ -40,9 +63,9 @@ export default function SearchWidget({ compact = false, initialValues = {}, onSe
     { key: 'debut',  label: 'Date de début',  icon: Calendar,    type: 'date', span: 'lg:col-span-1' },
     { key: 'fin',    label: 'Date de fin',    icon: Calendar,    type: 'date', span: 'lg:col-span-1' },
     { key: 'depart', label: 'Lieu de départ', icon: MapPin,      type: 'select', span: 'lg:col-span-1',
-      options: CITIES },
+      options: cities },
     { key: 'retour', label: 'Lieu de retour', icon: MapPin,      type: 'select', span: 'lg:col-span-1',
-      options: CITIES },
+      options: cities },
     // { key: 'categorie', label: 'Catégorie',   icon: Car,         type: 'select', span: 'lg:col-span-4',
     //   options: [TOUTES, 'BASIC', 'STANDARD', 'PREMUIM', 'GOLD'] },
     // { key: 'etat',   label: 'État du véhicule', icon: ShieldCheck, type: 'select', span: 'lg:col-span-4',

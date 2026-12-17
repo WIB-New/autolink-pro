@@ -185,7 +185,26 @@ class Vehicle(models.Model):
         max_digits=14, decimal_places=2, null=True, blank=True,
         help_text='Valeur marchande estimée du véhicule (FCFA) — socle du prix de location.')
     city = models.CharField(max_length=50, default='Douala',
-                            help_text='Ville de mise à disposition — coefficient tarifaire local.')
+                            help_text='Ville d’origine / rattachement du véhicule — coefficient tarifaire local.')
+    current_city = models.CharField(
+        max_length=50, blank=True,
+        help_text='Ville où le véhicule est actuellement proposé après sa dernière restitution.')
+    engine_power_hp = models.DecimalField(
+        max_digits=7, decimal_places=1, null=True, blank=True,
+        help_text='Puissance moteur déclarée (chevaux) utilisée pour estimer la consommation interville.')
+    consumption_l_100km = models.DecimalField(
+        max_digits=5, decimal_places=1, null=True, blank=True,
+        help_text='Consommation corrigée par un administrateur — prioritaire sur l’estimation théorique.')
+
+    class ConsumptionSource(models.TextChoices):
+        ESTIMATED = 'estimated', 'Calculée'
+        MANUFACTURER = 'manufacturer', 'Constructeur'
+        ADMIN = 'admin_override', 'Correction admin'
+
+    consumption_source = models.CharField(
+        max_length=20, choices=ConsumptionSource.choices,
+        default=ConsumptionSource.ESTIMATED,
+        help_text='Origine de la consommation retenue : calculée, constructeur ou correction admin.')
     deposit_amount = models.DecimalField(
         max_digits=10, decimal_places=2, null=True, blank=True,
         help_text='Caution de garantie demandée au client (bloquée pendant la location).')
@@ -311,6 +330,8 @@ class Vehicle(models.Model):
 
     def save(self, *args, **kwargs):
         cfg = pricing_config()
+        if not self.current_city:
+            self.current_city = self.city
         # 1) Catégorie : toujours recalculée — attribution objective, pas manuelle
         self.tier = self.classify()
         # 2) Prix indicatif recalculé

@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 from pathlib import Path
 from .models import Vehicle, VehiclePhoto, VehicleAvailability, pricing_config
@@ -47,6 +49,8 @@ class VehicleMediaUploadSerializer(serializers.ModelSerializer):
 
 class VehicleSerializer(serializers.ModelSerializer):
     is_favorite = serializers.SerializerMethodField()
+    availability_message = serializers.SerializerMethodField()
+    estimated_consumption_l_100km = serializers.SerializerMethodField()
 
     def get_is_favorite(self, obj):
         user = self.context.get('request').user if self.context.get('request') else None
@@ -74,10 +78,37 @@ class VehicleSerializer(serializers.ModelSerializer):
         user = self.context.get('request').user if self.context.get('request') else None
         return obj.owner.phone if user and user.is_authenticated and user.role in ('ADMIN', 'CONTROLLER') else ''
 
+    def get_availability_message(self, obj):
+        request = self.context.get('request')
+        if not request:
+            return ''
+        start = request.query_params.get('start') or request.query_params.get('start_date')
+        end = request.query_params.get('end') or request.query_params.get('end_date') or start
+        if not start:
+            return ''
+        overlapping = obj.bookings.filter(
+            status__in=('pending', 'confirmed', 'active'),
+            start_date__lte=end,
+            end_date__gte=start,
+        ).exists()
+        return 'Ce véhicule est déjà réservé sur cette période.' if overlapping else ''
+
+    def get_estimated_consumption_l_100km(self, obj):
+        """Consommation estimée (théorique) à la vitesse de secours — affichage fiche technique."""
+        from apps.bookings.intercity import _consumption
+        from apps.users.models import PlatformSettings
+        ps = PlatformSettings.current()
+        consumption, _ = _consumption(obj, ps.intercity_fallback_speed_kmh, ps)
+        return str(consumption.quantize(Decimal('0.01')))
+
     def validate(self, attrs):
         request = self.context.get('request')
-        if request and request.user.role == 'OWNER' and attrs.get('status') not in (None, 'suspended'):
-            raise serializers.ValidationError({'status': 'Le statut est géré par AutoLink.'})
+        if request and request.user.role == 'OWNER':
+            if attrs.get('status') not in (None, 'suspended'):
+                raise serializers.ValidationError({'status': 'Le statut est géré par AutoLink.'})
+            for field in ('current_city', 'consumption_l_100km'):
+                if field in attrs:
+                    raise serializers.ValidationError({field: 'Cette caractéristique est corrigée par AutoLink.'})
         if request and request.user.role in ('OWNER', 'ADMIN'):
             if 'daily_rate' in attrs:
                 # Rejette explicitement un tarif hors plage plutôt que de le

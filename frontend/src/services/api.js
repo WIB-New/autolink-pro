@@ -132,6 +132,8 @@ export const bookingsAPI = {
   ownerAccept: (id) => api.post(`/bookings/${id}/owner-accept/`),
   ownerRefuse: (id, reason) => api.post(`/bookings/${id}/owner-refuse/`, { reason }),
   ownerStats: () => api.get('/bookings/owner-stats/'),
+  routeCache: () => api.get('/bookings/route-cache/'),
+  saveRoute: (payload) => api.patch('/bookings/route-cache/', payload),
 };
 
 export const messagingAPI = {

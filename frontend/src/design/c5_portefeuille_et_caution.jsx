@@ -31,10 +31,10 @@ const HTML = `<div class="flex flex-col w-full">
 <div class="flex flex-col xl:flex-row xl:items-end justify-between gap-6 pt-4">
 <div class="flex flex-col gap-2 max-w-2xl">
 <h1 class="text-headline-xl font-headline-xl text-on-surface tracking-tight">
-          Mon Portefeuille & Gestion des Cautions
+          Mon Portefeuille
         </h1>
 <p class="text-on-surface-variant font-body-md text-body-md leading-relaxed">
-          Gérez votre solde numérique, rechargez vos fonds et suivez vos cautions sous séquestre bancaire sécurisé CEMAC en toute transparence.
+          Gérez votre solde numérique, rechargez vos fonds et consultez l'historique complet de vos opérations en toute transparence.
         </p>
 </div>
 <div class="flex flex-wrap items-center gap-3">
@@ -62,7 +62,7 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="w-11 h-11 rounded-xl bg-blue-100 flex items-center justify-center text-blue-800 shrink-0"><span class="material-symbols-outlined text-[22px]">lock_clock</span></span>
 <div class="flex flex-col min-w-0">
 <span class="font-headline-lg text-headline-lg font-bold text-on-surface leading-none">150 000 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span>
-<span class="font-label-md text-label-md text-on-surface-variant mt-1">Caution bloquée</span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-1">Cautions historiques</span>
 </div>
 <span class="absolute top-0 bottom-0 right-0 w-1.5 bg-blue-800"></span>
 </div>
@@ -94,7 +94,7 @@ const HTML = `<div class="flex flex-col w-full">
 </div>
 <div>
 <h2 class="text-headline-sm font-headline-sm text-on-surface">Historique complet des transactions</h2>
-<p class="text-body-sm font-body-sm text-on-surface-variant">Recharges, réservations, cautions sous séquestre et restitutions certifiées.</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Recharges, réservations, remboursements et opérations historiques certifiées.</p>
 </div>
 </div>
 <div class="flex items-center gap-2">
@@ -122,8 +122,8 @@ const HTML = `<div class="flex flex-col w-full">
 <option value="all">Tous les types d'opérations</option>
 <option value="recharge">Recharges de compte</option>
 <option value="paiement">Paiements de location</option>
-<option value="caution_bloquee">Cautions bloquées (Séquestre)</option>
-<option value="caution_restituee">Cautions restituées (100%)</option>
+<option value="caution_bloquee">Anciennes cautions bloquées</option>
+<option value="caution_restituee">Cautions historiques restituées</option>
 <option value="remboursement">Remboursements</option>
 </select>
 <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">expand_more</span>

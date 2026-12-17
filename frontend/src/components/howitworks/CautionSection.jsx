@@ -13,13 +13,13 @@ export default function CautionSection() {
     },
     {
       id: 'refund',
-      title: 'Combien de temps pour récupérer ma caution ?',
+      title: 'Comment la restitution est-elle suivie ?',
       list: CAUTION_REFUND,
       cardCls: 'border-teal-200', titleCls: 'text-teal-700', dotCls: 'bg-teal-500', barCls: 'bg-teal-500',
     },
     {
       id: 'sequester',
-      title: 'Où est conservée ma caution pendant la location ?',
+      title: 'Comment les frais sont-ils calculés ?',
       list: CAUTION_SEQUESTER,
       cardCls: 'border-teal-200', titleCls: 'text-teal-700', dotCls: 'bg-teal-500', barCls: 'bg-teal-500',
     },
@@ -36,10 +36,10 @@ export default function CautionSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="text-2xl md:text-3xl font-black text-slate-700 mb-3">
-            La garantie Caution Sécurisée : fini les cautions confisquées
+            Une restitution contrôlée et des frais intervilles transparents
           </h2>
           <p className="text-slate-500 max-w-2xl mx-auto">
-            Nous avons remplacé l'argent en main propre par un séquestre digital transparent.
+            Aucune caution n’est demandée : le paiement affiché et l’inspection du véhicule structurent la location.
           </p>
         </div>
 

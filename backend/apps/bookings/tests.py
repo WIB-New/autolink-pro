@@ -187,6 +187,30 @@ class BookingFlowTests(APITestCase):
         }, format='json')
         self.assertEqual(response.status_code, 400)
 
+    def test_quote_excludes_deposit_and_reports_same_city_intercity_zero(self):
+        quote = self.client.post('/api/bookings/quote/', self.payload, format='json')
+        self.assertEqual(quote.status_code, 200, quote.data)
+        self.assertEqual(Decimal(quote.data['deposit_amount']), Decimal('0'))
+        self.assertFalse(quote.data['deposit_required'])
+        self.assertEqual(Decimal(quote.data['intercity_fee']), Decimal('0'))
+        self.assertEqual(Decimal(quote.data['required_balance']), Decimal(quote.data['subtotal']))
+
+    def test_intercity_quote_uses_return_route_and_margin(self):
+        make_vehicle(self.owner, 'BF-100-AA', daily_rate=30000, city='Bafoussam')
+        route = {
+            'distance_km': Decimal('100'), 'duration_hours': Decimal('2'),
+            'provider': 'test', 'cached': False,
+        }
+        with patch('apps.bookings.intercity.route_between', return_value=route):
+            quote = self.client.post('/api/bookings/quote/', {
+                **self.payload, 'dropoff_city': 'Bafoussam',
+            }, format='json')
+        self.assertEqual(quote.status_code, 200, quote.data)
+        self.assertGreater(Decimal(quote.data['intercity_fee']), Decimal('0'))
+        self.assertEqual(Decimal(quote.data['intercity_distance_km']), Decimal('100.00'))
+        self.assertGreater(Decimal(quote.data['intercity_margin_amount']), Decimal('0'))
+        self.assertEqual(Decimal(quote.data['required_balance']), Decimal(quote.data['subtotal']))
+
     def test_wallet_booking_insufficient_balance(self):
         r = self._book()
         self.assertEqual(r.status_code, 400, r.data)
@@ -202,10 +226,10 @@ class BookingFlowTests(APITestCase):
         pay = booking.payment
         self.assertEqual(pay.status, 'completed')
         self.assertEqual(pay.escrow_status, 'held')
-        self.assertEqual(pay.deposit_status, 'held')
-        # client débité location + caution
+        self.assertEqual(pay.deposit_status, 'not_required')
+        # client débité uniquement du montant réel de la réservation
         self.client_user.refresh_from_db()
-        total = booking.subtotal + booking.deposit_amount
+        total = booking.subtotal
         self.assertEqual(self.client_user.balance, Decimal('5000000') - total)
         # commission AutoLink sur la location seule — le reste (frais
         # chauffeur/livraison) n'est pas commissionné
@@ -323,9 +347,9 @@ class BookingFlowTests(APITestCase):
                              {'decision': 'release'}, format='json')
         self.assertEqual(r.status_code, 200, r.data)
         self.owner.refresh_from_db()
-        expected = booking.owner_amount + booking.deposit_amount
+        expected = booking.owner_amount
         self.assertEqual(self.owner.balance, expected)
-        self.assertEqual(booking.payment.deposit_status, 'forfeited')
+        self.assertEqual(booking.payment.deposit_status, 'not_required')
         self.assertEqual(booking.payment.escrow_status, 'released')
 
     def test_dispute_resolution_admin_only(self):
@@ -396,7 +420,7 @@ class BookingFlowTests(APITestCase):
         booking.refresh_from_db()
         self.assertEqual(booking.status, 'completed')
         self.assertEqual(booking.dispute_decision, 'refund_deposit')
-        self.assertEqual(booking.payment.deposit_status, 'released')
+        self.assertEqual(booking.payment.deposit_status, 'not_required')
         self.assertEqual(booking.payment.escrow_status, 'released')
         self.owner.refresh_from_db()
         self.assertEqual(self.owner.balance, booking.owner_amount)

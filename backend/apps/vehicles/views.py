@@ -32,7 +32,7 @@ class VehicleFilter(django_filters.FilterSet):
     max_rate = django_filters.NumberFilter(field_name='daily_rate', lookup_expr='lte')
     brand = django_filters.CharFilter(field_name='brand', lookup_expr='iexact')
     model = django_filters.CharFilter(field_name='model', lookup_expr='iexact')
-    city = django_filters.CharFilter(field_name='city', lookup_expr='iexact')
+    city = django_filters.CharFilter(field_name='current_city', lookup_expr='iexact')
 
     class Meta:
         model = Vehicle
@@ -270,7 +270,7 @@ class VehicleViewSet(ModelViewSet):
     def similar(self, request, pk=None):
         vehicle = self.get_object()
         qs = Vehicle.objects.filter(status='approved').exclude(pk=vehicle.pk)
-        qs = qs.filter(Q(tier=vehicle.tier) | Q(category=vehicle.category) | Q(city__iexact=vehicle.city)).distinct()[:6]
+        qs = qs.filter(Q(tier=vehicle.tier) | Q(category=vehicle.category) | Q(current_city__iexact=vehicle.current_city)).distinct()[:6]
         return Response(VehicleSerializer(qs, many=True, context={'request': request}).data)
 
     @action(detail=True, methods=['post', 'get'], parser_classes=[MultiPartParser, FormParser])
@@ -384,7 +384,7 @@ class VehicleFacetsView(APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        vehicles = Vehicle.objects.filter(status='approved')
+        vehicles = Vehicle.objects.filter(status__in=('approved', 'rented'))
         brands = list(vehicles.order_by('brand').values_list('brand', flat=True).distinct())
         models = {
             brand: list(vehicles.filter(brand=brand).order_by('model').values_list('model', flat=True).distinct())
@@ -395,7 +395,7 @@ class VehicleFacetsView(APIView):
             'models': models,
             'categories': list(vehicles.order_by('category').values_list('category', flat=True).distinct()),
             'fuels': list(vehicles.order_by('fuel').values_list('fuel', flat=True).distinct()),
-            'cities': list(vehicles.exclude(city='').order_by('city').values_list('city', flat=True).distinct()),
+            'cities': list(vehicles.exclude(current_city='').order_by('current_city').values_list('current_city', flat=True).distinct()),
             'max_rate': vehicles.aggregate(max_rate=Max('daily_rate'))['max_rate'] or 0,
         })
 

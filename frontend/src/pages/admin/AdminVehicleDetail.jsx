@@ -154,7 +154,7 @@ export default function AdminVehicleDetail() {
       {/* Grille principale */}
       <div className="grid xl:grid-cols-[1fr_340px] gap-5 items-start">
         <div className="space-y-5">
-          <TechSheet vehicle={v} />
+          <TechSheet vehicle={v} onSave={savePricing} />
           <PhotoChecklist vehicle={v} />
           <DocsPanel vehicle={v} />
         </div>

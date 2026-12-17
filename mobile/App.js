@@ -105,6 +105,7 @@ const api = {
   register:   (payload)         => apiFetch('/users/register/', { method: 'POST', body: payload, auth: false }),
   me:         ()                => apiFetch('/users/me/'),
   vehicles:   ()                => apiFetch('/vehicles/?page_size=100', { auth: false }),
+  facets:     ()                => apiFetch('/vehicles/facets/', { auth: false }),
   myVehicles: ()                => apiFetch('/vehicles/?mine=1&page_size=100'),
   bookings:   ()                => apiFetch('/bookings/?page_size=100'),
   newBooking: (payload)         => apiFetch('/bookings/', { method: 'POST', body: payload }),
@@ -163,14 +164,14 @@ const RENTAL_TYPES = [
 
 // ─── MOCK DATA — mêmes données que la version web ─────────────────────────────
 const MOCK_VEHICLES = [
-  { id:1, brand:'Toyota', model:'RAV4 AWD Hybrid', year:2022, category:'SUV', tier:'premium', seats:5, fuel:'Hybride', city:'Douala — Akwa', daily_rate:45000, rating:9.7, status:'approved', image_url:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80', km_included_per_day:200, extra_km_rate:150, deposit_amount:150000 },
-  { id:2, brand:'Porsche', model:'Panamera', year:2023, category:'Berline', tier:'collection', seats:5, fuel:'Hybride', city:'Douala — Bonanjo', daily_rate:250000, rating:9.8, status:'approved', image_url:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80', km_included_per_day:300, extra_km_rate:600, deposit_amount:800000 },
-  { id:3, brand:'Toyota', model:'Corolla', year:2021, category:'Berline', tier:'basic', seats:5, fuel:'Essence', city:'Yaoundé — Bastos', daily_rate:22000, rating:9.2, status:'approved', image_url:'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80', km_included_per_day:200, extra_km_rate:120, deposit_amount:80000 },
-  { id:4, brand:'Mercedes', model:'Classe S 500', year:2023, category:'Berline', tier:'gold', seats:5, fuel:'Hybride', city:'Douala — Bonapriso', daily_rate:151200, rating:9.8, status:'approved', image_url:'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80', km_included_per_day:250, extra_km_rate:400, deposit_amount:500000 },
-  { id:5, brand:'Toyota', model:'Land Cruiser Prado', year:2022, category:'SUV', tier:'premium', seats:7, fuel:'Diesel', city:'Douala — Bonabéri', daily_rate:75000, rating:9.6, status:'approved', image_url:'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80', km_included_per_day:300, extra_km_rate:250, deposit_amount:300000 },
-  { id:6, brand:'BMW', model:'X7', year:2023, category:'SUV', tier:'gold', seats:7, fuel:'Essence', city:'Yaoundé — Nkolbisson', daily_rate:130000, rating:9.6, status:'approved', image_url:'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80', km_included_per_day:250, extra_km_rate:350, deposit_amount:450000 },
-  { id:7, brand:'Dacia', model:'Duster', year:2021, category:'SUV', tier:'basic', seats:5, fuel:'Diesel', city:'Douala — Deïdo', daily_rate:28000, rating:8.8, status:'approved', image_url:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80', km_included_per_day:200, extra_km_rate:100, deposit_amount:100000 },
-  { id:8, brand:'Kia', model:'Sorento', year:2021, category:'SUV', tier:'standard', seats:7, fuel:'Essence', city:'Douala — Bonanjo', daily_rate:48000, rating:9.0, status:'approved', image_url:'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80', km_included_per_day:250, extra_km_rate:180, deposit_amount:180000 },
+  { id:1, brand:'Toyota', model:'RAV4 AWD Hybrid', year:2022, category:'SUV', tier:'premium', seats:5, fuel:'Hybride', city:'Douala — Akwa', daily_rate:45000, rating:9.7, status:'approved', image_url:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80', km_included_per_day:200, extra_km_rate:150 },
+  { id:2, brand:'Porsche', model:'Panamera', year:2023, category:'Berline', tier:'collection', seats:5, fuel:'Hybride', city:'Douala — Bonanjo', daily_rate:250000, rating:9.8, status:'approved', image_url:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=800&q=80', km_included_per_day:300, extra_km_rate:600 },
+  { id:3, brand:'Toyota', model:'Corolla', year:2021, category:'Berline', tier:'basic', seats:5, fuel:'Essence', city:'Yaoundé — Bastos', daily_rate:22000, rating:9.2, status:'approved', image_url:'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&q=80', km_included_per_day:200, extra_km_rate:120 },
+  { id:4, brand:'Mercedes', model:'Classe S 500', year:2023, category:'Berline', tier:'gold', seats:5, fuel:'Hybride', city:'Douala — Bonapriso', daily_rate:151200, rating:9.8, status:'approved', image_url:'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&q=80', km_included_per_day:250, extra_km_rate:400 },
+  { id:5, brand:'Toyota', model:'Land Cruiser Prado', year:2022, category:'SUV', tier:'premium', seats:7, fuel:'Diesel', city:'Douala — Bonabéri', daily_rate:75000, rating:9.6, status:'approved', image_url:'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=800&q=80', km_included_per_day:300, extra_km_rate:250 },
+  { id:6, brand:'BMW', model:'X7', year:2023, category:'SUV', tier:'gold', seats:7, fuel:'Essence', city:'Yaoundé — Nkolbisson', daily_rate:130000, rating:9.6, status:'approved', image_url:'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80', km_included_per_day:250, extra_km_rate:350 },
+  { id:7, brand:'Dacia', model:'Duster', year:2021, category:'SUV', tier:'basic', seats:5, fuel:'Diesel', city:'Douala — Deïdo', daily_rate:28000, rating:8.8, status:'approved', image_url:'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?w=800&q=80', km_included_per_day:200, extra_km_rate:100 },
+  { id:8, brand:'Kia', model:'Sorento', year:2021, category:'SUV', tier:'standard', seats:7, fuel:'Essence', city:'Douala — Bonanjo', daily_rate:48000, rating:9.0, status:'approved', image_url:'https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&q=80', km_included_per_day:250, extra_km_rate:180 },
 ];
 const MOCK_BOOKINGS_CLIENT = [
   { id:'BK-0021', vehicle:'Toyota RAV4 AWD Hybrid 2022', type:'24 heures', amount:45000, status:'confirmed', date:'2024-10-28', endDate:'2024-10-29', driver:'Chauffeur AutoLink', driverType:'internal', escrow:'held', rawId:21 },
@@ -180,7 +181,7 @@ const MOCK_BOOKINGS_CLIENT = [
 const MOCK_NOTIFS_CLIENT = [
   { id:1, title:'Réservation confirmée', body:'Votre Toyota RAV4 est confirmée pour le 28/10 — prise en charge à 08h30.', time:'Il y a 5 min', read:false },
   { id:2, title:'Solde rechargé', body:'45 000 FCFA ajoutés via MTN MoMo.', time:'Il y a 2 h', read:false },
-  { id:3, title:'Avis de retour', body:'Votre Porsche Panamera a été restituée. Caution débloquée.', time:'Hier 16:20', read:true },
+  { id:3, title:'Avis de retour', body:'Votre Porsche Panamera a été restituée. Location clôturée.', time:'Hier 16:20', read:true },
   { id:4, title:'Promo AutoLink', body:'–10% sur toutes les locations de 3+ jours ce week-end.', time:'Lun 09:00', read:true },
 ];
 const MOCK_THREADS_CLIENT = [
@@ -203,7 +204,7 @@ const MOCK_NOTIFS_OWNER = [
   { id:4, title:'Nouvel avis locataire', body:'Jules Mbappe a laissé une note de 4.8/5 sur votre Hyundai Tucson.', time:'Mar 12:05', read:true },
 ];
 const MOCK_THREADS_OWNER = [
-  { id:1, name:'Nadia Fouda', init:'N', color:'#0D9488', tag:'Locataire', last:'Bonjour, le point de remise convient pour 14h ?', time:'10:42', unread:2, msgs:[{from:'other',text:'Bonjour ! Le point de remise à Bonanjo convient pour 14h ?',time:'10:38'},{from:'me',text:'Oui parfait — carrefour Ndokoti à 14h.',time:'10:40'},{from:'other',text:'Super, merci ! Je prépare ma caution.',time:'10:42'}] },
+  { id:1, name:'Nadia Fouda', init:'N', color:'#0D9488', tag:'Locataire', last:'Bonjour, le point de remise convient pour 14h ?', time:'10:42', unread:2, msgs:[{from:'other',text:'Bonjour ! Le point de remise à Bonanjo convient pour 14h ?',time:'10:38'},{from:'me',text:'Oui parfait — carrefour Ndokoti à 14h.',time:'10:40'},{from:'other',text:'Super, merci ! Je prépare la réservation.',time:'10:42'}] },
   { id:2, name:'AutoLink Pro — Support', init:'A', color:'#3B82F6', tag:'Support', last:'Votre inspection du 28/10 a été validée.', time:'Hier', unread:0, msgs:[{from:'other',text:'Votre inspection du 28/10 a été validée.',time:'Hier'}] },
   { id:3, name:"Jules Mbappe", init:"J", color:"#F59E0B", tag:"Locataire", last:"Merci pour le véhicule, tout s'est bien passé.", time:"Mar", unread:0, msgs:[{from:"other",text:"Merci pour le véhicule, tout s'est bien passé.",time:"Mar"}] },
 ];
@@ -636,7 +637,7 @@ function LoginScreen() {
                 Berlines, 4x4, vans — tous nos véhicules sont loués avec chauffeur professionnel.
               </Text>
               <View style={{ flexDirection:'row', gap:8, marginTop:14, marginBottom:16 }}>
-                {[['flash','Confirmation immédiate'],['shield-checkmark','Caution sécurisée'],['key','Sans mot de passe']].map(([ic, l]) => (
+                {[['flash','Confirmation immédiate'],['shield-checkmark','Paiement sécurisé'],['key','Sans mot de passe']].map(([ic, l]) => (
                   <View key={l} style={{ flex:1, backgroundColor:'rgba(255,255,255,0.06)', borderWidth:1,
                     borderColor:'rgba(255,255,255,0.1)', borderRadius:12, padding:10, alignItems:'center' }}>
                     <Ionicons name={ic} size={16} color="#FBBF24" />
@@ -685,7 +686,7 @@ const mapApiVehicle = (v) => {
     id: v.id, name: `${v.brand} ${v.model} ${v.year}`, cat: v.category, tier: v.tier || 'standard',
     plate: v.plate, image, rate: Number(v.daily_rate || v.computed_rate),
     kmIncluded: v.km_included_per_day || 200, kmRate: v.extra_km_rate || 150,
-    deposit: Number(v.deposit_amount) || 0, city: v.city || 'Douala',
+    city: v.current_city || v.city || 'Douala',
     rating: Number(v.rating) || 0, reviews: v.rating_count || 0,
     fuel: v.fuel, seats: v.seats, status: v.status, score: v.condition_score,
     driverAvailable: !!v.driver_available, api: true,
@@ -855,7 +856,7 @@ function ClientDash({ user, logout }) {
                 };
                 const st = B_STATUS[b.status] || B_STATUS.pending;
                 const reportProblem = () => {
-                  Alert.alert('Signaler un problème', 'La caution du propriétaire sera gelée et un admin AutoLink arbitrera votre dossier.', [
+                  Alert.alert('Signaler un problème', 'Le paiement sera gelé et un admin AutoLink arbitrera votre dossier.', [
                     { text:'Annuler', style:'cancel' },
                     { text:'Panne mécanique', onPress:() => api.dispute(b.rawId, 'Panne mécanique').then(refresh).catch(()=>Alert.alert('Erreur','API injoignable')) },
                     { text:'Véhicule non conforme', onPress:() => api.dispute(b.rawId, 'Véhicule non conforme').then(refresh).catch(()=>Alert.alert('Erreur','API injoignable')) },
@@ -887,8 +888,8 @@ function ClientDash({ user, logout }) {
                     <View><Text style={{ color:C.muted, fontSize:10 }}>Dates</Text><Text style={{ color:C.text, fontSize:12, fontWeight:'600' }}>{b.date} → {b.endDate || '—'}</Text></View>
                     <View style={{ alignItems:'flex-end' }}><Text style={{ color:C.muted, fontSize:10 }}>Montant</Text><Text style={{ color:C.primary, fontSize:15, fontWeight:'900' }}>{fmtNum(b.amount)}</Text></View>
                   </View>
-                  {b.escrow === 'held' && <Text style={{ color:C.muted, fontSize:10, marginTop:6 }}>Paiement sécurisé — caution bloquée jusqu'à la fin</Text>}
-                  {b.escrow === 'disputed' && <Text style={{ color:C.error, fontSize:10, marginTop:6 }}>Caution gelée — arbitrage AutoLink en cours</Text>}
+                  {b.escrow === 'held' && <Text style={{ color:C.muted, fontSize:10, marginTop:6 }}>Paiement sécurisé jusqu'à la fin de la location</Text>}
+                  {b.escrow === 'disputed' && <Text style={{ color:C.error, fontSize:10, marginTop:6 }}>Paiement gelé — arbitrage AutoLink en cours</Text>}
                   <View style={{ flexDirection:'row', gap:8, marginTop:10 }}>
                     {['pending','confirmed'].includes(b.status) && (
                       <TouchableOpacity onPress={cancelBooking} style={{ flex:1, backgroundColor:C.error+'15', borderRadius:10, paddingVertical:8, alignItems:'center' }}>
@@ -1156,7 +1157,7 @@ function OwnerDash({ user, logout }) {
   }, [load]);
 
   const markBack = (id) => {
-    Alert.alert('Vehicule recupere', 'Confirmer la fin de cette location ? La caution vous sera versee.', [
+    Alert.alert('Vehicule recupere', 'Confirmer la fin de cette location ? Votre part vous sera versee.', [
       { text:'Non', style:'cancel' },
       { text:'Oui, terminer', onPress: async () => {
         setBusy(id);
@@ -1294,7 +1295,7 @@ function OwnerDash({ user, logout }) {
         </View>
         <View style={{ backgroundColor:'#F0FDF4', borderRadius:14, padding:12, marginBottom:14, flexDirection:'row', alignItems:'center', gap:8 }}>
           <Ionicons name="shield-checkmark" size={20} color={C.success} />
-          <Text style={{ color:'#166534', fontSize:11, flex:1 }}>Votre part : 50% — bloquee en caution pendant la location, versee automatiquement au retour du véhicule.</Text>
+          <Text style={{ color:'#166534', fontSize:11, flex:1 }}>Votre part est conservée sous séquestre pendant la location puis versée automatiquement au retour du véhicule.</Text>
         </View>
         {notifs.length > 0 && (
           <>
@@ -1320,7 +1321,7 @@ function OwnerDash({ user, logout }) {
               {b.driver_type==='owner' ? ' · Votre chauffeur requis' : b.driver_type==='internal' ? ' · Chauffeur AutoLink' : ''}
             </Text>
             <View style={{ flexDirection:'row', justifyContent:'space-between', alignItems:'center', marginTop:8 }}>
-              <Text style={{ color:C.muted, fontSize:10 }}>Caution : {Number(b.owner_amount||0).toLocaleString()} F ({b.escrow_status==='held'?'bloquee':'versee'})</Text>
+              <Text style={{ color:C.muted, fontSize:10 }}>Votre part : {Number(b.owner_amount||0).toLocaleString()} F ({b.escrow_status==='held'?'sous séquestre':'versée'})</Text>
               <TouchableOpacity onPress={()=>markBack(b.id)} disabled={busy===b.id}
                 style={{ backgroundColor:C.success+'18', borderRadius:8, paddingHorizontal:10, paddingVertical:6 }}>
                 <Text style={{ color:C.success, fontSize:11, fontWeight:'700' }}>{busy===b.id?'…':'Vehicule recupere'}</Text>
@@ -1479,7 +1480,7 @@ function AdminDash({ user, logout }) {
               <>
                 <View style={{ backgroundColor:'#FEE2E2', borderRadius:14, padding:12, marginBottom:10, flexDirection:'row', alignItems:'center', gap:8 }}>
                   <Ionicons name="warning" size={20} color={C.error} />
-                  <Text style={{ color:'#991B1B', fontWeight:'600', fontSize:12, flex:1 }}>{disputed.length} litige(s) à arbitrer — caution gelée</Text>
+                  <Text style={{ color:'#991B1B', fontWeight:'600', fontSize:12, flex:1 }}>{disputed.length} litige(s) à arbitrer — paiement gelé</Text>
                 </View>
                 {disputed.map(b => (
                   <View key={b.id} style={{ backgroundColor:'#FFF5F5', borderRadius:14, padding:12, marginBottom:10, borderWidth:1, borderColor:'#FECACA' }}>
@@ -1518,7 +1519,7 @@ function AdminDash({ user, logout }) {
                   <Text style={{ fontWeight:'900', color:C.primary, fontSize:14 }}>{Number(b.subtotal).toLocaleString()} F</Text>
                   {b.escrow_status ? (
                     <Text style={{ color:C.muted, fontSize:9 }}>
-                      {b.escrow_status==='held'?'Caution bloquee':b.escrow_status==='released'?'Proprio payé':b.escrow_status==='refunded'?'Client remboursé':'Caution gelée'}
+                      {b.escrow_status==='held'?'Paiement sous séquestre':b.escrow_status==='released'?'Proprio payé':b.escrow_status==='refunded'?'Client remboursé':'Paiement gelé'}
                     </Text>
                   ) : null}
                 </View>
@@ -1690,6 +1691,8 @@ function BookingModal({ vehicle, onClose, onDone }) {
   const [days, setDays] = useState(2);
   const [date, setDate] = useState('');
   const [pickup, setPickup] = useState('');
+  const [dropoffCity, setDropoffCity] = useState(vehicle?.current_city || vehicle?.city || '');
+  const [cities, setCities] = useState([]);
   const [agentCode, setAgentCode] = useState('');
   const [agentOk, setAgentOk] = useState(null);
   const [pay, setPay] = useState('wallet');
@@ -1710,11 +1713,15 @@ function BookingModal({ vehicle, onClose, onDone }) {
     const end = new Date(`${start}T12:00:00Z`);
     if (!Number.isFinite(end.getTime()) || end.toISOString().slice(0, 10) !== start) return null;
     end.setUTCDate(end.getUTCDate() + (rt.id === 'longhaul' ? days : 1));
-    return { vehicle: vehicle.id, start_date: start, end_date: end.toISOString().slice(0, 10), driver_type: 'internal' };
-  }, [date, days, rt.id, vehicle.id]);
+    return { vehicle: vehicle.id, start_date: start, end_date: end.toISOString().slice(0, 10), driver_type: 'internal', dropoff_city: dropoffCity };
+  }, [date, days, rt.id, vehicle.id, dropoffCity]);
   const quoteKey = JSON.stringify(bookingPayload);
   const quotation = quote?.key === quoteKey ? quote.data : null;
   const canPay = !!quotation && accepted && authorized && (pay !== 'wallet' || Number(quotation.shortfall) === 0);
+
+  useEffect(() => {
+    api.facets().then((data) => setCities(data.cities || [])).catch(() => {});
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -1732,7 +1739,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
     try {
       // date JJ/MM/AAAA → AAAA-MM-JJ
       const latest = await api.quote(bookingPayload);
-      if (Number(latest.subtotal) !== Number(quotation.subtotal) || Number(latest.deposit_amount) !== Number(quotation.deposit_amount)) {
+      if (Number(latest.subtotal) !== Number(quotation.subtotal)) {
         setQuote({ key: quoteKey, data: latest });
         throw Object.assign(new Error('Tarif actualisé'), { data: { payment: 'Le tarif a été actualisé. Vérifiez le nouveau montant avant de confirmer.' } });
       }
@@ -1783,7 +1790,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
 
   const chk = txt => { const u=txt.toUpperCase(); setAgentCode(u); setAgentOk(u ? true : null); };
   const price = Number(quotation?.subtotal ?? estimatedPrice);
-  const deposit = Number(quotation?.deposit_amount ?? vehicle?.deposit ?? 0);
+  const deposit = 0;
 
   if (done) return (
     <Modal visible animationType="fade" transparent>
@@ -1864,6 +1871,15 @@ function BookingModal({ vehicle, onClose, onDone }) {
               <View style={{ paddingBottom:20 }}>
                 <Text style={{ fontWeight:'700', color:C.text, marginBottom:6 }}>Adresse de prise en charge</Text>
                 <TextInput value={pickup} onChangeText={setPickup} placeholder="Ex: Bonanjo, Douala" placeholderTextColor={C.muted} style={{ borderWidth:1.5, borderColor:C.border, borderRadius:12, padding:12, fontSize:14, backgroundColor:C.card, color:C.text, marginBottom:12 }} />
+                <Text style={{ fontWeight:'700', color:C.text, marginBottom:6 }}>Ville de restitution</Text>
+                <View style={{ flexDirection:'row', flexWrap:'wrap', gap:8, marginBottom:12 }}>
+                  {[dropoffCity, ...cities.filter((city) => city !== dropoffCity)].map((city) => (
+                    <TouchableOpacity key={city} onPress={() => setDropoffCity(city)}
+                      style={{ borderWidth:1.5, borderColor:dropoffCity===city?C.primary:C.border, backgroundColor:dropoffCity===city?C.primary+'15':C.card, borderRadius:20, paddingHorizontal:12, paddingVertical:8 }}>
+                      <Text style={{ color:dropoffCity===city?C.primary:C.text, fontWeight:'700', fontSize:12 }}>{city}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
                 <Text style={{ fontWeight:'700', color:C.text, marginBottom:6 }}>Code agent <Text style={{ fontWeight:'400', color:C.muted }}>(optionnel)</Text></Text>
                 <View style={{ position:'relative', marginBottom:12 }}>
                   <TextInput value={agentCode} onChangeText={chk} placeholder="Ex: AL-4F2K9B" placeholderTextColor={C.muted} autoCapitalize="characters" style={{ borderWidth:1.5, borderColor:C.border, borderRadius:12, padding:12, fontSize:14, backgroundColor:C.card, color:C.text, paddingRight:44 }} />
@@ -1896,9 +1912,9 @@ function BookingModal({ vehicle, onClose, onDone }) {
                     <Text style={{ color:C.muted, fontSize:12 }}>Location</Text>
                     <Text style={{ color:C.text, fontSize:12, fontWeight:'600' }}>{fmtNum(price)}</Text>
                   </View>
-                  {deposit>0 && <View style={{ flexDirection:'row', justifyContent:'space-between', marginBottom:5 }}>
-                    <Text style={{ color:'#B45309', fontSize:12 }}>Caution (restituee)</Text>
-                    <Text style={{ color:'#B45309', fontSize:12, fontWeight:'600' }}>+{fmtNum(deposit)}</Text>
+                  {Number(quotation?.intercity_fee || 0)>0 && <View style={{ flexDirection:'row', justifyContent:'space-between', marginBottom:5 }}>
+                    <Text style={{ color:'#B45309', fontSize:12 }}>Frais intervilles</Text>
+                    <Text style={{ color:'#B45309', fontSize:12, fontWeight:'600' }}>+{fmtNum(quotation.intercity_fee)}</Text>
                   </View>}
                   <View style={{ borderTopWidth:1, borderTopColor:C.border, paddingTop:8, marginTop:4, flexDirection:'row', justifyContent:'space-between' }}>
                     <Text style={{ fontWeight:'800', color:C.text }}>Total a debiter</Text>
@@ -1924,12 +1940,8 @@ function BookingModal({ vehicle, onClose, onDone }) {
                 <View style={{ backgroundColor:C.card, borderRadius:14, padding:14, borderWidth:1, borderColor:C.border, marginTop:8 }}>
                   <View style={{ flexDirection:'row', alignItems:'center', gap:6, paddingBottom:8, borderBottomWidth:1, borderBottomColor:C.border }}>
                     <Ionicons name="shield-checkmark" size={14} color={C.success} />
-                    <Text style={{ color:C.muted, fontSize:11, flex:1 }}>Paiement sécurisé — caution bloquée jusqu'à la fin de la location</Text>
+                    <Text style={{ color:C.muted, fontSize:11, flex:1 }}>Paiement sécurisé — aucune caution sur les nouvelles réservations</Text>
                   </View>
-                  {deposit>0 && <View style={{ flexDirection:'row', justifyContent:'space-between', paddingTop:8 }}>
-                    <Text style={{ color:'#B45309', fontSize:12 }}>Caution client (restituee au retour)</Text>
-                    <Text style={{ color:'#B45309', fontSize:12, fontWeight:'700' }}>{fmtNum(deposit)}</Text>
-                  </View>}
                   <View style={{ flexDirection:'row', justifyContent:'space-between', paddingTop:8 }}>
                     <Text style={{ fontWeight:'800', color:C.text }}>Total a payer</Text>
                     <Text style={{ fontWeight:'900', color:C.primary, fontSize:16 }}>{fmtNum(price+deposit)}</Text>
@@ -1944,7 +1956,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
                 </View>
                 <View style={{ flexDirection:'row', alignItems:'center', gap:10 }}>
                   <Switch value={authorized} onValueChange={setAuthorized} accessibilityLabel="Autoriser le paiement" />
-                  <Text style={{ flex:1, color:C.text, fontSize:12 }}>J’autorise le paiement de {fmtNum(price+deposit)}, caution comprise.</Text>
+                  <Text style={{ flex:1, color:C.text, fontSize:12 }}>J’autorise le paiement de {fmtNum(price+deposit)}.</Text>
                 </View>
               </View>
             )}

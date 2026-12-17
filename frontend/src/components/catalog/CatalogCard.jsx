@@ -42,7 +42,7 @@ export default function CatalogCard({ v, formuleLabel = '24h', wide = false }) {
             </>
           ) : (
             <span className="bg-red-500 text-white text-[10px] font-black uppercase tracking-wide px-2.5 py-1 rounded-md shadow-sm">
-              Indisponible à ces dates
+              {v.availabilityMessage || 'Indisponible'}
             </span>
           )}
         </div>
@@ -91,7 +91,7 @@ export default function CatalogCard({ v, formuleLabel = '24h', wide = false }) {
         ) : (
           <div className="pt-4 border-t border-slate-100">
             <div className="flex items-center gap-1.5 text-[11px] text-red-500 font-semibold mb-3">
-              <CalendarX size={12} /> Réservé jusqu'au 30 Oct
+              <CalendarX size={12} /> {v.availabilityMessage || 'Ce véhicule est déjà réservé sur cette période.'}
             </div>
             <button disabled
               className="w-full border-2 border-slate-200 text-slate-400 text-xs font-bold py-2.5 rounded-lg cursor-not-allowed">

@@ -46,6 +46,7 @@ export default function VehicleCard({ vehicle, onReserve, favorite, onToggleFavo
             </button>
           )}
         </div>
+        {vehicle.availabilityMessage && <p className="rounded-lg bg-error-container/70 px-3 py-2 font-body-sm text-body-sm text-on-error-container">{vehicle.availabilityMessage}</p>}
         <div className="flex flex-wrap gap-x-3 gap-y-1 font-body-sm text-body-sm text-on-surface-variant dark:text-slate-400">
           <span className="flex items-center gap-1"><Icon name="airline_seat_recline_normal" size={16} />{t('{{n}} pl.', { n: vehicle.seats || '—' })}</span>
           <span className="flex items-center gap-1"><Icon name="local_gas_station" size={16} />{vehicleLabel(vehicle.fuel, 'fuel')}</span>

@@ -47,8 +47,9 @@ class Payment(models.Model):
     # versée au propriétaire si le litige est tranché en sa faveur.
     deposit_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     deposit_status = models.CharField(
-        max_length=20, default='held',
-        choices=[('held', 'Caution bloquée'), ('released', 'Caution rendue au client'),
+        max_length=20, default='not_required',
+        choices=[('not_required', 'Aucune caution'), ('held', 'Caution bloquée'),
+                 ('released', 'Caution rendue au client'),
                  ('forfeited', 'Caution versée au propriétaire')])
 
     created_at = models.DateTimeField(auto_now_add=True)
