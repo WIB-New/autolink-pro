@@ -403,7 +403,7 @@ export default function C2TunnelEtape1Recapitulatif() {
   const html = useMemo(() => {
     if (!v) return HTML;
     const name = `${v.brand || ''} ${v.model || ''} ${v.year || ''}`.trim();
-    const rate = Number(v.daily_rate || v.computed_rate || 0);
+    const rate = Number((v.promo_active && v.promo_price) ? v.promo_price : (v.daily_rate || v.computed_rate || 0));
     const img = v.photos?.[0]?.image || v.image_url || '';
     const drv = true;
     const opts = rate * days + (drv ? 10000 * days : 0);
@@ -429,7 +429,7 @@ export default function C2TunnelEtape1Recapitulatif() {
       .replace('08:30 (Matinée)', `${stime} (${period(stime)})`)
       .replace('08:30 (24h totales)', `${etime} (${realHours}h totales)`)
       .replace(/24h de r.servation/g, `${realHours}h de réservation`)
-      .replace(/Location v.hicule \(1 jour \/ 24h\)/g, `Location véhicule (${days} jour${days > 1 ? 's' : ''} facturés / ${realHours}h)`)
+      .replace(/Location v.hicule \(1 jour \/ 24h\)/g, `Location véhicule (${days} jour${days > 1 ? 's' : ''} facturés / ${realHours}h)${v.promo_percent ? ` — promo -${v.promo_percent}%` : ''}`)
       .replace('Option Chauffeur (24h)', `Option Chauffeur (${days} jour${days > 1 ? 's' : ''})`)
       .replace('AWD 2022 • Douala Akwa', esc(`${v.category || ''} ${v.year || ''} · ${v.city || ''}`))
       .replace('55 000 FCFA', `${fmt(rate * days)} FCFA`)
@@ -535,7 +535,7 @@ ${docCard('id_document', 'badge', "Pièce d'identité", cniUrl)}
       }).catch(() => {});
     });
     // Options : pré-cocher chauffeur si driver=1 + recalcul dynamique du total
-    const rate = Number(v.daily_rate || v.computed_rate || 0);
+    const rate = Number((v.promo_active && v.promo_price) ? v.promo_price : (v.daily_rate || v.computed_rate || 0));
     const drv = true;
     const driverChk = document.getElementById('opt-driver');
     const deliveryChk = document.getElementById('opt-delivery');
