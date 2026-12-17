@@ -177,10 +177,11 @@ export default function RequestDetail({ b, onComplete, onStart, busy, onRefresh 
           <MapPin size={14} className="shrink-0 mt-0.5" />
           <div>
             <strong>Restitution à {b.dropoff_city} — frais intervilles.</strong>{' '}
-            Le client paie {fmt(icFee)} FCFA à AutoLink pour couvrir le rapatriement
-            du véhicule vers {b.pickup_city || 'la ville de départ'} (carburant +
-            retour du chauffeur). Ces frais ne font pas partie de votre part :
-            vous touchez la location − commission + le forfait chauffeur.
+            Le client paie {fmt(icFee)} FCFA de frais intervilles. La part
+            rapatriement ({fmt(Number(b.intercity_fuel_cost || 0) + Number(b.intercity_driver_cost || 0))} F —
+            carburant + retour de votre chauffeur vers {b.pickup_city || 'la ville de départ'})
+            vous est reversée à la clôture ; seule la marge ({fmt(b.intercity_margin_amount)} F)
+            reste chez AutoLink.
           </div>
         </div>
       )}
@@ -208,11 +209,16 @@ export default function RequestDetail({ b, onComplete, onStart, busy, onRefresh 
           <div className="flex justify-between text-slate-600"><span>Location ({fmt(b.daily_rate)} FCFA × {b.days || '—'} j)</span><strong>{fmt(rentalOnly)} FCFA</strong></div>
           {drvFee > 0 && <div className="flex justify-between text-slate-600"><span>Chauffeur du propriétaire ({b.days || '—'} j)</span><strong>+ {fmt(drvFee)} FCFA</strong></div>}
           {delFee > 0 && <div className="flex justify-between text-slate-600"><span>Livraison</span><strong>+ {fmt(delFee)} FCFA</strong></div>}
-          {icFee > 0 && <div className="flex justify-between text-slate-600"><span>Frais intervilles <span className="text-slate-400">(AutoLink)</span></span><strong>+ {fmt(icFee)} FCFA</strong></div>}
+          {icFee > 0 && (
+            <>
+              <div className="flex justify-between text-slate-600"><span>Rapatriement {b.dropoff_city} → {b.pickup_city || 'origine'} <span className="text-slate-400">(carburant + retour chauffeur)</span></span><strong>+ {fmt(Number(b.intercity_fuel_cost || 0) + Number(b.intercity_driver_cost || 0))} FCFA</strong></div>
+              <div className="flex justify-between text-slate-600"><span>Marge intervilles <span className="text-slate-400">(AutoLink)</span></span><strong>+ {fmt(b.intercity_margin_amount)} FCFA</strong></div>
+            </>
+          )}
           {Number(b.discount_percent) > 0 && <div className="flex justify-between text-emerald-600"><span>Remise longue durée −{b.discount_percent} %</span><strong>incluse</strong></div>}
           <div className="flex justify-between text-slate-600"><span>Commission AutoLink ({ratePct !== null ? `${ratePct} %` : `${Math.round(commissionRate * 100)} %`})</span><strong className="text-red-500">− {fmt(commission)} FCFA</strong></div>
           <div className="flex justify-between pt-2 border-t border-slate-100 font-black text-slate-900 text-sm"><span>Net propriétaire</span><span className="text-teal-600">{fmt(net)} FCFA</span></div>
-          <p className="text-[10px] text-slate-400 pt-1">Location − commission + forfait chauffeur, versé sur votre solde à la clôture. Les frais intervilles restent chez AutoLink.</p>
+          <p className="text-[10px] text-slate-400 pt-1">Location − commission + forfait chauffeur + rapatriement, versé sur votre solde à la clôture.</p>
         </div>
       </div>
 

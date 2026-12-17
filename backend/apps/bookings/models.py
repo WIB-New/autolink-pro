@@ -255,15 +255,31 @@ class Booking(models.Model):
                 return
             owner = self.vehicle.owner.__class__.objects.select_for_update().get(pk=self.vehicle.owner_id)
             reference = f'DRV-{self.pk:04d}'
-            if WalletTransaction.objects.filter(user=owner, reference=reference).exists():
-                return
-            owner.balance = (owner.balance or 0) + amount
-            owner.save(update_fields=['balance', 'updated_at'])
-            WalletTransaction.objects.create(
-                user=owner, kind='topup', method='wallet', amount=amount,
-                balance_after=owner.balance, reference=reference,
-                note=f'Forfait chauffeur du propriétaire — {self}',
-            )
+            if not WalletTransaction.objects.filter(user=owner, reference=reference).exists():
+                owner.balance = (owner.balance or 0) + amount
+                owner.save(update_fields=['balance', 'updated_at'])
+                WalletTransaction.objects.create(
+                    user=owner, kind='topup', method='wallet', amount=amount,
+                    balance_after=owner.balance, reference=reference,
+                    note=f'Forfait chauffeur du propriétaire — {self}',
+                )
+            # Rapatriement interville : carburant + retour chauffeur reviennent
+            # au propriétaire — c'est son chauffeur qui ramène le véhicule.
+            # Seule la marge interville reste chez AutoLink.
+            repat = self.intercity_fuel_cost + self.intercity_driver_cost
+            repat_ref = f'ICITY-{self.pk:04d}'
+            if repat > 0 and not WalletTransaction.objects.filter(
+                    user=owner, reference=repat_ref).exists():
+                owner.refresh_from_db(fields=['balance'])
+                owner.balance = (owner.balance or 0) + repat
+                owner.save(update_fields=['balance', 'updated_at'])
+                WalletTransaction.objects.create(
+                    user=owner, kind='topup', method='wallet', amount=repat,
+                    balance_after=owner.balance, reference=repat_ref,
+                    note=(f'Rapatriement interville {self.dropoff_city or self.pickup_city} '
+                          f'→ {self.pickup_city or self.vehicle.city} '
+                          f'(carburant + retour chauffeur) — {self}'),
+                )
             return
         DriverProfile.objects.get_or_create(driver_id=self.driver_id)
         profile = DriverProfile.objects.select_for_update().get(driver_id=self.driver_id)

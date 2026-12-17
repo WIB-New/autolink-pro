@@ -8,8 +8,12 @@ export const DEFAULT_OWNER_SHARE = 1 - DEFAULT_COMMISSION_RATE;
 
 /* Part nette propriétaire — montant calculé par le backend en priorité ;
    ownerShare = 1 − taux (configuré ou effectif) pour les réservations
-   sans owner_amount. Le forfait chauffeur est reversé au propriétaire
-   quand le chauffeur est le sien (driver_type 'owner'). */
+   sans owner_amount. Quand le chauffeur est le sien (driver_type 'owner'),
+   le propriétaire reçoit en plus le forfait chauffeur ET le rapatriement
+   interville (carburant + retour chauffeur) — seule la marge reste
+   chez AutoLink. */
 export const ownerNet = (b, ownerShare = DEFAULT_OWNER_SHARE) =>
   Number(b?.owner_amount ?? Number(b?.subtotal || 0) * ownerShare)
-  + (b?.driver_type === 'owner' ? Number(b?.driver_fee || 0) : 0);
+  + (b?.driver_type === 'owner'
+    ? Number(b?.driver_fee || 0) + Number(b?.intercity_fuel_cost || 0) + Number(b?.intercity_driver_cost || 0)
+    : 0);

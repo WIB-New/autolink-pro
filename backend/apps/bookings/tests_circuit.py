@@ -267,7 +267,7 @@ class IntercityDriftTests(CircuitBase):
             resp = self.client.post('/api/bookings/', {
                 'vehicle': self.vehicle.pk, 'start_date': str(self.start),
                 'end_date': str(self.end), 'start_time': '09:00', 'end_time': '09:00',
-                'dropoff_city': 'Bafoussam', 'payment_method': 'wallet',
+                'dropoff_city': 'Bafoussam', 'driver_type': 'owner', 'payment_method': 'wallet',
                 'terms_accepted': True, 'debit_authorized': True,
             }, format='json')
             self.assertEqual(resp.status_code, 201, resp.data)
@@ -275,14 +275,27 @@ class IntercityDriftTests(CircuitBase):
         self.assertEqual(booking.intercity_fee, fee)
         self.assertEqual(booking.pickup_city, 'Douala')
         self.assertEqual(booking.dropoff_city, 'Bafoussam')
-        # Le propriétaire ne touche jamais les frais intervilles
-        expected_owner = booking.subtotal - booking.intercity_fee - booking.commission_amount
+        # Les frais intervilles et le forfait chauffeur ne sont jamais inclus
+        # dans la part location
+        expected_owner = (booking.subtotal - booking.intercity_fee
+                          - booking.driver_fee - booking.commission_amount)
         self.assertEqual(booking.owner_amount, expected_owner)
 
-        # Fin de location par le propriétaire → voiture à Bafoussam
+        # Fin de location par le propriétaire → voiture à Bafoussam.
+        # Le propriétaire encaisse : part location + forfait chauffeur +
+        # rapatriement (carburant + retour chauffeur) ; la marge reste à AutoLink.
         self.client.force_authenticate(self.owner)
+        owner_bal_before = User.objects.get(pk=self.owner.pk).balance or 0
         done = self.client.patch(f'/api/bookings/{booking.pk}/', {'status': 'completed'}, format='json')
         self.assertEqual(done.status_code, 200, done.data)
+        owner_after = User.objects.get(pk=self.owner.pk).balance
+        repat = booking.intercity_fuel_cost + booking.intercity_driver_cost
+        self.assertGreater(repat, 0)
+        self.assertEqual(
+            owner_after - owner_bal_before,
+            booking.owner_amount + booking.driver_fee + repat)
+        self.assertTrue(WalletTransaction.objects.filter(
+            user=self.owner, reference=f'ICITY-{booking.pk:04d}').exists())
         self.vehicle.refresh_from_db()
         self.assertEqual(self.vehicle.current_city, 'Bafoussam')
         notif = Notification.objects.filter(user=self.owner, title='Location terminée').last()
