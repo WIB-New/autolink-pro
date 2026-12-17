@@ -26,6 +26,7 @@ const BLOCK_KEYS = {
   tiers: ['pricing'],
   intercity: ['driver_return_daily_fee', 'intercity_margin_rate', 'intercity_fallback_speed_kmh',
     'intercity_return_day_hours', 'specific_fuel_consumption_g_kwh', 'engine_utilization_rate',
+    'electric_utilization_rate', 'electric_motor_efficiency',
     'default_engine_power_hp', 'consumption_safety_factor', 'min_consumption_l_100km',
     'max_consumption_l_100km', 'fuel_prices', 'fuel_densities'],
   agencies: ['addresses'],
@@ -396,7 +397,9 @@ export default function AdminSettings() {
           ))}
         </div>
 
-        <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-2">Densité carburant (g/L — formule théorique)</div>
+        <p className="text-[9px] text-slate-400 mb-4">Prix en FCFA/litre — pour l'électrique : FCFA/kWh (recharge du retour).</p>
+
+        <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-2">Densité carburant (g/L — formule théorique, inutilisée pour l'électrique)</div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-4">
           {Object.entries(FUEL_LABELS).map(([fuel, label]) => (
             <div key={fuel}>
@@ -411,11 +414,13 @@ export default function AdminSettings() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {[
             ['specific_fuel_consumption_g_kwh', 'CS moteur (g/kWh)'],
-            ['engine_utilization_rate', 'Charge moteur (0-1)'],
+            ['engine_utilization_rate', 'Charge thermique (0-1)'],
+            ['electric_utilization_rate', 'Charge électrique (0-1)'],
+            ['electric_motor_efficiency', 'Rendement électrique (0-1)'],
             ['default_engine_power_hp', 'Puissance défaut (ch)'],
             ['consumption_safety_factor', 'Coefficient sécurité'],
-            ['min_consumption_l_100km', 'Conso min L/100'],
-            ['max_consumption_l_100km', 'Conso max L/100'],
+            ['min_consumption_l_100km', 'Conso min (L ou kWh/100)'],
+            ['max_consumption_l_100km', 'Conso max (L ou kWh/100)'],
           ].map(([key, label]) => (
             <div key={key}>
               <label className="block text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1.5">{label}</label>
@@ -424,7 +429,7 @@ export default function AdminSettings() {
             </div>
           ))}
         </div>
-        <p className="text-[9px] text-slate-400 mt-3">La consommation est estimée depuis la puissance moteur sauf si une consommation corrigée est saisie sur la fiche véhicule.</p>
+        <p className="text-[9px] text-slate-400 mt-3">La consommation est estimée depuis la puissance moteur sauf si une consommation corrigée est saisie sur la fiche véhicule. Pour l'électrique, l'estimation produit des kWh/100 km.</p>
         <SaveBtn block="intercity" />
       </div>
 

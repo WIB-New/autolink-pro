@@ -146,12 +146,18 @@ def _consumption(vehicle, speed, ps):
 
     power_hp = Decimal(str(vehicle.engine_power_hp or ps.default_engine_power_hp or 120))
     power_kw = power_hp * Decimal('0.7355')
-    cs = Decimal(str(ps.specific_fuel_consumption_g_kwh or 260))
-    utilization = Decimal(str(ps.engine_utilization_rate or 0.35))
-    density = _lookup(ps.fuel_densities, vehicle.fuel, 780)
     speed = Decimal(str(speed or ps.intercity_fallback_speed_kmh or 45))
-    litres_hour = ZERO if density <= 0 else power_kw * cs * utilization / density
-    consumption = litres_hour * 100 / max(speed, Decimal('1'))
+    if norm_city(vehicle.fuel) == 'electric':
+        # Électrique : l'énergie soutirée est directement en kWh — pas de CS/densité.
+        utilization = Decimal(str(ps.electric_utilization_rate or 0.18))
+        efficiency = Decimal(str(ps.electric_motor_efficiency or 0.9))
+        consumption = ZERO if efficiency <= 0 else power_kw * utilization / efficiency * 100 / max(speed, Decimal('1'))
+    else:
+        cs = Decimal(str(ps.specific_fuel_consumption_g_kwh or 260))
+        utilization = Decimal(str(ps.engine_utilization_rate or 0.35))
+        density = _lookup(ps.fuel_densities, vehicle.fuel, 780)
+        litres_hour = ZERO if density <= 0 else power_kw * cs * utilization / density
+        consumption = litres_hour * 100 / max(speed, Decimal('1'))
     consumption *= Decimal(str(ps.consumption_safety_factor or 1))
     low = Decimal(str(ps.min_consumption_l_100km or 4))
     high = Decimal(str(ps.max_consumption_l_100km or 35))
@@ -212,10 +218,13 @@ def estimate_intercity(vehicle, pickup_city, dropoff_city):
             'route_cached': route['cached'],
             'fuel': vehicle.fuel,
             'fuel_price': str(fuel_price),
+            'consumption_unit': 'kWh/100km' if norm_city(vehicle.fuel) == 'electric' else 'L/100km',
             'engine_power_hp': str(vehicle.engine_power_hp or ps.default_engine_power_hp),
             'consumption_source': source,
             'specific_consumption_g_kwh': str(ps.specific_fuel_consumption_g_kwh),
             'engine_utilization_rate': str(ps.engine_utilization_rate),
+            'electric_utilization_rate': str(ps.electric_utilization_rate),
+            'electric_motor_efficiency': str(ps.electric_motor_efficiency),
             'consumption_safety_factor': str(ps.consumption_safety_factor),
             'driver_return_daily_fee': str(ps.driver_return_daily_fee),
             'intercity_margin_rate': str(ps.intercity_margin_rate),

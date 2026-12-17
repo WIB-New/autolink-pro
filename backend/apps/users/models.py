@@ -87,7 +87,7 @@ def _default_fuel_prices():
         'diesel': 720,
         'gasoil': 720,
         'hybrid': 730,
-        'electric': 0,
+        'electric': 150,
     }
 
 
@@ -153,6 +153,12 @@ class PlatformSettings(models.Model):
     default_engine_power_hp = models.DecimalField(
         max_digits=7, decimal_places=1, default=120,
         help_text='Puissance de secours si la puissance du véhicule n’est pas renseignée.')
+    electric_utilization_rate = models.DecimalField(
+        max_digits=4, decimal_places=2, default=0.18,
+        help_text='Charge moteur moyenne des véhicules électriques (leur puissance crête surdimensionne le besoin en roulage).')
+    electric_motor_efficiency = models.DecimalField(
+        max_digits=4, decimal_places=2, default=0.90,
+        help_text='Rendement chaîne de traction électrique appliqué à l\'estimation kWh/100 km.')
     consumption_safety_factor = models.DecimalField(
         max_digits=4, decimal_places=2, default=1.15,
         help_text='Coefficient de sécurité appliqué à la consommation théorique.')

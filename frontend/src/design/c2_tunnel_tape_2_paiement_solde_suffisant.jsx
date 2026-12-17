@@ -224,7 +224,7 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
                     Restitution à {d.dropoff_city || 'une autre ville'} : ces frais couvrent le retour du véhicule à {d.pickup_city || 'la ville de départ'}.
                   </p>
                   {Number(quote.intercity_distance_km) > 0 && <p className="flex justify-between gap-2 text-[11px] text-on-surface-variant"><span>Trajet retour {route}</span><span>{fmt(quote.intercity_distance_km)} km</span></p>}
-                  {Number(quote.intercity_fuel_cost) > 0 && <p className="flex justify-between gap-2 text-[11px] text-on-surface-variant"><span>Carburant du retour</span><span>{fmt(quote.intercity_fuel_cost)} F</span></p>}
+                  {Number(quote.intercity_fuel_cost) > 0 && <p className="flex justify-between gap-2 text-[11px] text-on-surface-variant"><span>{(quote.intercity_details?.fuel || '') === 'electric' ? 'Recharge du retour' : 'Carburant du retour'}</span><span>{fmt(quote.intercity_fuel_cost)} F</span></p>}
                   {Number(quote.intercity_driver_cost) > 0 && <p className="flex justify-between gap-2 text-[11px] text-on-surface-variant"><span>Retour chauffeur{Number(quote.intercity_return_days) > 1 ? ` (${quote.intercity_return_days} j)` : ''}</span><span>{fmt(quote.intercity_driver_cost)} F</span></p>}
                   {Number(quote.intercity_margin_amount) > 0 && <p className="flex justify-between gap-2 text-[11px] text-on-surface-variant"><span>Frais de service AutoLink</span><span>{fmt(quote.intercity_margin_amount)} F</span></p>}
                 </div>
