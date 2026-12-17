@@ -2,12 +2,16 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Users, Fuel, Cog, Star } from 'lucide-react';
 import useReserve from '../../hooks/useReserve';
+import { useAuth } from '../../contexts/AuthContext';
 
-/* Carte véhicule compacte (landing) — image/titre → fiche /vehicule/:id,
-   bouton Réserver → flux de réservation (compte requis si non connecté). */
+/* Carte véhicule compacte (landing) — client connecté → fiche espace client,
+   visiteur → fiche publique (Réserver invite à se connecter). */
 export default function VehicleCard({ v }) {
   const reserve = useReserve();
-  const detailUrl = `/vehicule/${v.id}${v.fromApi ? '' : '?src=cat'}`;
+  const { isAuthenticated, user } = useAuth();
+  const detailUrl = (isAuthenticated && user?.role === 'CLIENT')
+    ? `/client/vehicule/${v.id}`
+    : `/vehicule/${v.id}${v.fromApi ? '' : '?src=cat'}`;
 
   return (
     <div className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">

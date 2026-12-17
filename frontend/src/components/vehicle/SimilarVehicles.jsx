@@ -5,6 +5,7 @@ import { vehiclesAPI } from '../../services/api';
 import { vehicleCover, mediaUrl } from '../../utils/media';
 import { getVehicleImage } from '../../utils/carImages';
 import { normalizeVehicle } from '../../utils/vehicleMeta';
+import { useAuth } from '../../contexts/AuthContext';
 
 const mapApi = (v) => normalizeVehicle({
   id: v.id,
@@ -27,6 +28,9 @@ const mapApi = (v) => normalizeVehicle({
 /* « Véhicules similaires recommandés » — 100 % BDD : uniquement les véhicules
    approuvés (disponibles) via GET /vehicles/{id}/similar/. Aucun fallback statique. */
 export default function SimilarVehicles({ vehicle }) {
+  const { isAuthenticated, user } = useAuth();
+  const detailUrl = (id) => (isAuthenticated && user?.role === 'CLIENT')
+    ? `/client/vehicule/${id}` : `/vehicule/${id}`;
   const [similar, setSimilar] = useState([]);
 
   useEffect(() => {
@@ -57,7 +61,7 @@ export default function SimilarVehicles({ vehicle }) {
       </div>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {similar.map(s => (
-          <Link key={s.id} to={`/vehicule/${s.id}`}
+          <Link key={s.id} to={detailUrl(s.id)}
             className="group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl transition-all overflow-hidden">
             <div className="h-40 overflow-hidden bg-slate-100">
               <img src={s.image} alt={s.name}
