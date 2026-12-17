@@ -65,6 +65,8 @@ function AddVehicleModal({ onClose, onCreated }) {
   const [f, setF] = useState({
     brand: '', model: '', year: '', plate: '', category: 'Berline', fuel: 'essence',
     seats: 5, color: '', mode: 'platform', daily_rate: '', city: 'Douala',
+    current_city: 'Douala', engine_power_hp: '', consumption_l_100km: '',
+    consumption_source: 'estimated',
     insurance_type: 'standard', insurance_expiry: '', mileage: 0, description: '',
   });
   const [busy, setBusy] = useState(false);
@@ -145,7 +147,16 @@ function AddVehicleModal({ onClose, onCreated }) {
                 </div>
               )}
             </div>
-            <div><label className={labelCls}>Ville</label><input className={inputCls} value={f.city} onChange={e => set('city', e.target.value)} /></div>
+            <div><label className={labelCls}>Ville d'origine</label><input className={inputCls} value={f.city} onChange={e => set('city', e.target.value)} /></div>
+            <div><label className={labelCls}>Ville actuelle</label><input className={inputCls} value={f.current_city} onChange={e => set('current_city', e.target.value)} /></div>
+            <div><label className={labelCls}>Puissance (ch)</label><input type="number" step="0.1" className={inputCls} value={f.engine_power_hp} onChange={e => set('engine_power_hp', e.target.value)} placeholder="ex. 110" /></div>
+            <div><label className={labelCls}>Consommation L/100 (correction)</label><input type="number" step="0.1" className={inputCls} value={f.consumption_l_100km} onChange={e => set('consumption_l_100km', e.target.value)} placeholder="Vide = estimation plateforme" /></div>
+            <div><label className={labelCls}>Source consommation</label>
+              <select className={inputCls} value={f.consumption_source} onChange={e => set('consumption_source', e.target.value)}>
+                <option value="estimated">Calculée</option>
+                <option value="manufacturer">Constructeur</option>
+                <option value="admin_override">Correction admin</option>
+              </select></div>
             <div><label className={labelCls}>Kilométrage</label><input type="number" className={inputCls} value={f.mileage} onChange={e => set('mileage', e.target.value)} /></div>
             <div><label className={labelCls}>Type d'assurance *</label>
               <select className={inputCls} value={f.insurance_type} onChange={e => set('insurance_type', e.target.value)}>{INSURANCES.map(i => <option key={i.value} value={i.value}>{i.label}</option>)}</select></div>

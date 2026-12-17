@@ -36,7 +36,6 @@ export default function AdminClientDetail() {
 
   const cBookings = useMemo(() => c ? bookings.filter(b => (b.client === c.id) || (b.client_name || '').toLowerCase().includes((c.first_name || '').toLowerCase())) : [], [bookings, c]);
   const spent = cBookings.reduce((s, b) => s + Number(b.subtotal || 0), 0);
-  const escrow = cBookings.filter(b => b.escrow_status === 'held').reduce((s, b) => s + Number(b.deposit_amount || 0), 0);
 
   const addNote = () => { if (note.trim()) { setNotes(n => [{ by: 'Super-Admin', at: new Date().toLocaleDateString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR')), txt: note.trim() }, ...n]); setNote(''); } };
 
@@ -111,9 +110,9 @@ export default function AdminClientDetail() {
               </div>
             </div>
 
-            {/* Portefeuille & cautions */}
+            {/* Portefeuille */}
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-              <h3 className="font-black text-slate-900 text-sm flex items-center gap-2 mb-4"><Wallet size={15} className="text-teal-600" /> Portefeuille &amp; Cautions Mobilier</h3>
+              <h3 className="font-black text-slate-900 text-sm flex items-center gap-2 mb-4"><Wallet size={15} className="text-teal-600" /> Portefeuille</h3>
               <div className="grid grid-cols-2 gap-3 mb-4">
                 <div className="bg-teal-50 border border-teal-100 rounded-xl p-3.5">
                   <div className="text-[8px] font-black uppercase tracking-widest text-teal-600">Solde client</div>
@@ -121,8 +120,9 @@ export default function AdminClientDetail() {
                   <div className="text-[9px] text-teal-600 mt-0.5">Dépensé au total : {fmt(spent)} F</div>
                 </div>
                 <div className="bg-slate-900 rounded-xl p-3.5">
-                  <div className="text-[8px] font-black uppercase tracking-widest text-slate-400">Caution séquestre en cours</div>
-                  <div className="text-xl font-black text-white mt-1">{fmt(escrow)} <span className="text-[10px]">FCFA</span></div>
+                  <div className="text-[8px] font-black uppercase tracking-widest text-slate-400">Locations</div>
+                  <div className="text-xl font-black text-white mt-1">{cBookings.length}</div>
+                  <div className="text-[9px] text-slate-500 mt-0.5">{cBookings.filter(b => b.status === 'completed').length} terminée(s)</div>
                 </div>
               </div>
               <div className="space-y-1.5">
@@ -174,7 +174,7 @@ export default function AdminClientDetail() {
                 cBookings.filter(b => b.status === 'disputed').map(b => (
                   <div key={b.id} className="flex items-center gap-2.5 bg-red-50 border border-red-100 rounded-xl p-3">
                     <AlertTriangle size={14} className="text-red-500" />
-                    <span className="text-[10px] font-bold text-red-700">Litige #LIT-{String(b.id).padStart(4, '0')} — {fmt(b.deposit_amount)} F gelés</span>
+                    <span className="text-[10px] font-bold text-red-700">Litige #LIT-{String(b.id).padStart(4, '0')} — {Number(b.deposit_amount) > 0 ? `${fmt(b.deposit_amount)} F gelés` : 'en cours d\'arbitrage'}</span>
                   </div>
                 ))
               )}

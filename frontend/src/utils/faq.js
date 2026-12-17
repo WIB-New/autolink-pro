@@ -2,7 +2,7 @@
 export const CLIENT_FAQ = [
   {
     q: 'Comment fonctionne le paiement par portefeuille ?',
-    a: "Vous créditez votre portefeuille AutoLink Pro par MTN MoMo, Orange Money ou carte bancaire. À la réservation, seul le montant affiché (location, options et éventuels frais intervilles) est débité. Aucune caution n'est demandée.",
+    a: "Vous créditez votre portefeuille AutoLink Pro par MTN MoMo, Orange Money ou carte bancaire. À la réservation, seul le montant affiché (location, options et éventuels frais intervilles) est débité.",
   },
   {
     q: "Des frais intervilles s'appliquent-ils ?",
@@ -33,7 +33,7 @@ export const OWNER_FAQ = [
   },
   {
     q: 'Quand suis-je payé ?',
-    a: "Votre part est conservée sous séquestre pendant la location puis versée sur votre solde dès la fin de la location. Vous pouvez la retirer vers MTN MoMo ou Orange Money depuis « Revenus & Finances ».",
+    a: "Votre part est conservée par la plateforme pendant la location puis versée sur votre solde dès la fin de la location. Vous pouvez la retirer vers MTN MoMo ou Orange Money depuis « Revenus & Finances ».",
   },
   {
     q: 'Comment mon véhicule est-il validé ?',
@@ -45,6 +45,6 @@ export const OWNER_FAQ = [
   },
   {
     q: 'Que se passe-t-il en cas de dommage ?',
-    a: 'Aucune caution n’est bloquée sur les nouvelles réservations. En cas de dommage, le dossier est documenté et arbitré par AutoLink selon les conditions de location.',
+    a: 'En cas de dommage, le dossier est documenté et arbitré par AutoLink selon les conditions de location.',
   },
 ];

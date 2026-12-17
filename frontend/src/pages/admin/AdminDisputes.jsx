@@ -140,7 +140,7 @@ export default function AdminDisputes() {
   return (
     <AdminLayout
       title="Gestion des Litiges & Arbitrage"
-      subtitle="Arbitrage des cautions en séquestre"
+      subtitle="Arbitrage des dossiers en litige"
       badges={{ disputes: disputes.length }}
     >
       <div className="flex items-center justify-end gap-2 mb-5 -mt-2">
@@ -161,7 +161,7 @@ export default function AdminDisputes() {
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
         <StatCard icon={Scale} iconCls="bg-red-50 text-red-600" value={disputes.length} unit="dossiers" label="Litiges actifs" />
         <StatCard icon={Clock} iconCls="bg-blue-50 text-blue-600" value={avgDelay(resolvedList) ?? '—'} unit={avgDelay(resolvedList) ? 'de délai moyen' : 'aucun résolu'} label="Délai moyen" />
-        <StatCard icon={Lock} iconCls="bg-amber-50 text-amber-600" value={fmt(frozen)} unit="FCFA" label="Montant en séquestre" />
+        <StatCard icon={Lock} iconCls="bg-amber-50 text-amber-600" value={fmt(frozen)} unit="FCFA" label="Montant en litige" />
         <StatCard icon={CheckCircle2} iconCls="bg-emerald-50 text-emerald-600" value={resolvedThisMonth} unit="ce mois" label="Dossiers résolus" />
       </div>
 
@@ -221,7 +221,7 @@ export default function AdminDisputes() {
                 </div>
                 <div className="flex gap-3">
                   <div className="bg-slate-50 rounded-xl px-4 py-2.5 text-center">
-                    <div className="text-[8px] font-black uppercase tracking-widest text-slate-400">Séquestre Caution</div>
+                    <div className="text-[8px] font-black uppercase tracking-widest text-slate-400">Caution historique</div>
                     <div className="text-lg font-black text-slate-900">{fmt(b.deposit_amount)} <span className="text-[9px]">FCFA</span></div>
                   </div>
                   <div className="bg-red-50 border border-red-100 rounded-xl px-4 py-2.5 text-center">

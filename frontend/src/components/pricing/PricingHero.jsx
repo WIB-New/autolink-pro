@@ -19,7 +19,7 @@ export default function PricingHero() {
           </p>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 font-medium">
             <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-teal-600" /> Paiement Mobile Money &amp; carte sécurisés</span>
-            <span className="flex items-center gap-1.5"><BadgeCheck size={14} className="text-teal-600" /> Caution simplement pré-autorisée</span>
+            <span className="flex items-center gap-1.5"><BadgeCheck size={14} className="text-teal-600" /> Annulation remboursée jusqu'à 24 h avant</span>
           </div>
         </div>
 

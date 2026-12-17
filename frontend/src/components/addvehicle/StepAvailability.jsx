@@ -48,7 +48,7 @@ export default function StepAvailability({ form, set, v, config, preview, setPre
     .sort((a, b) => Number(a.min_days) - Number(b.min_days));
   const hubShort = h => (h || '').split(',')[0].trim();
 
-  /* Aperçu tarifaire backend : gamme, indicatif, plage autorisée, caution, km —
+  /* Aperçu tarifaire backend : gamme, indicatif, plage autorisée, km —
      recalculé à chaque changement d'attribut déterminant (debounce 400 ms). */
   useEffect(() => {
     const t = setTimeout(() => {
@@ -78,7 +78,7 @@ export default function StepAvailability({ form, set, v, config, preview, setPre
         <div className="bg-teal-50 border border-teal-100 rounded-2xl px-5 py-4 flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-3">
             <ShieldCheck size={18} className="text-teal-600" />
-            <p className="text-[11px] text-teal-800"><strong>Protocole Garantie AutoLink Pro &amp; Assureur partenaire.</strong> Tous les trajets incluent un contrat sécurisé : caution bloquée par Orange Money / MTN MoMo et une protection tous risques.</p>
+            <p className="text-[11px] text-teal-800"><strong>Protocole Garantie AutoLink Pro &amp; Assureur partenaire.</strong> Tous les trajets incluent un contrat sécurisé : paiement vérifié par Orange Money / MTN MoMo et une protection tous risques.</p>
           </div>
         </div>
 
@@ -180,9 +180,9 @@ export default function StepAvailability({ form, set, v, config, preview, setPre
               <div className="text-[9px] text-slate-400 mt-1">Défini par la grille tarifaire{preview?.tier_label ? ` — gamme ${preview.tier_label}` : ''} (modifiable par l'admin).</div>
             </div>
             <div className="bg-slate-50 rounded-2xl p-4">
-              <div className="text-[9px] font-black uppercase tracking-widest text-slate-400">Caution de garantie</div>
-              <div className="text-lg font-black text-slate-900 mt-1">{fmt(preview?.deposit ?? 0)} <span className="text-xs text-slate-400">FCFA</span></div>
-              <div className="text-[9px] text-slate-400 mt-1">Définie par la grille tarifaire de la gamme — bloquée en séquestre chez le client (jamais débitée, sauf incident).</div>
+              <div className="text-[9px] font-black uppercase tracking-widest text-slate-400">Prix client</div>
+              <div className="text-lg font-black text-teal-700 mt-1">Tout compris</div>
+              <div className="text-[9px] text-slate-400 mt-1">Le montant affiché avant paiement est le seul débité au client.</div>
             </div>
           </div>
           <div className="flex items-center justify-between gap-3 bg-slate-50 rounded-xl px-4 py-3">

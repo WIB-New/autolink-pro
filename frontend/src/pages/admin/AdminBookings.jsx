@@ -7,7 +7,7 @@ import { vehicleCover } from '../../utils/media';
 import {
   Search, ChevronLeft, ChevronRight, Filter,
   CheckCircle2, XCircle, CalendarRange, Car, Wifi, WifiOff, RefreshCw,
-  FileSpreadsheet, Siren, Wallet, Lock, MapPin, ArrowUpDown, UserCheck,
+  FileSpreadsheet, Siren, Wallet, MapPin, ArrowUpDown, UserCheck, Route,
 } from 'lucide-react';
 import StatCard from '../../components/StatCard';
 import FilterField from '../../components/FilterField';
@@ -150,7 +150,7 @@ export default function AdminBookings() {
   const pageItems = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   const gross = bookings.reduce((s, b) => s + Number(b.subtotal || 0), 0);
-  const escrowed = bookings.filter(b => b.escrow_status === 'held').reduce((s, b) => s + Number(b.deposit_amount || 0), 0);
+  const intercityTotal = bookings.reduce((s, b) => s + Number(b.intercity_fee || 0), 0);
   const urgent = counts.pending || 0;
   const monthCount = bookings.filter(b => { const d = new Date(b.created_at); const n = new Date(); return d.getMonth() === n.getMonth() && d.getFullYear() === n.getFullYear(); }).length;
 
@@ -174,7 +174,7 @@ export default function AdminBookings() {
         <StatCard icon={CalendarRange} iconCls="bg-blue-50 text-blue-600" value={monthCount} unit="réservations" label="Ce mois-ci" />
         <StatCard icon={Siren} iconCls="bg-red-50 text-red-600" value={urgent} unit="à traiter" label="Action requise" />
         <StatCard icon={Wallet} iconCls="bg-emerald-50 text-emerald-600" value={fmt(gross)} unit="FCFA" label="Volume brut" />
-        <StatCard icon={Lock} iconCls="bg-amber-50 text-amber-600" value={fmt(escrowed)} unit="FCFA" label="Cautions séquestrées" />
+        <StatCard icon={Route} iconCls="bg-teal-50 text-teal-600" value={fmt(intercityTotal)} unit="FCFA" label="Frais intervilles" />
       </div>
 
       {/* Onglets + filtres — carte unique style pro */}
@@ -233,7 +233,7 @@ export default function AdminBookings() {
                 <th className="px-3 py-3">Véhicule &amp; Immat</th>
                 <th className="px-3 py-3">Propriétaire / Flotte</th>
                 <th className="px-3 py-3">Dates &amp; Durée</th>
-                <th className="px-3 py-3">Montant &amp; Caution séquestre</th>
+                <th className="px-3 py-3">Montant</th>
                 <th className="px-3 py-3">Statut</th>
                 <th className="px-3 py-3 text-right pr-5">Actions</th>
               </tr>
@@ -276,9 +276,14 @@ export default function AdminBookings() {
                     </td>
                     <td className="px-3 py-3.5 whitespace-nowrap">
                       <div className="text-[12px] font-black text-slate-900">{fmt(b.subtotal)} <span className="text-[9px] font-bold text-slate-400">FCFA</span></div>
-                      <div className="text-[9px] text-slate-400">Caution : {fmt(b.deposit_amount)} F
-                        {b.escrow_status && ` · ${b.escrow_status === 'held' ? 'bloquée' : b.escrow_status === 'released' ? 'versée' : 'remboursée'}`}
-                      </div>
+                      {Number(b.deposit_amount) > 0 && (
+                        <div className="text-[9px] text-slate-400">Caution historique : {fmt(b.deposit_amount)} F
+                          {b.escrow_status && ` · ${b.escrow_status === 'held' ? 'bloquée' : b.escrow_status === 'released' ? 'versée' : 'remboursée'}`}
+                        </div>
+                      )}
+                      {Number(b.intercity_fee) > 0 && (
+                        <div className="text-[9px] text-teal-600">Interville : {fmt(b.intercity_fee)} F</div>
+                      )}
                     </td>
                     <td className="px-3 py-3.5">
                       <span className={`text-[9px] font-black px-2 py-1 rounded-lg whitespace-nowrap ${st.cls}`}>{st.label}</span>

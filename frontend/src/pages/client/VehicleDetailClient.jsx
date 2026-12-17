@@ -125,7 +125,7 @@ export default function VehicleDetailClient() {
             <div className="p-4 rounded-xl bg-surface-container-low dark:bg-slate-900">
               <div className="font-headline-xl text-headline-xl text-primary">{formatNumber(vehicleRate(vehicle))} <span className="font-label-lg text-label-lg">FCFA / jour</span></div>
               <div className="font-body-sm text-body-sm text-on-surface-variant mt-1">
-                {t('Aucune caution — frais intervilles calculés avant paiement')}
+                {t('Prix tout compris — frais intervilles calculés avant paiement')}
               </div>
             </div>
 
@@ -193,7 +193,7 @@ export default function VehicleDetailClient() {
             </li>
             <li className="flex items-start gap-2">
               <Icon name="check_circle" className="text-primary shrink-0 mt-0.5" size={18} />
-              <span>{t('Aucune caution ; inspection de restitution documentée')}</span>
+              <span>{t('Inspection de restitution documentée')}</span>
             </li>
             <li className="flex items-start gap-2">
               <Icon name="check_circle" className="text-primary shrink-0 mt-0.5" size={18} />

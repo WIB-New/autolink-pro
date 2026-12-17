@@ -89,7 +89,6 @@ export default function ClientDashboard() {
   const maxMonth = Math.max(1, ...monthly.map((m) => m.total));
 
   const balance = Number(wallet?.balance ?? user?.balance ?? 0);
-  const held = Number(wallet?.held_deposit || 0);
   const kycStatus = user?.kyc_status || 'none';
   const transactions = (wallet?.transactions || []).slice(0, 4);
 
@@ -164,9 +163,9 @@ export default function ClientDashboard() {
                 <span className="font-body-sm text-body-sm text-surface-variant/80">{t('Immédiatement utilisable pour vos trajets')}</span>
               </div>
               <div className="sm:pl-4 sm:border-l sm:border-surface-variant/20">
-                <span className="flex items-center gap-1 font-label-md text-label-md text-surface-variant">{t('Paiements sous séquestre')}<Icon name="lock" size={16} className="text-tertiary-fixed-dim" /></span>
-                <div className="font-headline-lg text-headline-lg text-surface-bright mt-1">{formatNumber(held)} <span className="font-label-lg text-label-lg text-surface-variant">FCFA</span></div>
-                <span className="font-body-sm text-body-sm text-surface-variant/80">{t('Aucune caution n\'est demandée sur les nouvelles réservations.')}</span>
+                <span className="flex items-center gap-1 font-label-md text-label-md text-surface-variant">{t('Trajets en cours')}<Icon name="route" size={16} className="text-tertiary-fixed-dim" /></span>
+                <div className="font-headline-lg text-headline-lg text-surface-bright mt-1">{bookings.filter((b) => ['confirmed', 'active'].includes(b.status)).length}</div>
+                <span className="font-body-sm text-body-sm text-surface-variant/80">{t('Le montant affiché est le seul débité.')}</span>
               </div>
             </div>
             <div className="relative pt-4 border-t border-surface-variant/15 flex flex-wrap items-center justify-between gap-3">

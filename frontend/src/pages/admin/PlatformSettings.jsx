@@ -232,7 +232,7 @@ export default function PlatformSettings() {
           </Section>
         </div>
 
-        <Section id="tiers" index={2} icon="tune" title="Grille tarifaire par gamme" subtitle="Barème de classification automatique : prix indicatif, marge propriétaire ±20 % et forfait kilométrique. Les cautions ne sont plus demandées sur les nouvelles réservations.">
+        <Section id="tiers" index={2} icon="tune" title="Grille tarifaire par gamme" subtitle="Barème de classification automatique : prix indicatif, marge propriétaire ±20 % et forfait kilométrique.">
           <div className="overflow-x-auto rounded-xl border border-outline-variant/30 dark:border-slate-700">
             <table className="w-full min-w-[760px]">
               <thead className="table-head"><tr>{['Gamme', 'Prix plancher / jour', 'Prix indicatif', 'Prix plafond / jour', 'Forfait km', 'Véhicules'].map((h) => <th key={h} className="px-4 py-3">{t(h)}</th>)}</tr></thead>

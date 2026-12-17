@@ -42,16 +42,18 @@ export default function FinancePanel({ booking: b }) {
         </div>
       </div>
 
-      <div className="bg-slate-900 rounded-2xl p-3.5 mb-4">
-        <div className="flex items-center gap-2 text-[10px] font-black text-white mb-1">
-          <ShieldCheck size={12} className="text-teal-400" /> Caution Séquestre : {fmt(b.deposit_amount)} FCFA
+      {Number(b.deposit_amount) > 0 && (
+        <div className="bg-slate-900 rounded-2xl p-3.5 mb-4">
+          <div className="flex items-center gap-2 text-[10px] font-black text-white mb-1">
+            <ShieldCheck size={12} className="text-teal-400" /> Caution historique : {fmt(b.deposit_amount)} FCFA
+          </div>
+          <p className="text-[9px] text-slate-400 leading-relaxed">
+            Ancienne réservation avec dépôt de garantie. Statut :
+            <strong className="text-teal-300"> {b.escrow_status === 'held' ? 'Bloquée' : b.escrow_status === 'released' ? 'Versée au propriétaire' : b.escrow_status === 'refunded' ? 'Remboursée client' : 'En attente'}</strong>
+          </p>
+          <div className="text-[8px] text-slate-500 mt-2">Référence : #TX-ALP-{String(b.id).padStart(4, '0')}</div>
         </div>
-        <p className="text-[9px] text-slate-400 leading-relaxed">
-          Bloquée sur le compte séquestre CEMAC. Restitution sous 24 h post-retour. Statut :
-          <strong className="text-teal-300"> {b.escrow_status === 'held' ? 'Bloquée (Escrow)' : b.escrow_status === 'released' ? 'Versée au propriétaire' : b.escrow_status === 'refunded' ? 'Remboursée client' : 'En attente'}</strong>
-        </p>
-        <div className="text-[8px] text-slate-500 mt-2">Opérateur : MTN MoMo · Référence : #TX-ALP-{String(b.id).padStart(4, '0')} · Passerelle : commission 1%</div>
-      </div>
+      )}
     </div>
   );
 }

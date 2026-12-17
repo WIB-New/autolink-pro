@@ -205,7 +205,7 @@ function BookingFunnel({ vehicle, cities, onClose }) {
           </div>
         </div>
       )}
-      <p className="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant"><Icon name="event_busy" size={18} />{t('Aucune caution à avancer : seul le montant affiché est débité.')}</p>
+      <p className="flex items-start gap-2 font-body-sm text-body-sm text-on-surface-variant"><Icon name="event_busy" size={18} />{t('Seul le montant affiché est débité.')}</p>
     </aside>
   );
 
@@ -491,7 +491,7 @@ export default function SearchVehicles() {
 
         <div className="flex items-center justify-between">
           <p className="font-label-lg text-label-lg text-on-surface-variant">{t('{{n}} véhicule(s) trouvé(s)', { n: filtered.length })}</p>
-          <p className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1"><Icon name="verified_user" size={16} className="text-primary" />{t('Aucune caution sur les nouvelles réservations')}</p>
+          <p className="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1"><Icon name="verified_user" size={16} className="text-primary" />{t('Prix transparent — aucun frais caché')}</p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">

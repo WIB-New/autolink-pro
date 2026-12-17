@@ -89,7 +89,7 @@ export default function AuditLog({ bookings = [], vehicles = [] }) {
         at: b.created_at,
         icon: held ? Wallet : ShieldCheck,
         iconCls: held ? 'bg-amber-50 text-amber-600' : 'bg-teal-50 text-teal-600',
-        title: held ? 'Caution séquestre' : 'Réservation validée',
+        title: held ? 'Caution historique' : 'Réservation validée',
         sub: `BK-${String(b.id).padStart(4, '0')} · ${b.client_name || 'Client'}`,
         amount: `+${fmt(b.deposit_amount || b.subtotal)}`,
       });

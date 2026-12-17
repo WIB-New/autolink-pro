@@ -353,14 +353,14 @@ const HTML = `<div class="flex flex-col w-full">
 </div>
 
 </div>
-<!-- Escrow / Caution Section -->
+<!-- Transparent pricing -->
 <div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-space-xs text-on-surface">
-<span class="material-symbols-outlined text-[18px] text-tertiary">lock_clock</span>
-<span class="font-headline-sm text-headline-sm">Caution sous séquestre</span>
+<span class="material-symbols-outlined text-[18px] text-tertiary">verified</span>
+<span class="font-headline-sm text-headline-sm">Prix tout compris</span>
 </div>
-<span class="font-headline-md text-headline-md font-bold text-on-surface">150 000 FCFA</span>
+<span class="font-headline-md text-headline-md font-bold text-on-surface">Aucun supplément</span>
 </div>
 </div>
 <!-- Wallet Balance Status Callout -->
@@ -434,9 +434,7 @@ export default function C2TunnelEtape1Recapitulatif() {
       .replace('AWD 2022 • Douala Akwa', esc(`${v.category || ''} ${v.year || ''} · ${v.city || ''}`))
       .replace('55 000 FCFA', `${fmt(rate * days)} FCFA`)
       .replace('10 000 FCFA', drv ? `${fmt(10000 * days)} FCFA` : '')
-      .replace('>73 500<', `>${fmt(opts)}<`)
-      .replace('Caution sous séquestre', 'Aucune caution')
-      .replace('150 000 FCFA', '0 FCFA');
+      .replace('>73 500<', `>${fmt(opts)}<`);
   }, [v, start, end, days, stime, etime, realHours, params]);
 
   React.useEffect(() => {

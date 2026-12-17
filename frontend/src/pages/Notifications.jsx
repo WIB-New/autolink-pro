@@ -14,7 +14,7 @@ const MONEY = { CLIENT: '/client/wallet', OWNER: '/owner/revenue', ADMIN: '/admi
 // Catégorisation à partir du titre — les notifications backend n'ont pas de type explicite.
 const CATEGORIES = {
   message: { label: 'Messages', icon: 'chat', tile: 'bg-primary-fixed text-on-primary-fixed', test: /message/i },
-  payment: { label: 'Paiements & Caution', icon: 'lock_open', tile: 'bg-tertiary-fixed-dim text-on-tertiary-fixed', test: /paiement|caution|retrait|recharge|rembours|versement|solde/i },
+  payment: { label: 'Paiements', icon: 'lock_open', tile: 'bg-tertiary-fixed-dim text-on-tertiary-fixed', test: /paiement|caution|retrait|recharge|rembours|versement|solde/i },
   security: { label: 'Sécurité', icon: 'shield', tile: 'bg-error-container text-on-error-container', test: /connexion|document|kyc|sécurité|compte|mot de passe/i },
   booking: { label: 'Réservations', icon: 'key', tile: 'bg-secondary-fixed text-secondary', test: /réserv|location|course|litige|inspection|véhicule/i },
 };
@@ -112,7 +112,7 @@ export default function Notifications() {
           <div>
             <span className="badge-success"><span className="w-1.5 h-1.5 rounded-full bg-primary" />{t('Flux en temps réel')}</span>
             <h2 className="page-title mt-3">{t('Centre de Notifications')}</h2>
-            <p className="page-subtitle mt-1 max-w-2xl">{t('Toutes les alertes relatives à vos réservations, paiements, cautions et messages.')}</p>
+            <p className="page-subtitle mt-1 max-w-2xl">{t('Toutes les alertes relatives à vos réservations, paiements et messages.')}</p>
           </div>
           <div className="flex items-center gap-3 p-4 rounded-xl bg-surface-container-lowest dark:bg-slate-800 shadow-sm shrink-0">
             <span className="w-12 h-12 rounded-xl bg-primary text-on-primary flex items-center justify-center"><Icon name="notifications_active" /></span>

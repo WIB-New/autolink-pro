@@ -166,7 +166,7 @@ export default function Parametres({ role = 'client' }) {
             <span className="material-symbols-outlined text-primary text-[20px]">notifications</span> Notifications
           </h2>
           <Row icon="sms" title="SMS transactionnels" desc="Confirmations de réservation et codes OTP"><Toggle on={notif.sms} setOn={setNotifKey('sms')} /></Row>
-          <Row icon="chat" title="WhatsApp" desc="Alertes de prise en charge et de caution"><Toggle on={notif.wa} setOn={setNotifKey('wa')} /></Row>
+          <Row icon="chat" title="WhatsApp" desc="Alertes de prise en charge et de paiement"><Toggle on={notif.wa} setOn={setNotifKey('wa')} /></Row>
           <Row icon="mail" title="Email" desc="Factures et relevés hebdomadaires"><Toggle on={notif.email} setOn={setNotifKey('email')} /></Row>
           <Row icon="notifications_active" title="Push navigateur" desc="Messages et rappels de location"><Toggle on={notif.push} setOn={setNotifKey('push')} /></Row>
         </section>

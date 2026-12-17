@@ -81,7 +81,7 @@ Annuler
 <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant"><span>Actuel</span><strong class="text-on-surface" id="p-old">—</strong></div>
 <div class="flex justify-between font-body-sm text-body-sm text-on-surface-variant"><span>Nouveau</span><strong class="text-on-surface" id="p-new">—</strong></div>
 <div id="p-delta" class="p-3 rounded-lg font-label-md font-bold text-center bg-surface-container text-on-surface-variant">—</div>
-<p class="font-body-sm text-body-sm text-[11px] text-on-surface-variant leading-snug" id="p-note">Caution inchangée. La modification s'applique après validation du propriétaire ; refus = ancienne réservation conservée.</p>
+<p class="font-body-sm text-body-sm text-[11px] text-on-surface-variant leading-snug" id="p-note">La modification s'applique après validation du propriétaire ; refus = ancienne réservation conservée.</p>
 </aside>
 </div>`;
 
@@ -128,7 +128,7 @@ export default function C4ModificationReservation() {
         dEl.textContent = delta > 0 ? `+${fr(delta)} à régler (débit immédiat)` : delta < 0 ? `−${fr(-delta)} remboursés après validation` : 'Aucun écart de prix';
         dEl.className = `p-3 rounded-lg font-label-md font-bold text-center ${delta > 0 ? 'bg-error-container text-on-error-container' : delta < 0 ? 'bg-primary-container/40 text-primary' : 'bg-surface-container text-on-surface-variant'}`;
       }
-      set('p-note', `Caution ${fr(b.deposit_amount || 0)} — inchangée. La modification s'applique après validation du propriétaire ; refus = ancienne réservation conservée.`);
+      set('p-note', `La modification s'applique après validation du propriétaire ; refus = ancienne réservation conservée.${Number(b.deposit_amount) > 0 ? ` Caution historique ${fr(b.deposit_amount)} — inchangée.` : ''}`);
     };
     const t = setInterval(upd, 800);
     upd();

@@ -16,7 +16,7 @@ const NAV_ITEMS = {
     items: [
       { icon: 'dashboard', label: 'Tableau de bord', path: '/client/dashboard' },
       { icon: 'directions_car', label: 'Mes Réservations', path: '/client/bookings' },
-      { icon: 'account_balance_wallet', label: 'Portefeuille & Caution', path: '/client/wallet' },
+      { icon: 'account_balance_wallet', label: 'Portefeuille', path: '/client/wallet' },
       { icon: 'favorite', label: 'Favoris', path: '/client/favorites' },
       { icon: 'badge', label: 'Documents & Profil', path: '/profile' },
       { icon: 'chat', label: 'Messages', path: '/messages', badge: 'messages' },

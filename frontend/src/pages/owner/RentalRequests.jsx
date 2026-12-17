@@ -229,9 +229,10 @@ export default function RentalRequests() {
                       <div className="font-label-lg text-label-lg text-on-surface dark:text-white truncate">{booking.dropoff_address || t('Même lieu')}</div>
                     </div>
                     <div className="p-3 rounded-xl bg-surface-container-low dark:bg-slate-900">
-                      <div className="overline">{t('Caution séquestrée')}</div>
-                      <div className="font-label-lg text-label-lg text-on-surface dark:text-white">{formatNumber(booking.deposit_amount)} FCFA</div>
-                      <div className="font-body-sm text-body-sm text-primary">{booking.payment_status === 'completed' ? t('Bloquée') : t('Paiement en attente')}</div>
+                      <div className="overline">{t('Montant location')}</div>
+                      <div className="font-label-lg text-label-lg text-on-surface dark:text-white">{formatNumber(booking.subtotal)} FCFA</div>
+                      <div className="font-body-sm text-body-sm text-primary">{booking.payment_status === 'completed' ? t('Payée') : t('Paiement en attente')}</div>
+                      {Number(booking.deposit_amount) > 0 && <div className="text-[11px] text-on-surface-variant mt-1">{t('Caution historique : {{n}} F', { n: formatNumber(booking.deposit_amount) })}</div>}
                     </div>
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -275,7 +276,7 @@ export default function RentalRequests() {
                   <div className="grid grid-cols-1 gap-2 p-3 rounded-xl bg-surface-container-low dark:bg-slate-900 font-body-md text-body-md">
                     <span className="flex items-center gap-2"><Icon name="mail" size={18} className="text-primary" />{selected.client_email}</span>
                     {selected.client_phone && <span className="flex items-center gap-2"><Icon name="call" size={18} className="text-primary" />{selected.client_phone}</span>}
-                    <span className="flex items-center gap-2"><Icon name="verified" size={18} className="text-primary" />{selected.payment_status === 'completed' ? t('Paiement encaissé sous séquestre') : t('Paiement en attente')}</span>
+                    <span className="flex items-center gap-2"><Icon name="verified" size={18} className="text-primary" />{selected.payment_status === 'completed' ? t('Paiement confirmé') : t('Paiement en attente')}</span>
                   </div>
                 </div>
                 {selected.notes && (

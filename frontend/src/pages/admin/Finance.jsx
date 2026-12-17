@@ -3,7 +3,7 @@ import AdminLayout from '../../components/admindash/AdminLayout';
 import { bookingsAPI, withdrawalsAPI, financeAPI } from '../../services/api';
 import {
   Landmark, Wallet, Download, FileText, Eye, X,
-  ChevronLeft, ChevronRight, Lock, CheckCircle2, AlertTriangle, Loader, Wifi, WifiOff,
+  ChevronLeft, ChevronRight, CheckCircle2, Loader, Wifi, WifiOff, Route as RouteIcon,
 } from 'lucide-react';
 import StatCard from '../../components/StatCard';
 import useCommissionRate from '../../utils/useCommissionRate';
@@ -17,13 +17,13 @@ const TABS = [
   { id: 'all', label: 'Toutes' },
   { id: 'recharge', label: 'Recharges clients' },
   { id: 'payout', label: 'Reversements bailleurs' },
-  { id: 'escrow', label: 'Mouvements caution' },
+  { id: 'escrow', label: 'Cautions historiques' },
   { id: 'retrait', label: 'Retraits utilisateurs' },
 ];
 
 const TYPE_STYLE = {
   payout:   { l: 'Reversement Bailleur', cls: 'bg-blue-100 text-blue-700' },
-  escrow:   { l: 'Prélèvement Caution',  cls: 'bg-amber-100 text-amber-700' },
+  escrow:   { l: 'Caution historique',  cls: 'bg-amber-100 text-amber-700' },
   recharge: { l: 'Recharge Portefeuille', cls: 'bg-teal-100 text-teal-700' },
   lien:     { l: 'Rétention Litige',      cls: 'bg-red-100 text-red-600' },
   retrait:  { l: 'Retrait utilisateur',  cls: 'bg-purple-100 text-purple-700' },
@@ -150,11 +150,11 @@ export default function Finance() {
           gross: net, fees: `-${fmt(commission)} FCFA (${pct} %)`, net,
           status: b.status === 'completed' ? 'transfere' : 'attente' });
       }
-      // Caution séquestre
+      // Caution historique (anciennes réservations — traçabilité conservée)
       if (Number(b.deposit_amount) > 0) {
         rows.push({ id: `CAV-${ref}`, at: b.created_at, type: b.status === 'disputed' ? 'lien' : 'escrow',
           who: `${b.client_name || 'Client'} · Contrat #ALP-${ref} (Phase TX1)`, method: momo,
-          gross: Number(b.deposit_amount), fees: '0 FCFA (Depot)', net: Number(b.deposit_amount),
+          gross: Number(b.deposit_amount), fees: '0 FCFA', net: Number(b.deposit_amount),
           status: b.escrow_status === 'held' ? 'sequestre' : b.status === 'disputed' ? 'gele' : 'succes' });
       }
       // Recharge client
@@ -192,42 +192,21 @@ export default function Finance() {
   const commissionPct = gross ? Math.round(commission / gross * 100) : Math.round(commissionRate * 100);
   const payouts = bookings.filter(b => ['completed', 'active', 'confirmed'].includes(b.status))
     .reduce((s, b) => s + (Number(b.owner_amount || 0) || Number(b.subtotal || 0) * (1 - commissionRate)), 0);
-  const escrowActive = bookings.filter(b => b.escrow_status === 'held').reduce((s, b) => s + Number(b.deposit_amount || 0), 0);
-  const escrowCount = bookings.filter(b => b.escrow_status === 'held').length;
-  const escrowReleased = bookings.filter(b => ['released', 'refunded'].includes(b.escrow_status)).reduce((s, b) => s + Number(b.deposit_amount || 0), 0);
-  const escrowLien = bookings.filter(b => b.status === 'disputed').reduce((s, b) => s + Number(b.deposit_amount || 0), 0);
+  const intercityRevenue = bookings.reduce((s, b) => s + Number(b.intercity_fee || 0), 0);
+  const pendingWithdrawals = withdrawals.filter(w => w.status === 'pending').length;
 
   return (
     <AdminLayout
       title="Supervision Financière & Trésorerie"
       subtitle="Flux MoMo, séquestres & reversements"
-      badges={{ finances: escrowCount }}
+      badges={{ finances: pendingWithdrawals }}
     >
       {/* KPIs */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <StatCard icon={Wallet} iconCls="bg-blue-50 text-blue-600" value={fmt(gross)} unit="FCFA" label="Volume brut (GMV)" />
         <StatCard icon={Landmark} iconCls="bg-emerald-50 text-emerald-600" value={fmt(commission)} unit="FCFA" label={`Commissions nettes (${commissionPct} %)`} />
         <StatCard icon={CheckCircle2} iconCls="bg-amber-50 text-amber-600" value={fmt(payouts)} unit="FCFA" label="Reversements bailleurs" />
-        <StatCard icon={Lock} iconCls="bg-red-50 text-red-600" value={fmt(escrowActive)} unit={`FCFA · ${escrowCount}`} label="Cautions séquestrées" />
-      </div>
-
-      {/* Cautions & séquestres — résumé compact */}
-      <div className="grid sm:grid-cols-3 gap-4 mb-6">
-        <div className="bg-teal-50 border border-teal-100 rounded-2xl p-4">
-          <div className="flex items-center gap-1.5 text-[10px] font-black text-teal-800 mb-1"><Lock size={10} /> En séquestre</div>
-          <div className="text-xl font-black text-slate-900">{fmt(escrowActive)} <span className="text-[10px] text-slate-400">FCFA</span></div>
-          <div className="text-[9px] text-teal-600">{escrowCount} contrats actifs</div>
-        </div>
-        <div className="bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
-          <div className="flex items-center gap-1.5 text-[10px] font-black text-slate-700 mb-1"><CheckCircle2 size={10} className="text-teal-600" /> Restituées</div>
-          <div className="text-xl font-black text-slate-900">{fmt(escrowReleased)} <span className="text-[10px] text-slate-400">FCFA</span></div>
-          <div className="text-[9px] text-slate-400">Remboursement T+1h</div>
-        </div>
-        <div className="bg-red-50 border border-red-100 rounded-2xl p-4">
-          <div className="flex items-center gap-1.5 text-[10px] font-black text-red-700 mb-1"><AlertTriangle size={10} /> Retenues (litiges)</div>
-          <div className="text-xl font-black text-slate-900">{fmt(escrowLien)} <span className="text-[10px] text-slate-400">FCFA</span></div>
-          <div className="text-[9px] text-red-400">Dossiers gelés en arbitrage</div>
-        </div>
+        <StatCard icon={RouteIcon} iconCls="bg-teal-50 text-teal-600" value={fmt(intercityRevenue)} unit="FCFA" label="Frais intervilles perçus" />
       </div>
 
       {/* Journal central */}

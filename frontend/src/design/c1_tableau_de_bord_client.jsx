@@ -30,10 +30,10 @@ const HTML = `<div class="w-full px-gutter py-space-lg flex flex-col gap-space-l
 <span class="absolute top-0 bottom-0 right-0 w-1.5 bg-secondary"></span>
 </div>
 <div class="relative flex flex-col items-start gap-space-sm px-space-md py-space-xl rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
-<span class="w-11 h-11 rounded-xl bg-blue-100 flex items-center justify-center text-blue-800 shrink-0"><span class="material-symbols-outlined text-[22px]">lock</span></span>
+<span class="w-11 h-11 rounded-xl bg-blue-100 flex items-center justify-center text-blue-800 shrink-0"><span class="material-symbols-outlined text-[22px]">route</span></span>
 <div class="flex flex-col min-w-0">
-<span class="font-headline-lg text-headline-lg font-bold text-on-surface leading-none">150 000 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span>
-<span class="font-label-md text-label-md text-on-surface-variant mt-1">Cautions historiques</span>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface leading-none">0</span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-1">Trajets terminés</span>
 </div>
 <span class="absolute top-0 bottom-0 right-0 w-1.5 bg-blue-800"></span>
 </div>
@@ -166,7 +166,7 @@ export default function C1TableauDeBordClient() {
       h = h
         .replace('>45 000 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span>\n<span class="font-label-md text-label-md text-on-surface-variant mt-1">Solde disponible<', `>${fmt(d.balance)} <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span>\n<span class="font-label-md text-label-md text-on-surface-variant mt-1">Solde disponible<`)
         .replace('>6</span>\n<span class="font-label-md text-label-md text-on-surface-variant mt-1">Locations<', `>${fmt(d.bookings_total)}</span>\n<span class="font-label-md text-label-md text-on-surface-variant mt-1">Locations<`)
-        .replace('>150 000 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span>\n<span class="font-label-md text-label-md text-on-surface-variant mt-1">Cautions historiques<', `>${fmt(d.held_deposit)} <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span>\n<span class="font-label-md text-label-md text-on-surface-variant mt-1">Cautions historiques<`)
+        .replace('>0</span>\n<span class="font-label-md text-label-md text-on-surface-variant mt-1">Trajets terminés<', `>${fmt(d.completed)}</span>\n<span class="font-label-md text-label-md text-on-surface-variant mt-1">Trajets terminés<`)
         .replace('>4.9</span>\n<span class="font-label-md text-label-md text-on-surface-variant mt-1">Votre score de confiance<', `>${d.trust_score}</span>\n<span class="font-label-md text-label-md text-on-surface-variant mt-1">Votre score de confiance<`);
 
       // --- Graphique dépenses : courbe réelle sur 6 mois ---

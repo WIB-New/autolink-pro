@@ -69,8 +69,8 @@ export const FAQS_TARIFS = [
     a: 'Le carburant urbain est inclus dans les formules 3H et 8H. Pour les locations de 24 h et plus, le véhicule est remis avec le plein et doit être restitué de la même façon.',
   },
   {
-    q: 'Une caution est-elle demandée ?',
-    a: 'Non. Aucune caution n\'est demandée sur les nouvelles réservations : seul le montant affiché avant paiement est débité.',
+    q: 'Le prix affiché est-il le prix final ?',
+    a: 'Oui : seul le montant affiché avant paiement est débité, aucun supplément au départ.',
   },
   {
     q: 'Y a-t-il des frais cachés ou des frais de dossier ?',

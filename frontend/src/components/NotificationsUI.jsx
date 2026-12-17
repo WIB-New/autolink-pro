@@ -7,7 +7,7 @@ const KIND_ICON = {
   message: 'chat_bubble', security: 'verified_user', general: 'notifications',
 };
 const KIND_LABEL = {
-  booking: 'Réservations', payment: 'Paiements & Caution', deposit: 'Paiements & Caution',
+  booking: 'Réservations', payment: 'Paiements', deposit: 'Paiements',
   message: 'Messagerie', security: 'Sécurité', general: 'Général',
 };
 const KIND_LABEL_DRIVER = { ...KIND_LABEL, booking: 'Courses', payment: 'Revenus', deposit: 'Revenus' };
@@ -15,9 +15,9 @@ const KIND_LABEL_DRIVER = { ...KIND_LABEL, booking: 'Courses', payment: 'Revenus
 const ROLE_TEXT = {
   client: {
     title: 'Notifications',
-    sub: 'Suivez en temps réel vos réservations, cautions et échanges AutoLink.',
-    search: 'Rechercher une notification (caution, réservation, message…)',
-    kinds: { booking: 'Réservations', payment: 'Paiements & Caution', message: 'Messagerie', security: 'Sécurité' },
+    sub: 'Suivez en temps réel vos réservations, paiements et échanges AutoLink.',
+    search: 'Rechercher une notification (réservation, paiement, message…)',
+    kinds: { booking: 'Réservations', payment: 'Paiements', message: 'Messagerie', security: 'Sécurité' },
   },
   driver: {
     title: 'Notifications Chauffeur',

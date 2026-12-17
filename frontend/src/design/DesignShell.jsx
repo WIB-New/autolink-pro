@@ -12,7 +12,7 @@ const NAVS = {
   client: [
     { icon: 'dashboard', label: 'Tableau de bord', path: '/client/dashboard' },
     { icon: 'directions_car', label: 'Mes Réservations', path: '/client/bookings' },
-    { icon: 'account_balance_wallet', label: 'Portefeuille & Caution', path: '/client/wallet' },
+    { icon: 'account_balance_wallet', label: 'Portefeuille', path: '/client/wallet' },
     { icon: 'search', label: 'Catalogue', path: '/client/search' },
     { icon: 'notifications', label: 'Notifications', path: '/notifications', badge: 'notif' },
     { icon: 'favorite', label: 'Favoris', path: '/client/favorites' },

@@ -110,8 +110,8 @@ export default function BookingSidebar({ vehicle: v }) {
           <span className="text-teal-600">{total.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} FCFA</span>
         </div>
         <div className="flex justify-between text-[11px] text-emerald-700">
-          <span>Caution</span>
-          <span className="font-bold">0 F</span>
+          <span>Montant débité</span>
+          <span className="font-bold">{total.toLocaleString((localStorage.getItem('lang') === 'en' ? 'en-GB' : 'fr-FR'))} F</span>
         </div>
       </div>
 

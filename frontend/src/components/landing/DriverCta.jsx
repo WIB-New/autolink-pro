@@ -12,7 +12,7 @@ const AVAILABILITIES = [
 ];
 
 const GUARANTEES = [
-  { value: 'caution', label: 'Caution en espèces (séquestre)' },
+  { value: 'reserve', label: 'Réserve financière dédiée' },
   { value: 'garant', label: 'Garant physique' },
   { value: 'assurance', label: 'Assurance professionnelle' },
   { value: 'none', label: 'Aucune pour le moment' },

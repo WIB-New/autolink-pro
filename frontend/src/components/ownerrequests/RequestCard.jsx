@@ -69,7 +69,7 @@ export default function RequestCard({ b, selected, onSelect }) {
         {[
           { label: 'Période', v1: fmtDate(b.start_date), v2: `→ ${fmtDate(b.end_date)} · ${b.days || '—'} j` },
           { label: 'Restitution', v1: b.dropoff_address || 'Lieu de prise en charge', v2: '' },
-          { label: 'Caution client', v1: `${fmt(b.deposit_amount)} FCFA`, v2: b.deposit_status === 'held' ? 'Bloquée' : b.deposit_status === 'released' ? 'Restituée' : b.deposit_status === 'forfeited' ? 'Versée au propriétaire' : '' },
+          { label: 'Montant', v1: `${fmt(b.subtotal)} FCFA`, v2: Number(b.deposit_amount) > 0 ? `Caution historique ${fmt(b.deposit_amount)} F` : '' },
         ].map(c => (
           <div key={c.label} className="min-w-0">
             <div className="text-[9px] font-black uppercase tracking-widest text-slate-400 mb-1">{c.label}</div>

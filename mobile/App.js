@@ -1940,7 +1940,7 @@ function BookingModal({ vehicle, onClose, onDone }) {
                 <View style={{ backgroundColor:C.card, borderRadius:14, padding:14, borderWidth:1, borderColor:C.border, marginTop:8 }}>
                   <View style={{ flexDirection:'row', alignItems:'center', gap:6, paddingBottom:8, borderBottomWidth:1, borderBottomColor:C.border }}>
                     <Ionicons name="shield-checkmark" size={14} color={C.success} />
-                    <Text style={{ color:C.muted, fontSize:11, flex:1 }}>Paiement sécurisé — aucune caution sur les nouvelles réservations</Text>
+                    <Text style={{ color:C.muted, fontSize:11, flex:1 }}>Paiement sécurisé — le montant affiché est le seul débité</Text>
                   </View>
                   <View style={{ flexDirection:'row', justifyContent:'space-between', paddingTop:8 }}>
                     <Text style={{ fontWeight:'800', color:C.text }}>Total a payer</Text>

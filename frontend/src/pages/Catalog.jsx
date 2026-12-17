@@ -32,7 +32,7 @@ const mapApiVehicle = (v) => normalizeVehicle({
   price: Number(v.daily_rate || v.computed_rate) || 25000,
   kmIncluded: v.km_included_per_day || 200,
   kmRate: v.extra_km_rate || 150,
-  deposit: Number(v.deposit_amount) || 0,
+
   city: v.current_city || v.city,
   rating: Number(v.rating) || 4.7,
   reviews: v.rating_count || 0,

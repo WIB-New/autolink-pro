@@ -17,7 +17,7 @@ export default function HowHero() {
             Louer en toute sérénité à <span className="text-teal-600">Douala et Yaoundé</span>
           </h1>
           <p className="text-slate-500 text-lg leading-relaxed mb-8 max-w-xl">
-            De la réservation au déblocage de la caution, découvrez comment AutoLink Pro
+            De la réservation à la restitution du véhicule, découvrez comment AutoLink Pro
             sécurise chaque étape de votre location — sans paperasse ni mauvaise surprise.
           </p>
           <div className="flex flex-wrap gap-4 mb-9">
@@ -31,7 +31,7 @@ export default function HowHero() {
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs text-slate-500 font-medium">
             <span className="flex items-center gap-1.5"><CheckCircle size={14} className="text-teal-600" /> Réservation en 15 min</span>
-            <span className="flex items-center gap-1.5"><CheckCircle size={14} className="text-teal-600" /> Caution en séquestre</span>
+            <span className="flex items-center gap-1.5"><CheckCircle size={14} className="text-teal-600" /> Prix tout compris</span>
             <span className="flex items-center gap-1.5"><CheckCircle size={14} className="text-teal-600" /> Zéro visite physique</span>
           </div>
         </div>
@@ -46,8 +46,8 @@ export default function HowHero() {
               <ShieldCheck size={20} className="text-teal-400" />
             </span>
             <div>
-              <div className="text-white font-black text-sm">Caution sécurisée</div>
-              <div className="text-[11px] text-slate-400">Déblocage automatique sous 48 h</div>
+              <div className="text-white font-black text-sm">Paiement sécurisé</div>
+              <div className="text-[11px] text-slate-400">Remboursement suivi sous 24 h</div>
             </div>
           </div>
           <div className="absolute -top-5 right-6 bg-white rounded-2xl shadow-xl border border-slate-100 px-5 py-3.5 flex items-center gap-2.5">

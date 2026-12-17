@@ -122,13 +122,13 @@ export default function AdminBookingDetail() {
         </button>
       </div>
 
-      {/* Bande protocole séquestre */}
+      {/* Bande paiement sécurisé */}
       <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-3.5 mb-5 flex flex-wrap items-center gap-x-6 gap-y-2">
         <span className="flex items-center gap-2 text-[11px] font-black text-emerald-800">
           <ShieldCheck size={14} className="text-emerald-600" />
-          Protocole de Séquestre Bancaire &amp; Mobilité Confirmé CEMAC
+          Paiement Sécurisé &amp; Mobilité Confirmée CEMAC
         </span>
-        <span className="text-[10px] text-emerald-600">Escrow MTN MoMo Validé</span>
+        <span className="text-[10px] text-emerald-600">Paiement MTN MoMo validé</span>
         <span className="text-[10px] text-emerald-600 flex items-center gap-1"><Lock size={9} /> Juridiction Douala-Bonanjo</span>
       </div>
 

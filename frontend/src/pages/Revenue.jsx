@@ -201,7 +201,7 @@ export default function Revenue() {
             <h3 className="font-headline-md text-headline-md text-on-surface dark:text-white flex items-center gap-2"><Icon name="shield" className="text-primary" />{t('Protocole sécurisé')}</h3>
             <p className="font-body-sm text-body-sm text-on-surface-variant">{t('Chaque retrait est vérifié par l’équipe finance avant virement vers votre numéro Mobile Money.')}</p>
             {[
-              { title: 'Caution locative sanctuarisée', text: 'Les dépôts de garantie des locataires sont isolés sur un compte séquestre.' },
+              { title: 'Fonds sécurisés', text: 'Votre part de chaque location est conservée par la plateforme puis versée à la clôture.' },
               { title: 'Commission transparente', text: 'La commission AutoLink est déduite avant crédit : le montant affiché est votre gain net.' },
               { title: 'Traçabilité complète', text: 'Chaque mouvement est rattaché à une référence unique visible dans votre historique.' },
             ].map((item) => (

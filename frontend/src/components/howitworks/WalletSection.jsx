@@ -14,7 +14,7 @@ export default function WalletSection() {
             Le Portefeuille AutoLink Pro : Comment ça fonctionne ?
           </h2>
           <p className="text-slate-500 max-w-2xl mx-auto">
-            Un compte intégré qui centralise paiements, cautions et remboursements.
+            Un compte intégré qui centralise paiements et remboursements.
           </p>
         </div>
 

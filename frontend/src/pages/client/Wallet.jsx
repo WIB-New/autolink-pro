@@ -94,10 +94,7 @@ export default function Wallet() {
   const toppedUpThisMonth = transactions
     .filter((tx) => tx.kind === 'topup' && tx.status === 'completed' && new Date(tx.created_at) >= monthStart)
     .reduce((sum, tx) => sum + Number(tx.amount), 0);
-  const depositsReturned = transactions.filter((tx) => tx.kind === 'refund' && /^DEPOSIT-/.test(tx.reference || ''));
   const balance = Number(wallet?.balance || 0);
-  const heldDeposit = Number(wallet?.held_deposit || 0);
-  const held = wallet?.held_deposits || [];
 
   const exportCsv = () => {
     const header = ['Date', 'Type', 'Référence', 'Libellé', 'Moyen', 'Montant', 'Solde après', 'Statut'];
@@ -161,27 +158,12 @@ export default function Wallet() {
           <div className="lg:col-span-5 card-dark flex flex-col justify-between gap-5">
             <div>
               <div className="flex items-center justify-between">
-                <span className="font-label-sm text-label-sm uppercase tracking-wider text-surface-variant font-bold">{t('Cautions historiques')}</span>
-                <span className="w-9 h-9 rounded-full bg-surface-variant/15 flex items-center justify-center text-tertiary-fixed-dim"><Icon name="lock" /></span>
+                <span className="font-label-sm text-label-sm uppercase tracking-wider text-surface-variant font-bold">{t('Dépensé ce mois')}</span>
+                <span className="w-9 h-9 rounded-full bg-surface-variant/15 flex items-center justify-center text-tertiary-fixed-dim"><Icon name="payments" /></span>
               </div>
-              <div className="font-headline-xl text-headline-xl tracking-tight text-surface-bright mt-3">{formatNumber(heldDeposit)} <span className="font-headline-sm text-headline-sm text-surface-variant">FCFA</span></div>
+              <div className="font-headline-xl text-headline-xl tracking-tight text-surface-bright mt-3">{formatNumber(transactions.filter((tx) => tx.kind === 'debit' && new Date(tx.created_at).getMonth() === new Date().getMonth()).reduce((s, tx) => s + Number(tx.amount), 0))} <span className="font-headline-sm text-headline-sm text-surface-variant">FCFA</span></div>
             </div>
-            <div className="flex flex-col gap-2">
-              {held.length === 0 && <p className="font-body-sm text-body-sm text-surface-variant">{t('Aucune caution historique à afficher.')}</p>}
-              {held.slice(0, 2).map((item) => (
-                <Link key={item.booking} to={`/client/bookings/${item.booking}`} className="rounded-lg bg-surface-variant/10 hover:bg-surface-variant/20 p-3 flex items-center justify-between gap-3">
-                  <span className="flex items-center gap-2 min-w-0">
-                    <Icon name="directions_car" size={18} className="text-primary-fixed-dim" />
-                    <span className="min-w-0">
-                      <span className="block font-label-md text-label-md text-surface-bright truncate">{item.vehicle} (BK-{String(item.booking).padStart(4, '0')})</span>
-                      <span className="block text-[11px] text-surface-variant">{formatDate(item.start_date)} → {formatDate(item.end_date)}</span>
-                    </span>
-                  </span>
-                  <span className="font-label-md text-label-md text-tertiary-fixed-dim whitespace-nowrap">{formatNumber(item.amount)} F</span>
-                </Link>
-              ))}
-            </div>
-            <p className="font-body-sm text-body-sm text-surface-variant border-t border-surface-variant/15 pt-3">{t('Les nouvelles réservations ne requièrent aucune caution.')}</p>
+            <p className="font-body-sm text-body-sm text-surface-variant border-t border-surface-variant/15 pt-3">{t('Le montant affiché avant paiement est le seul débité.')}</p>
           </div>
 
           <div className="lg:col-span-3 card flex flex-col gap-3">
@@ -194,9 +176,9 @@ export default function Wallet() {
               <div className="font-headline-sm text-headline-sm text-on-surface dark:text-white">{formatNumber(toppedUpThisMonth)} FCFA</div>
             </div>
             <div className="rounded-lg bg-surface-container-low dark:bg-slate-900 p-3">
-              <div className="font-body-sm text-body-sm text-on-surface-variant">{t('Cautions restituées')}</div>
-              <div className="font-headline-sm text-headline-sm text-on-surface dark:text-white">{formatNumber(depositsReturned.reduce((s, tx) => s + Number(tx.amount), 0))} FCFA</div>
-              <div className="text-[11px] text-on-surface-variant">{t('{{count}} location(s)', { count: depositsReturned.length })}</div>
+              <div className="font-body-sm text-body-sm text-on-surface-variant">{t('Remboursements reçus')}</div>
+              <div className="font-headline-sm text-headline-sm text-on-surface dark:text-white">{formatNumber(transactions.filter((tx) => tx.kind === 'refund').reduce((s, tx) => s + Number(tx.amount), 0))} FCFA</div>
+              <div className="text-[11px] text-on-surface-variant">{t('{{count}} opération(s)', { count: transactions.filter((tx) => tx.kind === 'refund').length })}</div>
             </div>
             <div className="rounded-lg bg-surface-container-low dark:bg-slate-900 p-3">
               <div className="font-body-sm text-body-sm text-on-surface-variant">{t('Opérations enregistrées')}</div>
@@ -275,7 +257,7 @@ export default function Wallet() {
               <option value="topup">{t('Recharges')}</option>
               <option value="debit">{t('Paiements')}</option>
               <option value="refund">{t('Remboursements')}</option>
-              <option value="deposit">{t('Cautions')}</option>
+              <option value="deposit">{t('Cautions historiques')}</option>
             </select>
             <select value={period} onChange={(e) => setPeriod(Number(e.target.value))} className="input-field">
               {PERIODS.map((p) => <option key={p.value} value={p.value}>{t(p.label)}</option>)}
@@ -296,8 +278,8 @@ export default function Wallet() {
                   const deposit = isDeposit(tx);
                   const style = deposit
                     ? (tx.kind === 'refund'
-                      ? { label: 'Caution restituée', cls: 'bg-primary text-on-primary', icon: 'lock_open', sign: '+' }
-                      : { label: 'Caution bloquée', cls: 'bg-tertiary-fixed text-on-tertiary-fixed-variant', icon: 'lock', sign: '−' })
+                      ? { label: 'Caution historique restituée', cls: 'bg-primary text-on-primary', icon: 'lock_open', sign: '+' }
+                      : { label: 'Caution historique', cls: 'bg-tertiary-fixed text-on-tertiary-fixed-variant', icon: 'lock', sign: '−' })
                     : KIND_STYLES[tx.kind] || KIND_STYLES.debit;
                   return (
                     <tr key={tx.id} className={`${deposit && tx.kind !== 'refund' ? 'bg-tertiary-fixed/20' : ''} hover:bg-surface-container-low/60 dark:hover:bg-slate-800/60`}>

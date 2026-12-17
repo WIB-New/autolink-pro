@@ -36,7 +36,7 @@ export default function AdvicePanel() {
       <div className="mt-5 bg-teal-50 border border-teal-100 rounded-2xl p-4 flex items-start gap-3">
         <ShieldCheck size={18} className="text-teal-600 shrink-0 mt-0.5" />
         <p className="text-xs text-teal-800 leading-relaxed">
-          <strong>Cautionnement garanti</strong> — votre part est bloquée en séquestre à chaque démarrage de course.
+          <strong>Paiement sécurisé</strong> — votre part est conservée par la plateforme à chaque démarrage de course puis versée à la clôture.
         </p>
       </div>
     </div>

@@ -95,7 +95,7 @@ export default function StepRecap({ form, photos, certify, setCertify, preview, 
               <div className="grid grid-cols-3 gap-3">
                 {[
                   { l: 'Tarif journalier de base', v: `${fmt(rate)} FCFA`, s: discountText || 'Aucune remise longue durée' },
-                  { l: 'Caution client', v: '0 FCFA', s: 'Aucune caution sur les nouvelles réservations' },
+                  { l: 'Prix client', v: 'Tout compris', s: 'Le montant affiché est le seul débité' },
                   { l: 'Points de remise', v: `${hubs.length} Hub${hubs.length > 1 ? 's' : ''}`, s: `Hub gratuit · Livraison +${fmt(deliveryFee)} F` },
                 ].map(c => (
                   <div key={c.l}>

@@ -121,7 +121,7 @@ const PAGES = {
       },
       {
         title: '3. Réservations, paiement et annulation',
-        text: 'Une réservation est soumise à la disponibilité du véhicule et à la confirmation affichée dans l\'application. Le prix, les frais de service, les éventuels frais intervilles, les moyens de paiement et les règles d\'annulation sont présentés avant validation. Aucune caution n\'est demandée sur les nouvelles réservations.',
+        text: 'Une réservation est soumise à la disponibilité du véhicule et à la confirmation affichée dans l\'application. Le prix, les frais de service, les éventuels frais intervilles, les moyens de paiement et les règles d\'annulation sont présentés avant validation.',
         items: [
           'Le paiement est sécurisé ; les fonds sont conservés par la plateforme jusqu\'à la bonne fin de la prestation ;',
           'La modification est gratuite jusqu\'à 15 minutes avant le départ ;',
@@ -204,7 +204,7 @@ const EN_PAGES = {
           'Create and manage your account (performance of the contract);',
           'Verify user identity and reliability — community safety (legitimate interest and legal obligation);',
           'Organise rentals: matching client–owner–driver, trip scheduling and tracking (performance of the contract);',
-          'Process payments, deposits and refunds (performance of the contract and accounting obligations);',
+          'Process payments and refunds (performance of the contract and accounting obligations);',
           'Prevent fraud, abuse and disputes (legitimate interest);',
           'Inform you about your bookings and, with your consent, send you our offers (consent, revocable at any time);',
           'Answer your requests and meet our legal, tax and regulatory obligations.',
@@ -286,7 +286,7 @@ const EN_PAGES = {
       },
       {
         title: '3. Bookings, payment and cancellation',
-        text: 'A booking is subject to vehicle availability and the confirmation shown in the application. Price, service fees, any deposit, payment methods and cancellation rules are displayed before validation.',
+        text: 'A booking is subject to vehicle availability and the confirmation shown in the application. Price, service fees, payment methods and cancellation rules are displayed before validation.',
         items: [
           'Payment is secure; funds are held by the platform until the service is properly completed;',
           'Changes are free of charge up to 15 minutes before departure;',

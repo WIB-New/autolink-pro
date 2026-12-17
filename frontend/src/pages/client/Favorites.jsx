@@ -92,7 +92,7 @@ export default function Favorites() {
                     <div className="flex flex-wrap gap-3 font-body-sm text-body-sm text-on-surface-variant">
                       <span className="flex items-center gap-1"><Icon name="airline_seat_recline_normal" size={16} />{v.seats} pl.</span>
                       <span className="flex items-center gap-1"><Icon name="local_gas_station" size={16} />{vehicleLabel(v.fuel, 'fuel')}</span>
-                      <span className="flex items-center gap-1"><Icon name="verified_user" size={16} />{t('Aucune caution')}</span>
+                      <span className="flex items-center gap-1"><Icon name="verified_user" size={16} />{t('Prix tout compris')}</span>
                     </div>
                     <div className="mt-auto flex items-end justify-between">
                       <div className="font-headline-md text-headline-md text-primary">{formatNumber(vehicleRate(v))} <span className="font-label-sm text-label-sm">FCFA/j</span></div>

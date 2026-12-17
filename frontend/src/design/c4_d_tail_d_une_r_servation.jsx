@@ -93,7 +93,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <div class="flex flex-col">
 <span class="font-label-sm text-label-sm text-primary font-semibold uppercase tracking-wider">Étape 2 • Sécurisée</span>
 <span class="font-headline-sm text-headline-sm text-on-surface text-[15px] leading-snug">Paiement sécurisé</span>
-<span class="text-on-surface-variant font-body-sm text-body-sm">Aucune caution</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm">Prix tout compris</span>
 </div>
 </div>
 <!-- Step 3 (Active Upcoming) -->
@@ -301,9 +301,9 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <div class="flex items-center justify-between">
 <div class="flex items-center gap-1.5 text-on-surface font-label-md text-label-md font-bold">
 <span class="material-symbols-outlined text-primary text-[18px]">verified_user</span>
-              Aucune caution demandée
+              Prix tout compris
             </div>
-<span class="font-currency-display text-[17px] font-bold text-on-surface">0 FCFA</span>
+<span class="font-currency-display text-[17px] font-bold text-on-surface">Confirmé</span>
 </div>
 <p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">Seul le montant de la réservation est débité.</p>
 </div>
@@ -334,7 +334,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <span class="">Remboursement réservation :</span>
 <span class="font-bold text-primary">73 500 FCFA (100%)</span>
 </div>
-<span class="text-body-sm font-body-sm text-[11px] text-on-surface-variant mt-1">Aucune caution à débloquer.</span>
+<span class="text-body-sm font-body-sm text-[11px] text-on-surface-variant mt-1">Seuls les jours restants sont remboursés après le départ.</span>
 </div>
 <button class="w-full py-2.5 px-4 rounded-lg bg-error-container text-error hover:bg-error hover:text-on-error transition-all font-label-md text-label-md font-semibold flex items-center justify-center gap-2" type="button">
 <span class="material-symbols-outlined text-[18px]">cancel</span>
@@ -456,7 +456,7 @@ export default function C4DetailReservation() {
             .then(() => {
               messagingAPI.open({ support: true, subject: `Litige BK-${String(id).padStart(4, '0')} — ${b?.vehicle_name || ''}` })
                 .then(({ data: conv }) => {
-                  const info = `Litige ouvert sur la réservation BK-${String(id).padStart(4, '0')}\nVéhicule : ${b?.vehicle_name || ''} (${b?.vehicle_plate || ''})\nStatut : ${b?.status || ''}\nPériode : ${b?.start_date || ''} → ${b?.end_date || ''}\nMontant : ${b?.subtotal || 0} FCFA\nCaution : ${b?.deposit_amount || 0} FCFA`;
+                  const info = `Litige ouvert sur la réservation BK-${String(id).padStart(4, '0')}\nVéhicule : ${b?.vehicle_name || ''} (${b?.vehicle_plate || ''})\nStatut : ${b?.status || ''}\nPériode : ${b?.start_date || ''} → ${b?.end_date || ''}\nMontant : ${b?.subtotal || 0} FCFA${Number(b?.deposit_amount) > 0 ? `\nCaution historique : ${b.deposit_amount} FCFA` : ''}`;
                   messagingAPI.send(conv.id, { content: info }).finally(() => { window.location.href = `/messages?conv=${conv.id}`; });
                 })
                 .catch(() => { window.location.href = '/messages'; });
@@ -557,7 +557,7 @@ export default function C4DetailReservation() {
       .replace('73 500 FCFA (100%)', `${fmt(refundRes)} FCFA (${resPct}%)`)
       .replace(/73 500 FCFA/g, `${fmt(b.subtotal)} FCFA`)
       .replace(/150 000 FCFA/g, `${fmt(b.deposit_amount)} FCFA`)
-      .replace('Déblocage caution :</span>\n</div>', `Déblocage caution :</span>\n<span class="font-bold text-primary">${fmt(refundDep)} FCFA (${beforeStart ? depPct : 100}%)</span>\n</div>`)
+      .replace('Déblocage caution :</span>\n</div>', `Remboursement caution historique :</span>\n<span class="font-bold text-primary">${fmt(refundDep)} FCFA (${beforeStart ? depPct : 100}%)</span>\n</div>`)
       .replace('Mercredi 29 Octobre 2025 • 08:30', `${dmy(b.start_date)} • ${sTime}`)
       .replace('Jeudi 30 Octobre 2025 • 08:30', `${dmy(b.end_date)} • ${eTime}`)
       .replace('Hub Central Akwa, Douala (Face Direction MTN)', esc(pickup))
@@ -582,8 +582,8 @@ export default function C4DetailReservation() {
       .replace('Jusqu\'au 28 Oct à 08:30', beforeStart ? `Jusqu'au ${dmy(b.start_date)} à ${sTime}` : `${remainingDays} jour(s) restants remboursés`)
       .replace('<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">\n          </p>',
         `<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">${beforeStart
-          ? `Annulation avant le départ : location remboursée à 100 %, caution remboursée à ${depPct} % (AutoLink conserve ${100 - depPct} %).`
-          : 'Annulation pendant la location : caution remboursée à 100 %, seuls les jours restants sont remboursés (le jour d\u2019annulation est dû).'}</p>`)
+          ? `Annulation avant le départ : location remboursée à 100 %${Number(b.deposit_amount) > 0 ? `, caution historique remboursée à ${depPct} %` : ''}.`
+          : 'Annulation pendant la location : seuls les jours restants sont remboursés (le jour d\u2019annulation est dû).'}</p>`)
       .replace('width: 32%;', `width: ${Math.min(100, stepsDone * 20)}%;`)
       .replace(/<div class="p-4 rounded-xl bg-surface-container-low flex items-center gap-3 text-on-surface-variant">[\s\S]*?verified_user[\s\S]*?<\/div>\n<\/div>/, '');
     // Avis : etoiles cliquables tant que la note n'est pas donnee (vehicule + chauffeur)
@@ -648,7 +648,7 @@ ${drvName ? `<div class="flex items-center justify-between mt-1"><span class="fo
     if (step3Done) h = markStep(h, '<!-- Step 3', '<!-- Step 4 -->', 'Étape 3 • Réglée');
     if (step4Done) h = markStep(h, '<!-- Step 4 -->', '<!-- Step 5 -->', 'Étape 4 • Réglée');
     if (step5Done) h = markStep(h, '<!-- Step 5 -->', '</section>', 'Étape 5 • Réglée')
-        .replace('Sous 15 min après retour', 'Caution débloquée sur le portefeuille');
+        .replace('Sous 15 min après retour', 'Location clôturée');
     return h;
   }, [b, veh]);
 

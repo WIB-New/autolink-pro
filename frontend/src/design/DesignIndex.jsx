@@ -11,7 +11,7 @@ const SCREENS = {
     ['Confirmation', '/design/client/booking/confirmation'],
     ['Détail réservation', '/design/client/bookings/1'],
     ['Favoris', '/design/client/favorites'],
-    ['Portefeuille & Caution', '/design/client/wallet'],
+    ['Portefeuille', '/design/client/wallet'],
     ['Parrainage', '/design/client/referrals'],
   ],
   'Espace Chauffeur': [

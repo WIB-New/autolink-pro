@@ -39,7 +39,7 @@ export default function CautionSection() {
             Une restitution contrôlée et des frais intervilles transparents
           </h2>
           <p className="text-slate-500 max-w-2xl mx-auto">
-            Aucune caution n’est demandée : le paiement affiché et l’inspection du véhicule structurent la location.
+            Le montant affiché avant paiement est le seul débité ; l’inspection du véhicule structure la location.
           </p>
         </div>
 

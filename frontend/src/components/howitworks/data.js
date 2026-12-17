@@ -15,7 +15,7 @@ export const STEPS_5 = [
   {
     num: '02', icon: CreditCard,
     title: 'Payez en toute sécurité',
-    desc: 'Réglez par MTN Mobile Money, Orange Money ou carte bancaire. Vos fonds sont conservés sur un compte séquestre AutoLink Pro jusqu’à la prise en charge du véhicule.',
+    desc: 'Réglez par MTN Mobile Money, Orange Money ou carte bancaire. Vos fonds sont conservés par AutoLink Pro jusqu’à la prise en charge du véhicule.',
     mock: { tag: 'Paiement sécurisé', lines: ['Location 5 jours — Classe C', 'Total : 125 000 FCFA'], btn: 'Confirmer le paiement' },
   },
   {
@@ -42,7 +42,7 @@ export const STEPS_5 = [
 export const WALLET_FEATURES = [
   { icon: Wallet,       title: 'Dépôt instantané',             desc: 'Alimentez votre portefeuille par Mobile Money en quelques secondes.' },
   { icon: Zap,          title: 'Paiement en 1 clic',           desc: 'Réglez vos locations sans ressaisir vos informations à chaque fois.' },
-  { icon: ShieldCheck,  title: 'Aucune caution',               desc: 'Les nouvelles réservations ne demandent aucun dépôt de garantie.' },
+  { icon: ShieldCheck,  title: 'Prix tout compris',            desc: 'Le montant affiché avant paiement est le seul débité.' },
   { icon: Timer,        title: 'Remboursement ultra rapide',   desc: 'Annulation ou fin de location : vos fonds repartent sous 24 h.' },
 ];
 
@@ -55,7 +55,7 @@ export const CAUTION_RISKS = [
 ];
 export const CAUTION_GAINS = [
   'État des lieux photo horodaté à l’entrée et à la sortie',
-  'Aucune caution sur les nouvelles réservations',
+  'Prix tout compris, aucun frais caché',
   'Frais intervilles calculés avant paiement',
   'Médiation AutoLink Pro en cas de litige',
 ];

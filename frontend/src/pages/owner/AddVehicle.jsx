@@ -47,7 +47,7 @@ export default function AddVehicle() {
   const dirty = useRef(false);
   // Paramètres plateforme publics (hubs, frais chauffeur/livraison, remises)
   const [siteCfg, setSiteCfg] = useState(null);
-  // Aperçu tarifaire backend (gamme, indicatif, plage, caution, km) — partagé étapes 5 et 6
+  // Aperçu tarifaire backend (gamme, indicatif, plage, km) — partagé étapes 5 et 6
   const [preview, setPreview] = useState(null);
 
   const set = (k, v) => { dirty.current = true; setForm(f => ({ ...f, [k]: v })); };

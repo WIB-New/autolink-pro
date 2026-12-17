@@ -37,7 +37,7 @@ export default function HelpHero({ query, setQuery }) {
           Comment pouvons-nous <span className="text-teal-400">vous aider ?</span>
         </h1>
         <p className="text-slate-100 text-lg max-w-2xl mx-auto mb-9 drop-shadow">
-          Trouvez une réponse immédiate : réservations, caution, Mobile Money,
+          Trouvez une réponse immédiate : réservations, paiement, Mobile Money,
           documents — ou contactez notre équipe locale à Douala &amp; Yaoundé.
         </p>
 

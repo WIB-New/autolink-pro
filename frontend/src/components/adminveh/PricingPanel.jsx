@@ -64,12 +64,14 @@ export default function PricingPanel({ vehicle: v, onSave }) {
         <div className="flex justify-between"><span className="text-slate-500">Commission AutoLink ({pct} %)</span><span className="font-black text-slate-900">{fmt(commission)} FCFA</span></div>
       </div>
 
-      <div className="bg-slate-50 rounded-xl p-3 mb-4 flex items-center justify-between">
-        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1">
-          <ShieldCheck size={10} className="text-teal-600" /> Caution séquestre (grille)
-        </span>
-        <span className="text-sm font-black text-slate-800">{v.deposit_amount ? `${fmt(v.deposit_amount)} F` : '—'}</span>
-      </div>
+      {Number(v.deposit_amount) > 0 && (
+        <div className="bg-slate-50 rounded-xl p-3 mb-4 flex items-center justify-between">
+          <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-1">
+            <ShieldCheck size={10} className="text-teal-600" /> Caution historique (grille)
+          </span>
+          <span className="text-sm font-black text-slate-800">{fmt(v.deposit_amount)} F</span>
+        </div>
+      )}
 
       {error && <div className="mb-3 bg-red-50 border border-red-200 text-red-600 text-[10px] font-bold px-3 py-2 rounded-xl">{error}</div>}
 

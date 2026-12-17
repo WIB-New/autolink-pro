@@ -179,7 +179,7 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
             {rechargeMessage && !rechargeOpen && <p role="status" className="text-primary">{rechargeMessage}</p>}
           </section>
           <section className={panel}>
-            <h2 className="font-headline-sm text-headline-sm flex items-center gap-2"><Icon>verified</Icon>Aucune caution à avancer</h2>
+            <h2 className="font-headline-sm text-headline-sm flex items-center gap-2"><Icon>verified</Icon>Prix tout compris</h2>
             <p className="text-on-surface-variant">Le débit porte uniquement sur la location, les options et les éventuels frais intervilles affichés.</p>
           </section>
           {/* Legal & Contract Acceptance */}
@@ -225,7 +225,7 @@ export default function C2TunnelEtape2PaiementSoldeSuffisant() {
         <h2 id="rental-terms-title" className="font-bold text-headline-md">Conditions Générales de Location — version location-v1</h2>
         <p>La réservation porte sur le véhicule, les dates, les heures et les options présentés dans le récapitulatif. Vérifiez ces informations avant de payer.</p>
         <h3 className="font-bold">Durée et prix</h3><p>Toute tranche de 24 heures commencée est facturée comme une journée, avec un minimum d’un jour. Le chauffeur AutoLink sélectionné coûte 10 000 FCFA par jour facturé. La livraison sélectionnée coûte 5 000 FCFA par réservation. L’assurance et les frais de service affichés comme inclus ne sont pas facturés en supplément.</p>
-        <h3 className="font-bold">Paiement</h3><p>Le portefeuille doit couvrir la location, les options et les éventuels frais intervilles. Aucune caution n’est bloquée sur les nouvelles réservations.</p>
+        <h3 className="font-bold">Paiement</h3><p>Le portefeuille doit couvrir la location, les options et les éventuels frais intervilles.</p>
         <h3 className="font-bold">Remise et restitution</h3><p>Présentez une pièce d’identité. Votre chauffeur AutoLink est habilité et respecte le code de la route. Signalez les dommages et incidents à AutoLink. La prise en charge et la restitution donnent lieu à une vérification du véhicule.</p>
         <h3 className="font-bold">Modification, annulation et assistance</h3><p>Effectuez les demandes de modification, d’annulation ou de litige depuis votre réservation. Leur résultat et les éventuels remboursements sont enregistrés dans votre dossier. Les instructions de prise en charge sont enregistrées avec la réservation et accessibles aux intervenants autorisés. Contactez l’assistance depuis votre espace client en cas de difficulté.</p>
         <button type="button" onClick={() => setTermsOpen(false)} className="px-4 py-2 bg-primary text-on-primary rounded-lg">Fermer</button>

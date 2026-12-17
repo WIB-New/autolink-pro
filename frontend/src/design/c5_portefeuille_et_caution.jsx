@@ -59,10 +59,10 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="absolute top-0 bottom-0 right-0 w-1.5 bg-primary"></span>
 </div>
 <div class="relative flex flex-col items-start gap-space-sm px-space-md py-space-xl rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
-<span class="w-11 h-11 rounded-xl bg-blue-100 flex items-center justify-center text-blue-800 shrink-0"><span class="material-symbols-outlined text-[22px]">lock_clock</span></span>
+<span class="w-11 h-11 rounded-xl bg-blue-100 flex items-center justify-center text-blue-800 shrink-0"><span class="material-symbols-outlined text-[22px]">payments</span></span>
 <div class="flex flex-col min-w-0">
-<span class="font-headline-lg text-headline-lg font-bold text-on-surface leading-none">150 000 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span>
-<span class="font-label-md text-label-md text-on-surface-variant mt-1">Cautions historiques</span>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface leading-none">0 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-1">Paiements de location</span>
 </div>
 <span class="absolute top-0 bottom-0 right-0 w-1.5 bg-blue-800"></span>
 </div>
@@ -75,10 +75,10 @@ const HTML = `<div class="flex flex-col w-full">
 <span class="absolute top-0 bottom-0 right-0 w-1.5 bg-secondary"></span>
 </div>
 <div class="relative flex flex-col items-start gap-space-sm px-space-md py-space-xl rounded-xl bg-surface-container-lowest shadow-sm overflow-hidden">
-<span class="w-11 h-11 rounded-xl bg-green-100 flex items-center justify-center text-green-600 shrink-0"><span class="material-symbols-outlined text-[22px]">task_alt</span></span>
+<span class="w-11 h-11 rounded-xl bg-green-100 flex items-center justify-center text-green-600 shrink-0"><span class="material-symbols-outlined text-[22px]">undo</span></span>
 <div class="flex flex-col min-w-0">
-<span class="font-headline-lg text-headline-lg font-bold text-on-surface leading-none">450 000 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span>
-<span class="font-label-md text-label-md text-on-surface-variant mt-1">Cautions restituées</span>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface leading-none">0 <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span>
+<span class="font-label-md text-label-md text-on-surface-variant mt-1">Remboursements reçus</span>
 </div>
 <span class="absolute top-0 bottom-0 right-0 w-1.5 bg-green-600"></span>
 </div>
@@ -122,8 +122,7 @@ const HTML = `<div class="flex flex-col w-full">
 <option value="all">Tous les types d'opérations</option>
 <option value="recharge">Recharges de compte</option>
 <option value="paiement">Paiements de location</option>
-<option value="caution_bloquee">Anciennes cautions bloquées</option>
-<option value="caution_restituee">Cautions historiques restituées</option>
+<option value="caution">Cautions historiques (archives)</option>
 <option value="remboursement">Remboursements</option>
 </select>
 <span class="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px] pointer-events-none">expand_more</span>
@@ -200,51 +199,6 @@ const HTML = `<div class="flex flex-col w-full">
 </button>
 </td>
 </tr>
-<!-- Ligne 2 : Caution bloquée séquestre RAV4 -->
-<tr class="hover:bg-surface-container-low/70 transition-colors bg-tertiary-fixed/15">
-<td class="py-3.5 px-4 whitespace-nowrap">
-<div class="flex flex-col">
-<span class="font-label-md text-label-md text-on-surface">27 Oct 2025</span>
-<span class="text-on-surface-variant text-[11px]">09:14 GMT+1</span>
-</div>
-</td>
-<td class="py-3.5 px-4 whitespace-nowrap">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">
-<span class="material-symbols-outlined text-[14px]">lock</span>
-                  Caution bloquée
-                </span>
-</td>
-<td class="py-3.5 px-4 font-mono font-label-sm text-label-sm text-on-surface-variant whitespace-nowrap">
-                #SEC-8924-CAU
-              </td>
-<td class="py-3.5 px-4">
-<div class="flex flex-col max-w-xs">
-<span class="font-label-md text-label-md text-on-surface truncate">Séquestre caution Toyota RAV4 (Dossier #ALP-8924)</span>
-<span class="text-tertiary font-label-sm text-label-sm">Séquestre fiduciaire actif</span>
-</div>
-</td>
-<td class="py-3.5 px-4 whitespace-nowrap">
-<div class="flex items-center gap-1.5 text-on-surface-variant">
-<span class="material-symbols-outlined text-tertiary text-[16px]">account_balance</span>
-<span class="">Compte Séquestre CEMAC</span>
-</div>
-</td>
-<td class="py-3.5 px-4 text-right whitespace-nowrap font-headline-sm text-headline-sm text-tertiary">
-                150 000 FCFA
-                <span class="block text-[10px] text-on-surface-variant font-label-sm font-normal">Bloqué temporaire</span>
-</td>
-<td class="py-3.5 px-4 text-center whitespace-nowrap">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary/15 text-tertiary font-label-sm text-label-sm">
-<span class="material-symbols-outlined text-[12px]">lock_clock</span>
-                  Séquestré
-                </span>
-</td>
-<td class="py-3.5 px-4 text-center whitespace-nowrap">
-<button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-tertiary transition-colors" title="Attestation de Séquestre Bancaire" type="button">
-<span class="material-symbols-outlined text-[18px]">verified</span>
-</button>
-</td>
-</tr>
 <!-- Ligne 3 : Recharge MTN MoMo -->
 <tr class="hover:bg-surface-container-low/70 transition-colors">
 <td class="py-3.5 px-4 whitespace-nowrap">
@@ -286,50 +240,6 @@ const HTML = `<div class="flex flex-col w-full">
 <td class="py-3.5 px-4 text-center whitespace-nowrap">
 <button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-secondary transition-colors" title="Télécharger le reçu" type="button">
 <span class="material-symbols-outlined text-[18px]">receipt</span>
-</button>
-</td>
-</tr>
-<!-- Ligne 4 : Caution restituée Corolla -->
-<tr class="hover:bg-surface-container-low/70 transition-colors">
-<td class="py-3.5 px-4 whitespace-nowrap">
-<div class="flex flex-col">
-<span class="font-label-md text-label-md text-on-surface">25 Oct 2025</span>
-<span class="text-on-surface-variant text-[11px]">18:15 GMT+1</span>
-</div>
-</td>
-<td class="py-3.5 px-4 whitespace-nowrap">
-<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm">
-<span class="material-symbols-outlined text-[14px]">lock_open</span>
-                  Caution restituée
-                </span>
-</td>
-<td class="py-3.5 px-4 font-mono font-label-sm text-label-sm text-on-surface-variant whitespace-nowrap">
-                #REL-7201-RES
-              </td>
-<td class="py-3.5 px-4">
-<div class="flex flex-col max-w-xs">
-<span class="font-label-md text-label-md text-on-surface truncate">Restitution intégrale caution Toyota Corolla</span>
-<span class="text-primary font-label-sm text-label-sm">Dossier #ALP-7201 • Zéro dommage certifié</span>
-</div>
-</td>
-<td class="py-3.5 px-4 whitespace-nowrap">
-<div class="flex items-center gap-1.5 text-on-surface-variant">
-<span class="material-symbols-outlined text-primary text-[16px]">task_alt</span>
-<span class="">Déblocage Séquestre</span>
-</div>
-</td>
-<td class="py-3.5 px-4 text-right whitespace-nowrap font-headline-sm text-headline-sm text-primary">
-                +100 000 FCFA
-              </td>
-<td class="py-3.5 px-4 text-center whitespace-nowrap">
-<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm">
-<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                  Restitué (100%)
-                </span>
-</td>
-<td class="py-3.5 px-4 text-center whitespace-nowrap">
-<button class="p-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary transition-colors" title="Rapport de clôture et restitution" type="button">
-<span class="material-symbols-outlined text-[18px]">verified_user</span>
 </button>
 </td>
 </tr>
@@ -562,7 +472,7 @@ const MODAL = `<div class="flex flex-col w-full relative">
 <div class="flex flex-wrap items-center justify-between gap-space-md">
 <div>
 <span class="font-label-sm text-label-sm uppercase tracking-wider text-outline">Espace Financier Sécurisé</span>
-<h1 class="font-headline-xl text-headline-xl text-on-surface">Portefeuille & Caution</h1>
+<h1 class="font-headline-xl text-headline-xl text-on-surface">Portefeuille</h1>
 </div>
 <div class="flex items-center gap-space-sm">
 <div class="px-4 py-2 rounded-xl bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-2">
@@ -585,7 +495,7 @@ const MODAL = `<div class="flex flex-col w-full relative">
 </div>
 <div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
 <div class="flex justify-between items-start">
-<span class="font-label-md text-label-md text-on-surface-variant">Caution Bloquée (Toyota RAV4)</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Paiements de location</span>
 <span class="p-2 rounded-lg bg-surface-container-high text-secondary material-symbols-outlined">lock</span>
 </div>
 <div class="mt-4">
@@ -769,8 +679,9 @@ export default function C5PortefeuilleEtCaution() {
         `>${fmt(val)} <span class="font-label-sm text-label-sm text-on-surface-variant font-normal">FCFA</span></span><span class="font-label-md text-label-md text-on-surface-variant mt-1">${label}<`);
     };
     patch(data.balance, 'Solde disponible');
-    patch(data.held_deposit, 'Caution bloquée');
-    patch(data.released_deposits, 'Cautions restituées');
+    const txs0 = data.transactions || [];
+    patch(txs0.filter((t) => t.kind === 'debit').reduce((a, t) => a + Number(t.amount || 0), 0), 'Paiements de location');
+    patch(txs0.filter((t) => t.kind === 'refund').reduce((a, t) => a + Number(t.amount || 0), 0), 'Remboursements reçus');
     window._walletBalance = Number(data.balance) || 0;
     h = h.replace('id="future-balance">—', `id="future-balance">${fmt(data.balance)} FCFA`)
       .replace(/const baseBalance = \d+;/g, `const baseBalance = ${Number(data.balance) || 0};`);

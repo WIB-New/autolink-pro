@@ -239,7 +239,7 @@ export default function VehicleAudit() {
                 { label: 'Contrôle technique', value: vehicle.technical_control_date ? formatDate(vehicle.technical_control_date) : t('Non renseigné'), icon: 'build' },
                 { label: 'Dernière inspection', value: vehicle.last_inspection || '—', icon: 'fact_check' },
                 { label: 'Km inclus / jour', value: `${vehicle.km_included_per_day} km · +${formatNumber(vehicle.extra_km_rate)} F/km`, icon: 'route' },
-                { label: 'Caution client', value: `${formatNumber(vehicle.deposit_amount)} FCFA`, icon: 'lock' },
+                ...(Number(vehicle.deposit_amount) > 0 ? [{ label: 'Caution historique', value: `${formatNumber(vehicle.deposit_amount)} FCFA`, icon: 'lock' }] : []),
                 { label: 'Chauffeur propriétaire', value: vehicle.driver_available ? t('Disponible') : t('Non proposé'), icon: 'badge' },
               ].map((item) => (
                 <div key={item.label} className="flex items-center gap-3 font-body-md text-body-md">

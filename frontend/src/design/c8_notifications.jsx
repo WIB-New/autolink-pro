@@ -8,7 +8,7 @@ const KIND_ICON = {
   message: 'chat_bubble', security: 'verified_user', general: 'notifications',
 };
 const KIND_LABEL = {
-  booking: 'Réservations', payment: 'Paiements & Caution', deposit: 'Paiements & Caution',
+  booking: 'Réservations', payment: 'Paiements', deposit: 'Paiements',
   message: 'Messagerie', security: 'Sécurité', general: 'Général',
 };
 const KIND_LABEL_DRIVER = {
@@ -24,9 +24,9 @@ const ROLE_TEXT = {
   },
   client: {
     title: 'Notifications',
-    sub: 'Suivez en temps réel vos réservations, cautions et échanges AutoLink.',
-    options: '<option selected="" value="">Toutes</option><option value="booking">Réservations</option><option value="payment">Paiements & Caution</option><option value="message">Messagerie</option><option value="security">Sécurité</option>',
-    search: 'Rechercher une notification (caution, réservation, message…)',
+    sub: 'Suivez en temps réel vos réservations, paiements et échanges AutoLink.',
+    options: '<option selected="" value="">Toutes</option><option value="booking">Réservations</option><option value="payment">Paiements</option><option value="message">Messagerie</option><option value="security">Sécurité</option>',
+    search: 'Rechercher une notification (réservation, paiement, message…)',
   },
 };
 const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

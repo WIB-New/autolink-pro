@@ -309,9 +309,9 @@ const HTML = `<div class="flex flex-col w-full">
 </div>
 <div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-space-xs">
 <span class="flex items-center gap-space-xs">
-<span class="material-symbols-outlined text-[14px]">shield</span> Caution sous séquestre
+<span class="material-symbols-outlined text-[14px]">verified</span> Prix tout compris
                 </span>
-<span class="font-semibold text-on-surface">150 000 FCFA (pré-autorisée)</span>
+<span class="font-semibold text-on-surface">Aucun supplément au départ</span>
 </div>
 </div>
 <!-- Solde vs Débit Diagnostic Card -->

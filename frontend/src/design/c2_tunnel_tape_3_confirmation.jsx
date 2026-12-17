@@ -24,7 +24,7 @@ const HTML = `<div class="flex flex-col w-full pb-16">
               Paiement confirmé & Réservation enregistrée avec succès !
             </h1>
 <p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
-              Votre demande a été transmise au propriétaire et au Hub AutoLink Akwa. Votre caution de 150 000 FCFA est placée sous séquestre sécurisé.
+              Votre demande a été transmise au propriétaire et au Hub AutoLink Akwa. Votre paiement est confirmé.
             </p>
 </div>
 </div>
@@ -59,9 +59,9 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 </span>
 <span class="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm">Validée</span>
 </div>
-<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Débit & Séquestre enregistrés</h3>
+<h3 class="font-headline-sm text-headline-sm text-on-surface mb-2">Débit enregistré</h3>
 <p class="font-body-sm text-body-sm text-on-surface-variant">
-<strong>73 500 FCFA</strong> prélevés de votre portefeuille AutoLink. Caution de <strong>150 000 FCFA</strong> isolée sous séquestre bancaire.
+<strong>73 500 FCFA</strong> prélevés de votre portefeuille AutoLink.
           </p>
 </div>
 <!-- Step 2 (In Progress) -->
@@ -237,9 +237,9 @@ const HTML = `<div class="flex flex-col w-full pb-16">
 <div class="p-4 rounded-xl bg-secondary-container/40 flex flex-col gap-2">
 <div class="flex items-center justify-between">
 <span class="font-label-sm text-label-sm text-secondary uppercase font-bold flex items-center gap-1.5">
-<span class="material-symbols-outlined text-[18px]">verified</span> Aucune caution demandée
+<span class="material-symbols-outlined text-[18px]">verified</span> Prix tout compris
               </span>
-<span class="font-headline-sm text-headline-sm text-on-surface">0 FCFA</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Aucun frais caché</span>
 </div>
 </div>
 <!-- Remaining Wallet Balance -->
@@ -396,13 +396,13 @@ export default function C2TunnelEtape3Confirmation() {
           `DTEND:${stamp(b.end_date, b.end_time)}`,
           `SUMMARY:Location AutoLink — ${b.vehicle_name || 'Véhicule'} (BK-${String(b.id).padStart(4, '0')})`,
           `LOCATION:${(b.pickup_address || 'Prise en charge à convenir').replace(/,/g, '\\,')}`,
-          `DESCRIPTION:Référence BK-${String(b.id).padStart(4, '0')} — Aucune caution. ${(b.dropoff_address || '')}`,
+          `DESCRIPTION:Référence BK-${String(b.id).padStart(4, '0')}. ${(b.dropoff_address || '')}`,
           'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:Prise en charge dans 2h', 'END:VALARM',
           'END:VEVENT', 'END:VCALENDAR',
         ].join('\r\n');
         const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
         const a = document.createElement('a'); a.href = url; a.download = `location-BK-${String(b.id).padStart(4, '0')}.ics`; a.click(); URL.revokeObjectURL(url);
-        const gUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Location AutoLink — ${b.vehicle_name || 'Véhicule'} (BK-${String(b.id).padStart(4, '0')})`)}&dates=${stamp(b.start_date, b.start_time)}/${stamp(b.end_date, b.end_time)}&details=${encodeURIComponent('Réservation AutoLink Pro — aucune caution.')}&location=${encodeURIComponent(b.pickup_address || '')}`;
+        const gUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Location AutoLink — ${b.vehicle_name || 'Véhicule'} (BK-${String(b.id).padStart(4, '0')})`)}&dates=${stamp(b.start_date, b.start_time)}/${stamp(b.end_date, b.end_time)}&details=${encodeURIComponent('Réservation AutoLink Pro — paiement confirmé.')}&location=${encodeURIComponent(b.pickup_address || '')}`;
         window.open(gUrl, '_blank', 'noopener');
       }
     };

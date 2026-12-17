@@ -125,7 +125,7 @@ ${sims.length ? `<div class="flex flex-col gap-4">
 <div class="flex justify-between"><span class="text-on-surface-variant">Assurance & assistance 24/7</span><span class="text-primary font-bold">Inclus</span></div>
 </div>
 <div class="flex items-center justify-between"><span class="font-label-md text-label-md font-bold text-on-surface">Total TTC</span><span class="font-headline-md font-extrabold text-on-surface" id="veh-total">${fmt(Number(v.daily_rate || 0) + 10000)} FCFA</span></div>
-<div class="flex items-center justify-between"><span class="font-body-sm text-body-sm text-on-surface-variant">Caution (pré-autorisation)</span><span class="font-label-md text-label-md font-bold text-on-surface">${fmt(v.deposit_amount || v.caution)} F</span></div>
+<div class="flex items-center justify-between"><span class="font-body-sm text-body-sm text-on-surface-variant">Frais intervilles</span><span class="font-label-md text-label-md font-bold text-on-surface">Calculés au devis</span></div>
 <a id="veh-book-link" href="/client/booking/recap?vehicle=${v.id}" class="w-full py-3 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold shadow-md transition-all text-center flex items-center justify-center">Réserver maintenant</a>
 <button id="veh-fav-btn" class="w-full py-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-bold transition-colors flex items-center justify-center gap-2" type="button"><span class="material-symbols-outlined text-[18px] text-primary">favorite</span><span id="veh-fav-txt">Ajouter aux favoris</span></button>
 <div class="flex items-center gap-2">
