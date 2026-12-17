@@ -49,7 +49,7 @@ export default function Fleet() {
           </h2>
           <p className="text-slate-500 max-w-2xl mx-auto">
             Les meilleures remises du moment sur des véhicules inspectés,
-            assurés et disponibles dès aujourd'hui dans votre ville.
+            assurés et disponibles dès aujourd'hui dans votre ville — avec chauffeur professionnel.
           </p>
         </Reveal>
 

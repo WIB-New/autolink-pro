@@ -41,9 +41,9 @@ export default function Steps() {
 
         {/* Barre d'info */}
         <Reveal delay={150} className="flex flex-col items-center justify-center text-center gap-5 w-full max-w-2xl mx-auto px-4">
-          <p className="text-slate-300 text-sm md:text-base font-medium">
+          {/* <p className="text-slate-300 text-sm md:text-base font-medium">
             Modification gratuite jusqu'à 15 minutes avant le départ.
-          </p>
+          </p> */}
           <button
             onClick={() => navigate('/Nos-vehicules')}
             className="btn-shine bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 px-8 rounded-xl transition-all duration-300 text-sm md:text-base shadow-lg shadow-teal-900/30 hover:shadow-teal-500/25 hover:-translate-y-0.5"

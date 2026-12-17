@@ -94,7 +94,7 @@ export default function InvoiceExample() {
                     <tr>
                       <td colSpan={3} className="pt-4">
                         <span className="flex items-center gap-2 text-xs text-slate-500">
-                          <ShieldCheck size={14} className="text-teal-600 shrink-0" /> Prix tout compris — aucun frais caché.
+                          <ShieldCheck size={14} className="text-teal-600 shrink-0" /> Aucune caution demandée — chauffeur professionnel inclus dans chaque location.
                         </span>
                       </td>
                     </tr>

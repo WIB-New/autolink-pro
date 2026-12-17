@@ -21,7 +21,7 @@ export default function PartnerCta() {
             <p className="text-slate-400 leading-relaxed mb-6 max-w-lg">
               Confiez votre véhicule à AutoLink Pro : nous l'inspectons, le photographions,
               trouvons les clients et sécurisons chaque paiement. Vous touchez vos revenus
-              après chaque course — sans lever le petit doigt.
+              après chaque course — sans aucune charge de gestion.
             </p>
             <ul className="space-y-2.5 mb-8">
               {['Revenus jusqu\'à 400 000 FCFA/mois', 'Véhicule assuré pendant toutes les locations', 'Paiement sous 24h après chaque course'].map(f => (
@@ -38,7 +38,7 @@ export default function PartnerCta() {
           </Reveal>
           <div className="relative hidden lg:flex flex-col gap-4">
             {[
-              { icon: Car,      t: 'Véhicule inspecté en 50 points', s: 'Gratuit et sans engagement' },
+              { icon: Car,      t: 'Véhicule inspecté et vérifié', s: 'Gratuit et sans engagement' },
               { icon: ThumbsUp, t: 'Clients vérifiés et notés',      s: 'Zéro mauvaise surprise' },
               { icon: Zap,      t: 'Mise en location en 48h',        s: 'Activation rapide du catalogue' },
             ].map((c, i) => (

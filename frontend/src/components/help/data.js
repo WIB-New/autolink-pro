@@ -24,18 +24,18 @@ export const HELP_FAQS = [
   { cat: 'resa',       q: 'Est-ce que le prix affiché varie entre Douala et Yaoundé ?', a: 'Les tarifs de base sont identiques dans les deux villes. Seuls les suppléments de zone (aéroport, interurbain) peuvent varier selon le trajet.' },
   { cat: 'paiement',   q: 'Le véhicule est-il loué avec chauffeur ?', a: 'Oui, tous nos véhicules sont loués avec chauffeur professionnel. Les frais sont détaillés avant le paiement. Votre chauffeur est joignable via l\'application.' },
   { cat: 'paiement',   q: 'Comment recharger mon portefeuille avec MTN/Orange Money ?', a: 'Depuis votre espace client : Portefeuille → Recharger → choisissez MTN MoMo ou Orange Money, validez sur votre téléphone. Le crédit est instantané.' },
-  { cat: 'paiement',   q: 'Le prix affiché est-il définitif ?', a: 'Oui : seul le montant de la location et des options choisies est débité, aucun frais supplémentaire au départ.' },
+  { cat: 'paiement',   q: 'Dois-je verser une caution pour louer un véhicule ?', a: 'Non. Toutes nos locations incluent un chauffeur professionnel : aucune caution ne vous est demandée. Vous ne payez que le prix affiché.' },
   { cat: 'docs',       q: 'Quels documents dois-je fournir pour débloquer mon compte ?', a: 'Une pièce d\'identité valide (carte nationale d\'identité ou passeport) est requise. Aucun permis de conduire client n\'est nécessaire : le véhicule est loué avec chauffeur.' },
   { cat: 'assistance', q: 'Que faire si mon véhicule tombe en panne pendant la location ?', a: 'Contactez l\'assistance 24/7 depuis l\'application ou au +237 656 789 000. Un véhicule de remplacement est dépêché sous 2 h en zone urbaine.' },
   { cat: 'assistance', q: 'Puis-je modifier ou annuler ma réservation gratuitement ?', a: 'Oui : modification gratuite jusqu\'à 15 min avant le départ, annulation remboursée à 100 % jusqu\'à 24 h avant, 80 % ensuite.' },
   { cat: 'resa',       q: 'Les véhicules sont-ils équipés pour les trajets interurbains ?', a: 'Les gammes Premium et Gold sont optimisées pour l\'interurbain (Douala ↔ Yaoundé, Kribi, Bafoussam). Le kilométrage inclus est adapté au trajet.' },
-  { cat: 'docs',       q: 'Comment mon paiement est-il sécurisé ?', a: 'Le paiement est traité par AutoLink Pro et conservé selon le statut de la prestation. L\'historique complet reste visible depuis votre portefeuille.' },
+  { cat: 'docs',       q: 'Comment mes paiements sont-ils sécurisés ?', a: 'Vos fonds sont conservés en toute sécurité par la plateforme et ne sont reversés au propriétaire qu\'après la bonne fin de votre location.' },
 ];
 
 /* ── Cartes latérales (méthodes d'aide) ──────────────── */
 export const HELP_HIGHLIGHTS = [
-  { icon: ShieldCheck,  title: 'Paiement sécurisé', desc: 'Comprendre le portefeuille, les moyens de paiement et le suivi des remboursements.', tag: 'Sécurité' },
-  { icon: CalendarCheck, title: 'Réservation en 15 minutes',   desc: 'Du choix du véhicule à la confirmation : le parcours complet expliqué pas à pas.', tag: 'Guide' },
+  { icon: ShieldCheck,  title: 'Paiement sécurisé',            desc: 'Comprendre la protection de vos fonds, l\'état des lieux photo et la transparence des prix.', tag: 'Sécurité' },
+  { icon: CalendarCheck, title: 'Réservation en 2 minutes',    desc: 'Du choix du véhicule à la confirmation : le parcours complet expliqué pas à pas.', tag: 'Guide' },
   { icon: FileText,     title: 'Service Client & Litiges',     desc: 'Déposer une réclamation, suivre un dossier, demander une médiation AutoLink Pro.', tag: 'Support' },
 ];
 
@@ -59,6 +59,6 @@ export const HELP_CONTACTS = [
 ];
 
 /* ── Catégories rapides sous la recherche ────────────── */
-export const QUICK_CHIPS = ['Paiement & Mobile Money', 'Paiement sécurisé', 'Modifier une réservation', 'Documents requis', 'Chauffeur certifié', 'Assistance'];
+export const QUICK_CHIPS = ['Paiement flexible', 'Prix transparents', 'Modifier une réservation', 'Documents requis', 'Chauffeur certifié', 'Assistance'];
 
 

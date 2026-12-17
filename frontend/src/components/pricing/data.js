@@ -41,7 +41,7 @@ export const GAMMES = [
 
 /* ── Options et suppléments ──────────────────────────── */
 export const OPTIONS = [
-  { icon: UserCheck, name: 'Chauffeur certifié',        price: '+10 000 FCFA/j',  desc: 'Un chauffeur professionnel AutoLink Pro conduit pour vous — détente totale.' },
+  { icon: UserCheck, name: 'Chauffeur certifié',        price: 'Inclus',          desc: 'Toutes nos locations incluent un chauffeur professionnel AutoLink Pro — détente totale.' },
   { icon: Plane,     name: 'Prise en charge aéroport',  price: '+5 000 FCFA',     desc: 'Accueil à l\'aéroport de Douala ou Nsimalen avec pancarte à votre nom.' },
   { icon: Home,      name: 'Livraison à domicile',      price: '+2 000 FCFA',     desc: 'Le véhicule arrive chez vous ou à votre bureau dans Douala et Yaoundé.' },
   { icon: Baby,      name: 'Siège bébé / enfant',       price: '+2 000 FCFA',     desc: 'Siège homologué installé avant la remise des clés, sur simple demande.' },
@@ -55,11 +55,11 @@ export const INVOICE = {
   lines: [
     { label: 'Prix location SUV (3 × 55 000)',           amount: '165 000 FCFA', included: true },
     { label: 'Remise multi-jours (−20 %)',               amount: '−33 000 FCFA', included: true },
-    { label: 'Chauffeur certifié (3 jours)',             amount: '+30 000 FCFA' },
+    { label: 'Chauffeur certifié (3 jours) — inclus',    amount: '0 FCFA', included: true },
     { label: 'Prise en charge aéroport (aller)',         amount: '+5 000 FCFA' },
     { label: 'Assurance tous risques — incluse',         amount: '0 FCFA' },
   ],
-  total: '73 500 FCFA', totalNote: 'Tout inclus pour 3 jours — soit 24 500 FCFA/jour',
+  total: '137 000 FCFA', totalNote: 'Tout inclus pour 3 jours — soit ≈ 45 700 FCFA/jour',
 };
 
 /* ── FAQ tarifs ──────────────────────────────────────── */
@@ -69,8 +69,8 @@ export const FAQS_TARIFS = [
     a: 'Le carburant urbain est inclus dans les formules 3H et 8H. Pour les locations de 24 h et plus, le véhicule est remis avec le plein et doit être restitué de la même façon.',
   },
   {
-    q: 'Le prix affiché est-il le prix final ?',
-    a: 'Oui : seul le montant affiché avant paiement est débité, aucun supplément au départ.',
+    q: 'Dois-je verser une caution pour louer ?',
+    a: 'Non. Toutes nos locations incluent un chauffeur professionnel AutoLink Pro : aucune caution ne vous est demandée. Vous ne payez que le prix affiché, sans frais cachés.',
   },
   {
     q: 'Y a-t-il des frais cachés ou des frais de dossier ?',

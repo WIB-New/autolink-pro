@@ -94,7 +94,7 @@ export default function HelpMessage() {
                   <div>
                     <label className="label">Sujet de la demande <span className="text-red-500">*</span></label>
                     <select className="input-field" value={form.subject} onChange={e => set('subject', e.target.value)}>
-                      {['Réservation', 'Paiement', 'Documents', 'Incident / Réclamation', 'Partenariat', 'Autre'].map(s => (
+                      {['Réservation', 'Paiement & Facturation', 'Documents', 'Incident / Réclamation', 'Partenariat', 'Autre'].map(s => (
                         <option key={s}>{s}</option>
                       ))}
                     </select>
