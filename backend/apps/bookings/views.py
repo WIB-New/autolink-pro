@@ -671,6 +671,11 @@ class BookingViewSet(viewsets.ModelViewSet):
         phone = request.data.get('phone')
         if not phone:
             raise ValidationError({'phone': 'Le numéro de téléphone est requis.'})
+        # Le numéro saisi pour le paiement devient le contact du client
+        # si son profil n'en a pas encore (visible par le propriétaire).
+        if not booking.client.phone:
+            booking.client.phone = phone
+            booking.client.save(update_fields=['phone'])
         ref = f'BK-{booking.pk}-{uuid.uuid4().hex[:8]}'
         payment = Payment.objects.create(
             booking=booking, payer=booking.client, method=method, status='pending',

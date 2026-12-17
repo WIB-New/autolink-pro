@@ -137,13 +137,20 @@ export default function RequestDetail({ b, onComplete, onStart, busy, onRefresh 
           <span className="text-[10px] font-black text-slate-400 tracking-widest">BK-{String(b.id).padStart(4, '0')}</span>
           <span className={`text-[9px] font-black px-2 py-0.5 rounded-md ${st.cls}`}>{st.label}</span>
         </div>
-        <h3 className="font-black text-slate-900 text-lg">{b.client_name || 'Client'}</h3>
+        <div className="flex items-center gap-3">
+          {b.client_avatar
+            ? <img src={b.client_avatar} alt={b.client_name || 'Client'} className="w-11 h-11 rounded-full object-cover" />
+            : null}
+          <h3 className="font-black text-slate-900 text-lg">{b.client_name || 'Client'}</h3>
+        </div>
       </div>
 
       {/* Contact & logistique */}
       <div className="space-y-2.5">
         <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Contact &amp; remise du véhicule</span>
-        {b.client_phone && <Row icon={Phone}><a href={`tel:${b.client_phone}`} className="font-bold hover:text-teal-600">{b.client_phone}</a></Row>}
+        <Row icon={Phone}>{b.client_phone
+          ? <a href={`tel:${b.client_phone}`} className="font-bold hover:text-teal-600">{b.client_phone}</a>
+          : <span className="text-slate-400">Téléphone non renseigné</span>}</Row>
         {b.client_email && <Row icon={Mail}>{b.client_email}</Row>}
         <Row icon={MapPin}>
           <strong>Départ :</strong> {b.pickup_address || 'non précisé'}<br />

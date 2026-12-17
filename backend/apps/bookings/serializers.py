@@ -11,6 +11,7 @@ class BookingSerializer(serializers.ModelSerializer):
     client_name = serializers.SerializerMethodField()
     client_email = serializers.CharField(source='client.email', read_only=True)
     client_phone = serializers.CharField(source='client.phone', read_only=True)
+    client_avatar = serializers.SerializerMethodField()
     vehicle_name = serializers.SerializerMethodField()
     vehicle_plate = serializers.CharField(source='vehicle.plate', read_only=True)
     vehicle_tier = serializers.CharField(source='vehicle.tier', read_only=True)
@@ -53,6 +54,11 @@ class BookingSerializer(serializers.ModelSerializer):
         return 100 - float(PlatformSettings.current().cancel_deposit_keep_percent or 0)
 
     def get_client_name(self, obj): return obj.client.get_full_name()
+    def get_client_avatar(self, obj):
+        if not obj.client or not obj.client.avatar:
+            return None
+        request = self.context.get('request')
+        return request.build_absolute_uri(obj.client.avatar.url) if request else obj.client.avatar.url
     def get_vehicle_name(self, obj): return str(obj.vehicle)
     def get_driver_name(self, obj):
         if obj.driver:

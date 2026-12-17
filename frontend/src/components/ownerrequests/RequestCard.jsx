@@ -32,15 +32,15 @@ export default function RequestCard({ b, selected, onSelect }) {
       {/* Client */}
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 bg-slate-800 rounded-full flex items-center justify-center text-white text-sm font-black shrink-0">{initials(b.client_name)}</div>
+          {b.client_avatar
+            ? <img src={b.client_avatar} alt={b.client_name || 'Client'} className="w-11 h-11 rounded-full object-cover shrink-0" />
+            : <div className="w-11 h-11 bg-slate-800 rounded-full flex items-center justify-center text-white text-sm font-black shrink-0">{initials(b.client_name)}</div>}
           <div className="min-w-0">
             <h4 className="font-black text-slate-900 text-sm truncate">{b.client_name || 'Client'}</h4>
-            {b.client_phone && (
-              <a href={`tel:${b.client_phone}`} onClick={e => e.stopPropagation()}
-                className="flex items-center gap-1 text-[11px] text-slate-500 hover:text-teal-600 mt-0.5">
-                <Phone size={10} /> {b.client_phone}
-              </a>
-            )}
+            <a href={`tel:${b.client_phone}`} onClick={e => e.stopPropagation()}
+              className={`flex items-center gap-1 text-[11px] mt-0.5 ${b.client_phone ? 'text-slate-500 hover:text-teal-600' : 'text-slate-300 cursor-default'}`}>
+              <Phone size={10} /> {b.client_phone || 'Téléphone non renseigné'}
+            </a>
           </div>
         </div>
         <span className={`text-[10px] font-black px-2.5 py-1 rounded-lg shrink-0 ${st.cls}`}>{st.label}</span>
