@@ -84,7 +84,7 @@ export default function AuditLog({ bookings = [], vehicles = [] }) {
   const events = useMemo(() => {
     const evts = [];
     bookings.slice(0, 6).forEach(b => {
-      const held = b.deposit_amount > 0 || b.escrow_status === 'held';
+      const held = Number(b.deposit_amount || 0) > 0;
       evts.push({
         at: b.created_at,
         icon: held ? Wallet : ShieldCheck,

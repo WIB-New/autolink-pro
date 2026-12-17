@@ -62,7 +62,7 @@ export default function AdminDisputes() {
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  const frozen = disputes.reduce((s, b) => s + Number(b.deposit_amount || 0), 0);
+  const frozen = disputes.reduce((s, b) => s + Number(b.subtotal || 0), 0);
   const resolvedThisMonth = resolvedList.filter(b => {
     const d = b.dispute_resolved_at && new Date(b.dispute_resolved_at);
     const now = new Date();
@@ -100,10 +100,10 @@ export default function AdminDisputes() {
   const exportCsv = () => {
     const rows = [...disputes, ...resolvedList];
     const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const csv = ['Dossier;Véhicule;Client;Motif client;Réponse propriétaire;Caution;Ouvert le;Décision;Résolu le']
+    const csv = ['Dossier;Véhicule;Client;Motif client;Réponse propriétaire;Montant;Ouvert le;Décision;Résolu le']
       .concat(rows.map(d => [
         `LIT-${String(d.id).padStart(4, '0')}`, d.vehicle_name, d.client_name,
-        d.dispute_reason, d.dispute_owner_response, d.deposit_amount,
+        d.dispute_reason, d.dispute_owner_response, d.subtotal,
         shortDate(d.dispute_opened_at), decisionOf(d)?.label || '—',
         shortDate(d.dispute_resolved_at),
       ].map(esc).join(';')))
@@ -114,10 +114,17 @@ export default function AdminDisputes() {
     link.click(); URL.revokeObjectURL(link.href);
   };
 
+  const hasDeposit = Number(b?.deposit_amount || 0) > 0;
   const OPTIONS = b ? [
-    { id: 'release', letter: 'A', title: 'Tout au propriétaire', desc: `Retenir la caution ${fmt(b.deposit_amount)} FCFA au profit du bailleur — la part location lui est aussi versée.` },
-    { id: 'refund_deposit', letter: 'B', title: 'Caution seule au client', desc: `Restituer la caution ${fmt(b.deposit_amount)} FCFA au client — la location reste due et sa part est versée au propriétaire.` },
-    { id: 'refund', letter: 'C', title: 'Tout rembourser au client', desc: `Rembourser la location ${fmt(b.subtotal)} FCFA ET la caution ${fmt(b.deposit_amount)} FCFA — le propriétaire ne perçoit rien.` },
+    { id: 'release', letter: 'A', title: 'Tout au propriétaire',
+      desc: hasDeposit
+        ? `Retenir la caution historique ${fmt(b.deposit_amount)} FCFA au profit du bailleur — la part location lui est aussi versée.`
+        : `Verser sa part de location au propriétaire — le client n'est pas remboursé.` },
+    ...(hasDeposit ? [{ id: 'refund_deposit', letter: 'B', title: 'Caution seule au client', desc: `Restituer la caution ${fmt(b.deposit_amount)} FCFA au client — la location reste due et sa part est versée au propriétaire.` }] : []),
+    { id: 'refund', letter: hasDeposit ? 'C' : 'B', title: 'Tout rembourser au client',
+      desc: hasDeposit
+        ? `Rembourser la location ${fmt(b.subtotal)} FCFA ET la caution ${fmt(b.deposit_amount)} FCFA — le propriétaire ne perçoit rien.`
+        : `Rembourser la location ${fmt(b.subtotal)} FCFA — le propriétaire ne perçoit rien.` },
   ] : [];
 
   /* Journal d'audit : événements réels dérivés des horodatages persistés. */
@@ -126,7 +133,9 @@ export default function AdminDisputes() {
     const ev = [];
     ev.push({ t: `Litige ouvert par le client — ${b.client_name || ''}`, d: longDate(b.dispute_opened_at) + (b.dispute_reason ? ` · « ${b.dispute_reason.slice(0, 80)}${b.dispute_reason.length > 80 ? '…' : ''} »` : ''), ok: true });
     if (b.escrow_status === 'disputed' || b.deposit_amount > 0)
-      ev.push({ t: 'Gel du séquestre', d: `Caution ${fmt(b.deposit_amount)} FCFA verrouillée — aucune partie ne peut retirer les fonds`, ok: true });
+      ev.push({ t: 'Gel du séquestre', d: Number(b.deposit_amount || 0) > 0
+        ? `Caution ${fmt(b.deposit_amount)} FCFA verrouillée — aucune partie ne peut retirer les fonds`
+        : `Location ${fmt(b.subtotal)} FCFA gelée en séquestre — aucune partie ne peut retirer les fonds`, ok: true });
     if (entry) ev.push({ t: 'Inspection d\'entrée enregistrée', d: `${entry.controller_name || 'Contrôleur'} · score ${entry.condition_score ?? '—'}/100`, ok: true });
     if (exit) ev.push({ t: 'Inspection de sortie enregistrée', d: `${exit.controller_name || 'Contrôleur'} · score ${exit.condition_score ?? '—'}/100`, ok: true });
     if (b.dispute_owner_response) ev.push({ t: 'Réponse du propriétaire reçue', d: longDate(b.dispute_owner_responded_at), ok: true });

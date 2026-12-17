@@ -190,8 +190,8 @@ class BookingFlowTests(APITestCase):
     def test_quote_excludes_deposit_and_reports_same_city_intercity_zero(self):
         quote = self.client.post('/api/bookings/quote/', self.payload, format='json')
         self.assertEqual(quote.status_code, 200, quote.data)
-        self.assertEqual(Decimal(quote.data['deposit_amount']), Decimal('0'))
-        self.assertFalse(quote.data['deposit_required'])
+        self.assertNotIn('deposit_amount', quote.data)
+        self.assertNotIn('deposit_required', quote.data)
         self.assertEqual(Decimal(quote.data['intercity_fee']), Decimal('0'))
         self.assertEqual(Decimal(quote.data['required_balance']), Decimal(quote.data['subtotal']))
 

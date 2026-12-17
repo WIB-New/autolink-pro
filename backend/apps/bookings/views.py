@@ -502,7 +502,7 @@ class BookingViewSet(viewsets.ModelViewSet):
             'intercity_margin_amount': str(booking.intercity_margin_amount),
             'intercity_fee': str(booking.intercity_fee),
             'intercity_details': booking.intercity_details,
-            'subtotal': str(booking.subtotal), 'deposit_amount': '0', 'deposit_required': False,
+            'subtotal': str(booking.subtotal),
             'required_balance': str(required), 'balance': str(balance),
             'remaining_balance': str(balance - required),
             'shortfall': str(max(Decimal('0'), required - balance)),
@@ -942,16 +942,18 @@ class BookingViewSet(viewsets.ModelViewSet):
             lbl = ParagraphStyle('arl', parent=base, textColor=mute)
             return [Paragraph(label, lbl), Paragraph(value, s)]
 
-        amounts = Table([
+        amount_rows = [
             amount_row(tr['rate'], str(booking.daily_rate) + ' FCFA'),
             amount_row(tr['discount'], str(booking.discount_percent) + ' %'),
-            amount_row(tr['intercity'], str(booking.intercity_fee) + ' FCFA'),
-            amount_row(tr['subtotal'], str(booking.subtotal) + ' FCFA', strong=True),
-        ], colWidths=[120 * mm, 55 * mm])
+        ]
+        if booking.intercity_fee:
+            amount_rows.append(amount_row(tr['intercity'], str(booking.intercity_fee) + ' FCFA'))
+        amount_rows.append(amount_row(tr['subtotal'], str(booking.subtotal) + ' FCFA', strong=True))
+        amounts = Table(amount_rows, colWidths=[120 * mm, 55 * mm])
         amounts.setStyle(TableStyle([
             ('BACKGROUND', (0, 0), (-1, -1), light),
             ('BOX', (0, 0), (-1, -1), 0.8, teal),
-            ('LINEABOVE', (0, 2), (-1, 2), 0.6, teal),
+            ('LINEABOVE', (0, -1), (-1, -1), 0.6, teal),
             ('ALIGN', (1, 0), (1, -1), 'RIGHT'),
             ('TOPPADDING', (0, 0), (-1, -1), 7), ('BOTTOMPADDING', (0, 0), (-1, -1), 7),
             ('LEFTPADDING', (0, 0), (-1, -1), 10), ('RIGHTPADDING', (0, 0), (-1, -1), 10),
@@ -1031,15 +1033,17 @@ class BookingViewSet(viewsets.ModelViewSet):
         ]))
 
         veh = booking.vehicle
-        details = Table([
+        details_rows = [
             kv('Véhicule', f'{veh.brand} {veh.model} ({veh.year or ""}) — Immat. {veh.plate}'),
             kv('Période', f'{booking.start_date} → {booking.end_date} ({booking.days} jour(s))'),
             kv('Prise en charge', escape(booking.pickup_address or 'À convenir')),
             kv('Restitution', escape(booking.dropoff_address or 'À convenir')),
             kv('Chauffeur', escape(booking.driver.get_full_name() if booking.driver_id else 'Sans chauffeur')),
-            kv('Frais intervilles', f'{booking.intercity_fee:,.0f} FCFA'.replace(',', ' ')),
-            kv('Total location', f'{booking.subtotal or booking.total_price:,.0f} FCFA'.replace(',', ' ')),
-        ], colWidths=[45 * mm, 130 * mm])
+        ]
+        if booking.intercity_fee:
+            details_rows.append(kv('Frais intervilles', f'{booking.intercity_fee:,.0f} FCFA'.replace(',', ' ')))
+        details_rows.append(kv('Total location', f'{booking.subtotal or booking.total_price:,.0f} FCFA'.replace(',', ' ')))
+        details = Table(details_rows, colWidths=[45 * mm, 130 * mm])
         details.setStyle(TableStyle([
             ('GRID', (0, 0), (-1, -1), 0.25, colors.HexColor('#cbd5e1')),
             ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#f1f5f9')),
@@ -1049,7 +1053,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
         clauses = [
             'Le locataire déclare détenir les pièces requises (CNI, permis valide le cas échéant) conformément à la réglementation CEMAC.',
-            'Aucune caution n’est demandée au locataire ; les frais intervilles affichés sont calculés selon la ville de restitution.',
+            'Le montant affiché avant paiement est le seul débité ; les frais intervilles affichés sont calculés selon la ville de restitution.',
             'Toute annulation ou modification produit un réajustement enregistré dans le dossier de réservation.',
             'Le kilométrage forfaitaire de 250 km/jour s\'applique — 150 FCFA/km supplémentaire.',
             'Assurance Tous Risques Activa Assurances incluse dans le tarif (collision, vol, assistance 24/7).',
@@ -1216,7 +1220,8 @@ class BookingViewSet(viewsets.ModelViewSet):
             refund_dep = (deposit * (100 - keep_pct) / 100).quantize(Decimal('0.01'))
             kept = deposit - refund_dep
             detail = (f'{refund_res:.0f} FCFA de location (100 %) et {refund_dep:.0f} FCFA '
-                      f'de caution ({100 - keep_pct:.0f} %) ont été recrédités.')
+                      f'de caution ({100 - keep_pct:.0f} %) ont été recrédités.' if deposit
+                      else f'{refund_res:.0f} FCFA de location (100 %) ont été recrédités.')
             if kept > 0:
                 admin = User.objects.filter(role='ADMIN', is_active=True).order_by('id').first()
                 if admin:
@@ -1232,7 +1237,9 @@ class BookingViewSet(viewsets.ModelViewSet):
             refund_res = (daily_part * remaining).quantize(Decimal('0.01'))
             refund_dep = deposit
             detail = (f'la caution de {refund_dep:.0f} FCFA (100 %) et {refund_res:.0f} FCFA '
-                      f'pour les {remaining} jour(s) restants ont été recrédités.')
+                      f'pour les {remaining} jour(s) restants ont été recrédités.' if deposit
+                      else f'{refund_res:.0f} FCFA pour les {remaining} jour(s) restants '
+                      f'ont été recrédités.')
         total = refund_res + refund_dep
         with db_transaction.atomic():
             client.balance = (client.balance or 0) + total
@@ -1251,7 +1258,7 @@ class BookingViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=['post'])
     def dispute(self, request, pk=None):
-        """Le client signale une panne / un problème → caution gelée, litige ouvert."""
+        """Le client signale une panne / un problème → séquestre gelé, litige ouvert."""
         booking = self.get_object()
         if booking.client_id != request.user.id:
             raise PermissionDenied('Cette réservation ne vous appartient pas.')
@@ -1271,13 +1278,15 @@ class BookingViewSet(viewsets.ModelViewSet):
             pass
         # Notifier les admins pour arbitrage
         from apps.users.models import User
+        frozen_what = (f'La caution de {booking.deposit_amount} FCFA' if booking.deposit_amount
+                       else 'Le paiement de la location')
         for admin in User.objects.filter(role='ADMIN', is_active=True):
             _notify(admin, 'Litige à arbitrer',
                     f'{booking.client.get_full_name()} signale un problème sur {booking} : '
-                    f'{reason or "non précisé"}. La caution est gelée.')
+                    f'{reason or "non précisé"}. {frozen_what} est gelé en séquestre.')
         _notify(booking.vehicle.owner, 'Litige ouvert',
                 f'Un litige a été ouvert sur la location de votre véhicule {booking.vehicle}. '
-                f'La caution reste bloquée en attendant l\'arbitrage AutoLink.')
+                f'{frozen_what} reste gelé en attendant l\'arbitrage AutoLink.')
         return Response(BookingSerializer(booking).data)
 
     @action(detail=True, methods=['post'], url_path='dispute-response')
@@ -1341,7 +1350,9 @@ class BookingViewSet(viewsets.ModelViewSet):
                     f'Vous avez été remboursé sur votre solde.')
             _notify(booking.vehicle.owner, 'Litige résolu',
                     f'Le litige sur votre véhicule {booking.vehicle} a été tranché '
-                    f'en faveur du client. La caution a été remboursée.')
+                    f'en faveur du client. '
+                    + ('La caution a été remboursée.' if booking.deposit_amount
+                       else 'La location a été remboursée.'))
         elif decision == 'refund_deposit':
             # Client gagnant sur la caution uniquement : elle lui est restituée
             # mais la prestation reste due — la part location part au propriétaire.
@@ -1387,10 +1398,13 @@ class BookingViewSet(viewsets.ModelViewSet):
             booking.status = Booking.Status.COMPLETED
             _notify(booking.vehicle.owner, 'Litige résolu',
                     f'Le litige sur votre véhicule {booking.vehicle} a été tranché '
-                    f'en votre faveur. Votre part et la caution client ont été versées.')
+                    f'en votre faveur. '
+                    + ('Votre part et la caution client ont été versées.' if booking.deposit_amount
+                       else 'Votre part de location vous a été versée.'))
             _notify(booking.client, 'Litige résolu',
                     f'Votre litige sur {booking} a été tranché en faveur du propriétaire. '
-                    f'La caution a été conservée à titre de dédommagement.')
+                    + ('La caution a été conservée à titre de dédommagement.' if booking.deposit_amount
+                       else 'La location a été conservée à titre de dédommagement.'))
         else:
             raise ValidationError({'decision': 'Valeur attendue : "release", "refund_deposit" ou "refund".'})
         booking.dispute_decision = decision
