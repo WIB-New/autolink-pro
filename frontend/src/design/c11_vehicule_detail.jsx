@@ -27,10 +27,14 @@ const reviewCard = (r) => {
 const simCard = (s) => `<a class="bg-surface-container-lowest rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow" href="/client/vehicule/${s.id}">
 <div class="h-36 bg-surface-container"><img class="w-full h-full object-cover" src="${esc(s.photos?.[0]?.image || s.image_url || '')}" alt="${esc(`${s.brand} ${s.model}`)}"/></div>
 <div class="p-4"><div class="font-label-md font-bold text-on-surface">${esc(`${s.brand} ${s.model} ${s.year}`)}</div>
-<div class="flex items-center justify-between mt-1"><span class="font-body-sm text-body-sm text-on-surface-variant">${esc(s.city || '')} · ★${s.rating || '—'}</span><span class="font-label-md font-bold text-primary">${fmt(s.daily_rate)} F/j</span></div></div></a>`;
+<div class="flex items-center justify-between mt-1"><span class="font-body-sm text-body-sm text-on-surface-variant">${esc(s.city || '')} · ★${s.rating || '—'}</span><span class="font-label-md font-bold text-primary">${fmt((s.promo_active && s.promo_price) ? s.promo_price : s.daily_rate)} F/j</span></div></div></a>`;
 
 function buildHtml(v, rev, sim) {
   const name = `${v.brand || ''} ${v.model || ''} ${v.year || ''}`.trim();
+  const promo = !!(v.promo_active && v.promo_price);
+  const rate = Number(promo ? v.promo_price : (v.daily_rate || 0));
+  const oldRate = promo ? Number(v.daily_rate || v.computed_rate || 0) : 0;
+  const promoPct = v.promo_percent || 0;
   const photos = (v.photos || []).map((p) => p.image).filter(Boolean);
   if (!photos.length && v.image_url) photos.push(v.image_url);
   const main = photos[0] || '';
@@ -63,6 +67,7 @@ function buildHtml(v, rev, sim) {
 <h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">${esc(name)}</h1>
 <span class="px-2.5 py-1 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant">${esc(v.category || 'Véhicule')}</span>
 <span class="px-2.5 py-1 rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-bold flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span>Disponible</span>
+${promo ? `<span class="px-2.5 py-1 rounded-full bg-rose-600 text-white font-label-sm text-label-sm font-bold">Promotion -${promoPct} %</span>` : ''}
 <span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">location_on</span>${esc(v.city || '')}</span>
 <span class="font-body-sm text-body-sm text-primary font-bold flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">star</span>${v.rating || '—'} (${v.rating_count || 0} avis)</span>
 </div>
@@ -108,7 +113,7 @@ ${sims.length ? `<div class="flex flex-col gap-4">
 <div class="sticky top-4 bg-surface-container-lowest rounded-2xl p-6 shadow-sm flex flex-col gap-5">
 <div class="flex items-center justify-between">
 <span class="font-body-sm text-body-sm text-on-surface-variant">${esc(v.plate || '')} · ${esc(v.city || '')}</span>
-<div class="text-right"><span class="font-headline-lg font-extrabold text-on-surface">${fmt(v.daily_rate)}</span><span class="font-label-sm text-label-sm text-on-surface-variant"> FCFA / jour</span></div>
+<div class="text-right">${promo ? `<div class="flex items-center justify-end gap-1.5"><span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-600 font-label-sm text-label-sm font-bold">-${promoPct} %</span><span class="font-label-sm text-label-sm text-on-surface-variant line-through">${fmt(oldRate)}</span></div>` : ''}<span class="font-headline-lg font-extrabold text-on-surface">${fmt(rate)}</span><span class="font-label-sm text-label-sm text-on-surface-variant"> FCFA / jour</span></div>
 </div>
 <div class="flex flex-col gap-3">
 <div class="grid grid-cols-2 gap-2">
@@ -120,11 +125,11 @@ ${sims.length ? `<div class="flex flex-col gap-4">
 <label class="flex flex-col gap-1"><span class="font-label-sm text-label-sm text-on-surface-variant">Conduite</span><select id="veh-driver-opt" class="px-3 py-2.5 rounded-lg bg-surface-container-low font-body-md text-body-md text-on-surface outline-none cursor-pointer"><option value="driver">Avec chauffeur professionnel</option></select></label>
 </div>
 <div class="flex flex-col gap-2 py-3 border-y border-outline-variant/30 font-body-sm text-body-sm">
-<div class="flex justify-between"><span class="text-on-surface-variant" id="veh-rate-line">24 heures — ${fmt(v.daily_rate)} F × 1 j</span><span class="text-on-surface" id="veh-rate-amt">${fmt(v.daily_rate)} F</span></div>
+<div class="flex justify-between"><span class="text-on-surface-variant" id="veh-rate-line">24 heures — ${fmt(rate)} F × 1 j</span><span class="text-on-surface" id="veh-rate-amt">${fmt(rate)} F</span></div>
 <div class="flex justify-between" id="veh-driver-line"><span class="text-on-surface-variant">Chauffeur du propriétaire</span><span class="text-on-surface" id="veh-driver-amt">+10 000 F</span></div>
 <div class="flex justify-between"><span class="text-on-surface-variant">Assurance & assistance 24/7</span><span class="text-primary font-bold">Inclus</span></div>
 </div>
-<div class="flex items-center justify-between"><span class="font-label-md text-label-md font-bold text-on-surface">Total TTC</span><span class="font-headline-md font-extrabold text-on-surface" id="veh-total">${fmt(Number(v.daily_rate || 0) + 10000)} FCFA</span></div>
+<div class="flex items-center justify-between"><span class="font-label-md text-label-md font-bold text-on-surface">Total TTC</span><span class="font-headline-md font-extrabold text-on-surface" id="veh-total">${fmt(rate + 10000)} FCFA</span></div>
 <div class="flex items-center justify-between"><span class="font-body-sm text-body-sm text-on-surface-variant">Frais intervilles</span><span class="font-label-md text-label-md font-bold text-on-surface">Calculés au devis</span></div>
 <a id="veh-book-link" href="/client/booking/recap?vehicle=${v.id}" class="w-full py-3 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-label-lg text-label-lg font-bold shadow-md transition-all text-center flex items-center justify-center">Réserver maintenant</a>
 <button id="veh-fav-btn" class="w-full py-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md font-bold transition-colors flex items-center justify-center gap-2" type="button"><span class="material-symbols-outlined text-[18px] text-primary">favorite</span><span id="veh-fav-txt">Ajouter aux favoris</span></button>
@@ -227,10 +232,11 @@ export default function C11VehiculeDetail() {
         days = Math.max(1, Math.ceil(hours / 24));
       }
       const driver = document.getElementById('veh-driver-opt')?.value === 'driver';
-      const rate = Number(v.daily_rate || 0) * days;
+      const dayRate = Number((v.promo_active && v.promo_price) ? v.promo_price : (v.daily_rate || 0));
+      const rate = dayRate * days;
       const line = document.getElementById('veh-rate-line'); const amt = document.getElementById('veh-rate-amt');
       const dline = document.getElementById('veh-driver-line'); const tot = document.getElementById('veh-total');
-      if (line) line.textContent = `${Math.round(hours)} heures — ${fmt(v.daily_rate)} F × ${days} j`;
+      if (line) line.textContent = `${Math.round(hours)} heures — ${fmt(dayRate)} F × ${days} j`;
       if (amt) amt.textContent = `${fmt(rate)} F`;
       if (dline) dline.style.display = driver ? '' : 'none';
       const damt = document.getElementById('veh-driver-amt');
