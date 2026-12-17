@@ -70,7 +70,7 @@ import ClientDashboard from './pages/client/ClientDashboard';
 import MyBookings from './pages/client/MyBookings';
 import Wallet from './pages/client/Wallet';
 import Favorites from './pages/client/Favorites';
-import VehicleDetailClient from './pages/client/VehicleDetailClient';
+// VehicleDetailClient (ancienne fiche mock) n'est plus routée — voir Alias ci-dessous.
 import D8 from './design/c8_notifications';
 import DP from './design/driver_profile';
 import Parametres from './design/Parametres';
@@ -124,7 +124,7 @@ const Alias = ({ to }) => {
 };
 const LEGACY_ROUTES = [
   ['/catalog', '/Nos-vehicules'], ['/catalogue', '/Nos-vehicules'], ['/vehicules', '/Nos-vehicules'],
-  ['/vehicle/:id', '/vehicule/:id'], ['/client/vehicle/:id', '/client/vehicule/:id'],
+  ['/vehicle/:id', '/vehicule/:id'], ['/vehicles/:id', '/vehicule/:id'], ['/client/vehicle/:id', '/client/vehicule/:id'],
   ['/how-it-works', '/comment-ca-marche'], ['/pricing', '/tarifs'], ['/become-owner', '/devenir-proprietaire'],
   ['/contact', '/aide'], ['/cgu', '/terms'], ['/confidentialite', '/privacy'],
   ['/admin/bookings', '/admin/reservations'], ['/admin/bookings/:id', '/admin/reservations/:id'],
@@ -171,8 +171,8 @@ function AppRoutes() {
       <Route path="/client/favorites" element={<Guard roles={['CLIENT']}><D6 /></Guard>} />
       <Route path="/client/help" element={<Guard roles={['CLIENT']}><D10 /></Guard>} />
       <Route path="/client/wallet" element={<Guard roles={['CLIENT']}><D5 /></Guard>} />
-      <Route path="/client/vehicle/:id" element={<Guard roles={['CLIENT']}><VehicleDetailClient /></Guard>} />
-      <Route path="/vehicles/:id" element={<Guard roles={['CLIENT']}><VehicleDetailClient /></Guard>} />
+      <Route path="/client/vehicle/:id" element={<Alias to="/client/vehicule/:id" />} />
+      <Route path="/vehicles/:id" element={<Alias to="/vehicule/:id" />} />
 
       <Route path="/owner/dashboard" element={<Guard roles={['OWNER']}><OwnerDashboard /></Guard>} />
       <Route path="/owner/vehicles" element={<Guard roles={['OWNER']}><MyVehicles /></Guard>} />
