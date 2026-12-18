@@ -32,6 +32,7 @@ from apps.vehicles.models import Vehicle
 
 
 def mk_user(username, role, **kw):
+    """Compte de test — connexion UI : <username>@e2e.local / e2e-pass-123."""
     user = User.objects.filter(username=username).first()
     if not user:
         user = User.objects.create_user(
@@ -80,7 +81,12 @@ class Command(BaseCommand):
         client.balance = client.balance or 0
         owner.save(); client.save()
         self.stdout.write(self.style.MIGRATE_HEADING(
-            '\n=== Acteurs : e2e_owner / e2e_client / e2e_admin / e2e_controller / e2e_driver ==='))
+            '\n=== Acteurs (login UI : email / e2e-pass-123) ===\n'
+            '  proprio  : e2e_owner@e2e.local\n'
+            '  client   : e2e_client@e2e.local\n'
+            '  admin    : e2e_admin@e2e.local\n'
+            '  controleur: e2e_controller@e2e.local\n'
+            '  chauffeur : e2e_driver@e2e.local'))
 
         api_owner, api_client = self.api(owner), self.api(client)
         api_admin, api_ctrl, api_driver = self.api(admin), self.api(controller), self.api(driver)
