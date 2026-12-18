@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { CheckCircle, Eye, Send, Edit2, RefreshCw } from 'lucide-react';
-import DashboardLayout from '../../components/DashboardLayout';
+import AdminLayout from '../../components/admindash/AdminLayout';
 import ListToolbar from '../../components/ListToolbar';
 import { useConfirm } from '../../contexts/ConfirmContext';
 import { newsletterAPI } from '../../services/api';
@@ -137,7 +137,7 @@ export default function Newsletter() {
   };
 
   return (
-    <DashboardLayout title={uiText("pages.admin.Newsletter", "Newsletter")}>
+    <AdminLayout title={uiText("pages.admin.Newsletter", "Newsletter")} subtitle={uiText("pages.admin.Newsletter", "Composer et suivre les campagnes e-mail")}>
       <div className="mx-auto max-w-6xl space-y-6">
         <form onSubmit={sendCampaign} className="card space-y-5">
           <div>
@@ -246,6 +246,6 @@ export default function Newsletter() {
           )}
         </section>
       </div>
-    </DashboardLayout>
+    </AdminLayout>
   );
 }
