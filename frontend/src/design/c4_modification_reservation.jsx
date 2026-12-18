@@ -147,6 +147,8 @@ export default function C4ModificationReservation() {
     const click = (e) => {
       const el = e.target.closest('button, a');
       if (!el || !el.textContent.includes('Enregistrer les modifications')) return;
+      // Même règle que le serveur : modification impossible à partir du jour du départ
+      if (b.start_date <= new Date().toLocaleDateString('sv')) return;
       e.preventDefault();
       const v = (eid) => document.getElementById(eid)?.value || '';
       // Recalcule le delta pour la confirmation explicite
@@ -165,6 +167,8 @@ export default function C4ModificationReservation() {
 
   const html = useMemo(() => {
     if (!b) return HTML;
+    const editable = ['pending', 'confirmed'].includes(b.status)
+      && b.start_date > new Date().toLocaleDateString('sv');
     return HTML
       .replace(/Toyota RAV4 AWD Hybrid 2022/g, esc(b.vehicle_name || 'Véhicule'))
       .replace('#ALP-2025-DLA-8924', `#${esc(b.reference || `BK-${String(b.id).padStart(4, '0')}`)}`)
@@ -172,7 +176,11 @@ export default function C4ModificationReservation() {
       .replace('Douala - Hub Akwa', esc(b.pickup_address || b.vehicle_city || ''))
       .replace(/value="Douala - Hub Akwa"/, `value="${esc(b.pickup_address || b.vehicle_city || '')}"`)
       .replace(/value="Aéroport DLA"/, `value="${esc(b.dropoff_address || b.pickup_address || b.vehicle_city || '')}"`)
-      .replace('Aéroport DLA', esc(b.dropoff_address || b.pickup_address || b.vehicle_city || ''));
+      .replace('Aéroport DLA', esc(b.dropoff_address || b.pickup_address || b.vehicle_city || ''))
+      .replace(/<button type="button" class="flex-1 py-3 px-6 rounded-xl bg-primary[^>]*>\s*Enregistrer les modifications\s*<\/button>/,
+        editable
+          ? (m) => m
+          : `<div class="flex-1 py-3 px-6 rounded-xl bg-surface-container text-on-surface-variant font-label-lg text-center">Cette réservation ne peut plus être modifiée (départ passé ou aujourd'hui).</div>`);
   }, [b]);
 
   const deltaText = confirm && (confirm.net > 0
