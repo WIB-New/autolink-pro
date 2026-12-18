@@ -779,8 +779,9 @@ class BookingViewSet(viewsets.ModelViewSet):
         raise PermissionDenied('Modification non autorisée.')
 
     def _edit_client_booking(self, serializer, booking, user):
-        if booking.status not in ('pending', 'confirmed') or booking.start_date <= timezone.localdate():
-            raise ValidationError({'detail': 'Cette réservation ne peut plus être modifiée.'})
+        if (booking.status not in ('pending', 'confirmed')
+                or booking.start_date - timedelta(days=2) <= timezone.localdate()):
+            raise ValidationError({'detail': 'Cette réservation ne peut plus être modifiée (au plus tard 2 jours avant le départ).'})
         changes = {f for f, v in serializer.validated_data.items() if getattr(booking, f) != v}
         allowed = {'start_date', 'end_date', 'start_time', 'end_time', 'pickup_address', 'dropoff_address', 'dropoff_city', 'notes', 'driver_type'}
         if not changes <= allowed:

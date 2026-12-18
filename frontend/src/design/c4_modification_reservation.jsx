@@ -147,8 +147,9 @@ export default function C4ModificationReservation() {
     const click = (e) => {
       const el = e.target.closest('button, a');
       if (!el || !el.textContent.includes('Enregistrer les modifications')) return;
-      // Même règle que le serveur : modification impossible à partir du jour du départ
-      if (b.start_date <= new Date().toLocaleDateString('sv')) return;
+      // Même règle que le serveur : modification au plus tard J-2 avant le départ
+      const limit = new Date(); limit.setDate(limit.getDate() + 2);
+      if (b.start_date < limit.toLocaleDateString('sv')) return;
       e.preventDefault();
       const v = (eid) => document.getElementById(eid)?.value || '';
       // Recalcule le delta pour la confirmation explicite
@@ -167,8 +168,9 @@ export default function C4ModificationReservation() {
 
   const html = useMemo(() => {
     if (!b) return HTML;
+    const in2d = new Date(); in2d.setDate(in2d.getDate() + 2);
     const editable = ['pending', 'confirmed'].includes(b.status)
-      && b.start_date > new Date().toLocaleDateString('sv');
+      && b.start_date >= in2d.toLocaleDateString('sv');
     return HTML
       .replace(/Toyota RAV4 AWD Hybrid 2022/g, esc(b.vehicle_name || 'Véhicule'))
       .replace('#ALP-2025-DLA-8924', `#${esc(b.reference || `BK-${String(b.id).padStart(4, '0')}`)}`)
@@ -180,7 +182,7 @@ export default function C4ModificationReservation() {
       .replace(/<button type="button" class="flex-1 py-3 px-6 rounded-xl bg-primary[^>]*>\s*Enregistrer les modifications\s*<\/button>/,
         editable
           ? (m) => m
-          : `<div class="flex-1 py-3 px-6 rounded-xl bg-surface-container text-on-surface-variant font-label-lg text-center">Cette réservation ne peut plus être modifiée (départ passé ou aujourd'hui).</div>`);
+          : `<div class="flex-1 py-3 px-6 rounded-xl bg-surface-container text-on-surface-variant font-label-lg text-center">Cette réservation ne peut plus être modifiée (au plus tard 2 jours avant le départ).</div>`);
   }, [b]);
 
   const deltaText = confirm && (confirm.net > 0

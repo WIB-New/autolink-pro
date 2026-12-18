@@ -351,6 +351,13 @@ class Command(BaseCommand):
                                  {'status': 'cancelled'}, format='json')
             self.ok('Annulation le jour J refusee', r.status_code == 400,
                     getattr(r, 'data', ''))
+            # Modification également limitée à J-2
+            r = api_client.patch(f'/api/bookings/{same_day.pk}/', {
+                'start_date': str(today + timedelta(days=1)),
+                'end_date': str(today + timedelta(days=1)),
+            }, format='json')
+            self.ok('Modification jour J refusee (J-2)', r.status_code == 400,
+                    getattr(r, 'data', ''))
             # J-1 également refusé
             r = api_client.post('/api/bookings/', {
                 'vehicle': vid, 'start_date': str(today + timedelta(days=1)),
