@@ -235,7 +235,7 @@ class BookingViewSet(viewsets.ModelViewSet):
             saved += ['client_rating', 'client_review']
 
         if driver_rating is not None:
-            if not booking.driver_id:
+            if not (booking.driver_id or booking.vehicle.driver_name):
                 raise ValidationError({'driver_rating': 'Aucun chauffeur sur cette réservation.'})
             if booking.driver_rating:
                 raise ValidationError({'detail': 'Vous avez déjà noté ce chauffeur.'})
@@ -257,19 +257,27 @@ class BookingViewSet(viewsets.ModelViewSet):
                     f'{booking.client.get_full_name()} a noté votre {vehicle} {rating}/5.')
 
         if driver_rating is not None:
-            from apps.drivers.models import DriverProfile
-            profile, _ = DriverProfile.objects.get_or_create(driver_id=booking.driver_id)
-            dqs = Booking.objects.filter(driver_id=booking.driver_id, driver_rating__isnull=False)
-            profile.rating = Decimal(str(round(dqs.aggregate(v=Avg('driver_rating'))['v'] or 0, 2)))
-            profile.rating_count = dqs.count()
-            profile.save(update_fields=['rating', 'rating_count'])
             comment = booking.client_review or (request.data.get('driver_review') or '').strip()[:2000]
-            _notify(
-                booking.driver, 'Nouvel avis client',
-                f'{booking.client.get_full_name()} vous a noté {driver_rating}/5 '
-                f'pour la course {booking}.'
-                + (f'\n« {comment} »' if comment else ''),
-            )
+            if booking.driver_id:
+                from apps.drivers.models import DriverProfile
+                profile, _ = DriverProfile.objects.get_or_create(driver_id=booking.driver_id)
+                dqs = Booking.objects.filter(driver_id=booking.driver_id, driver_rating__isnull=False)
+                profile.rating = Decimal(str(round(dqs.aggregate(v=Avg('driver_rating'))['v'] or 0, 2)))
+                profile.rating_count = dqs.count()
+                profile.save(update_fields=['rating', 'rating_count'])
+                _notify(
+                    booking.driver, 'Nouvel avis client',
+                    f'{booking.client.get_full_name()} vous a noté {driver_rating}/5 '
+                    f'pour la course {booking}.'
+                    + (f'\n« {comment} »' if comment else ''),
+                )
+            else:
+                _notify(
+                    booking.vehicle.owner, 'Nouvel avis client',
+                    f'{booking.client.get_full_name()} a noté votre chauffeur '
+                    f'{booking.vehicle.driver_name} {driver_rating}/5 sur {booking}.'
+                    + (f'\n« {comment} »' if comment else ''),
+                )
 
         return Response(self.get_serializer(booking).data)
 
@@ -728,6 +736,8 @@ class BookingViewSet(viewsets.ModelViewSet):
                 raise PermissionDenied('Action non autorisée.')
             if booking.status not in CLIENT_CANCELLABLE:
                 raise ValidationError({'status': 'Cette réservation ne peut plus être annulée.'})
+            if timezone.localdate() > booking.start_date - timedelta(days=2):
+                raise ValidationError({'status': "L'annulation est possible au plus tard 2 jours avant le départ."})
             serializer.save(status='cancelled')
             serializer.instance.sync_vehicle_status()
             self._refund_client_cancel(serializer.instance)

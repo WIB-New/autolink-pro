@@ -33,7 +33,7 @@ const row = (b) => {
 <td class="px-4 py-4"><div class="flex items-center justify-end gap-1">
 <button class="w-8 h-8 rounded-lg text-primary hover:bg-primary-fixed flex items-center justify-center transition-colors booking-open" data-id="${b.id}" title="Voir en détail" type="button"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
 ${['pending', 'confirmed', 'active'].includes(b.status) ? `<button class="w-8 h-8 rounded-lg text-on-surface-variant hover:bg-surface-container flex items-center justify-center transition-colors booking-edit" data-id="${b.id}" title="Modifier" type="button"><span class="material-symbols-outlined text-[18px]">edit_calendar</span></button>` : ''}
-${['pending', 'confirmed'].includes(b.status) ? `<button class="w-8 h-8 rounded-lg text-error hover:bg-error-container flex items-center justify-center transition-colors booking-cancel" data-id="${b.id}" title="Annuler" type="button"><span class="material-symbols-outlined text-[18px]">cancel</span></button>` : ''}
+${['pending', 'confirmed'].includes(b.status) && Date.now() < new Date(`${b.start_date}T00:00`).getTime() - 864e5 ? `<button class="w-8 h-8 rounded-lg text-error hover:bg-error-container flex items-center justify-center transition-colors booking-cancel" data-id="${b.id}" title="Annuler (jusqu'à 2 jours avant le départ)" type="button"><span class="material-symbols-outlined text-[18px]">cancel</span></button>` : ''}
 ${b.status === 'active' ? `<button class="w-8 h-8 rounded-lg text-error hover:bg-error-container flex items-center justify-center transition-colors booking-open" data-id="${b.id}" title="Signaler un litige" type="button"><span class="material-symbols-outlined text-[18px]">flag</span></button>` : ''}
 ${b.status === 'completed' && !b.client_rating ? `<button class="w-8 h-8 rounded-lg text-amber-500 hover:bg-amber-50 flex items-center justify-center transition-colors booking-open" data-id="${b.id}" data-anchor="avis" title="Laisser un avis" type="button"><span class="material-symbols-outlined text-[18px]">star</span></button>` : ''}
 ${b.status === 'completed' && b.client_rating ? `<button class="w-8 h-8 rounded-lg text-green-600 hover:bg-green-50 flex items-center justify-center transition-colors" title="Noté ${b.client_rating}/5" type="button"><span class="material-symbols-outlined text-[18px]">check_circle</span></button>` : ''}
@@ -401,7 +401,8 @@ export default function C3MesReservations() {
       else if (edit) window.location.href = `/client/bookings/${edit.dataset.id}/modifier`;
       else if (rebook) window.location.href = rebook.dataset.vehicle ? `/client/vehicule/${rebook.dataset.vehicle}` : '/client/search';
       else if (cancel && window.confirm('Annuler cette réservation ?')) {
-        bookingsAPI.updateStatus(cancel.dataset.id, 'cancelled').then(() => window.location.reload()).catch(() => {});
+        bookingsAPI.updateStatus(cancel.dataset.id, 'cancelled').then(() => window.location.reload())
+          .catch((err) => alert(err?.response?.data?.status?.[0] || err?.response?.data?.detail || 'Annulation impossible.'));
       }
     };
     document.addEventListener('click', click);

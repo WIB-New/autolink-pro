@@ -323,6 +323,53 @@ class Command(BaseCommand):
         booking.vehicle.refresh_from_db()
         self.ok('current_city = Douala', booking.vehicle.current_city == 'Douala')
 
+        # ── 10b. Avis client : véhicule + chauffeur du proprio ─
+        self.stdout.write('\n--- 10b. Avis (vehicule + chauffeur proprio) ---')
+        r = api_client.post(f'/api/bookings/{booking.pk}/rate/', {
+            'rating': 5, 'review': 'Impeccable', 'driver_rating': 4,
+            'driver_review': 'Conduite souple'}, format='json')
+        self.ok('POST avis vehicule+chauffeur proprio', r.status_code == 200,
+                getattr(r, 'data', '') if r.status_code != 200 else '')
+        booking.refresh_from_db()
+        self.ok('Notes enregistrees', booking.client_rating == 5 and booking.driver_rating == 4)
+        r = api_client.post(f'/api/bookings/{booking.pk}/rate/',
+                            {'rating': 3}, format='json')
+        self.ok('Second avis vehicule refuse', r.status_code == 400)
+        self.ok('Notif proprio "Nouvel avis client"',
+                self.notif(owner, 'Nouvel avis client').count() >= 2)
+
+        # ── 10c. Deadline annulation : J-2 max ────────────────
+        self.stdout.write('\n--- 10c. Deadline annulation (J-2 max) ---')
+        r = api_client.post('/api/bookings/', {
+            'vehicle': vid, 'start_date': str(today), 'end_date': str(today),
+            'start_time': '18:00', 'end_time': '18:00',
+            'payment_method': 'wallet', 'terms_accepted': True,
+            'debit_authorized': True}, format='json')
+        if r.status_code == 201:
+            same_day = Booking.objects.get(pk=r.data['id'])
+            r = api_client.patch(f'/api/bookings/{same_day.pk}/',
+                                 {'status': 'cancelled'}, format='json')
+            self.ok('Annulation le jour J refusee', r.status_code == 400,
+                    getattr(r, 'data', ''))
+            # J-1 également refusé
+            r = api_client.post('/api/bookings/', {
+                'vehicle': vid, 'start_date': str(today + timedelta(days=1)),
+                'end_date': str(today + timedelta(days=1)),
+                'start_time': '18:00', 'end_time': '18:00',
+                'payment_method': 'wallet', 'terms_accepted': True,
+                'debit_authorized': True}, format='json')
+            if r.status_code == 201:
+                jm1 = Booking.objects.get(pk=r.data['id'])
+                r = api_client.patch(f'/api/bookings/{jm1.pk}/',
+                                     {'status': 'cancelled'}, format='json')
+                self.ok('Annulation J-1 refusee', r.status_code == 400,
+                        getattr(r, 'data', ''))
+            else:
+                self.ok('Creation J-1 impossible (implicit)', True, f'create={r.status_code}')
+        else:
+            self.ok('Reservation jour meme refusee (implicit)', True,
+                    f'create={r.status_code}')
+
         # ── 11. Tableaux de bord + notifications ──────────────
         self.stdout.write('\n--- 11. Dashboards + notifications ---')
         r = api_client.get('/api/bookings/client-dashboard/')

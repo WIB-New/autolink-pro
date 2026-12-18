@@ -444,7 +444,8 @@ export default function C4DetailReservation() {
       if (t.includes("Demander l'annulation")) {
         e.preventDefault();
         if (window.confirm('Annuler cette réservation ?')) {
-          bookingsAPI.updateStatus(id, 'cancelled').then(() => window.location.reload()).catch(() => {});
+          bookingsAPI.updateStatus(id, 'cancelled').then(() => window.location.reload())
+            .catch((err) => alert(err?.response?.data?.status?.[0] || err?.response?.data?.detail || 'Annulation impossible.'));
         }
       } else if (t.includes('médiation') || t.includes('Signaler un litige')) {
         e.preventDefault();
@@ -474,7 +475,10 @@ export default function C4DetailReservation() {
         const review = document.getElementById('review-text')?.value || '';
         bookingsAPI.rate(id, window._rating || null, review, window._driverRating || null, review)
           .then(() => window.location.reload())
-          .catch((err) => alert(err?.response?.data?.detail || 'Impossible d\'enregistrer l\'avis.'));
+          .catch((err) => {
+            const d = err?.response?.data;
+            alert(d?.detail || Object.values(d || {}).flat().join(' ') || 'Impossible d\'enregistrer l\'avis.');
+          });
       }
     };
     document.addEventListener('click', click);
@@ -527,6 +531,10 @@ export default function C4DetailReservation() {
     };
     // Politique d'annulation reelle (identique a _refund_if_paid cote serveur)
     const beforeStart = nowTs < startTs;
+    // Deadline annulation : au plus tard 2 jours avant le départ (J-2, 23:59)
+    const startDay = new Date(`${b.start_date}T00:00`).getTime();
+    const canCancel = ['pending', 'confirmed'].includes(b.status) && nowTs < startDay - 864e5;
+    const deadline = new Date(startDay - 2 * 864e5);
     const depPct = Math.round(Number(b.deposit_refund_percent ?? 90));
     const remainingDays = Math.max(0, Math.round((endTs - nowTs) / 864e5));
     const dailyPart = (Number(b.subtotal || 0) - Number(b.delivery_fee || 0) - Number(b.intercity_fee || 0)) / days;
@@ -579,7 +587,7 @@ export default function C4DetailReservation() {
           : `<div class="w-14 h-14 rounded-full ring-2 ring-primary bg-primary text-on-primary flex items-center justify-center font-bold">${esc((drvName || 'C').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase())}</div>`)
       .replace('Annulation 100% gratuite', beforeStart ? 'Annulation avant le départ' : 'Annulation en cours de location')
       .replace('18h restantes', beforeStart ? `${hoursLeft}h restantes` : 'En cours')
-      .replace('Jusqu\'au 28 Oct à 08:30', beforeStart ? `Jusqu'au ${dmy(b.start_date)} à ${sTime}` : `${remainingDays} jour(s) restants remboursés`)
+      .replace('Jusqu\'au 28 Oct à 08:30', beforeStart ? `Jusqu'au ${deadline.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} à 23:59` : `${remainingDays} jour(s) restants remboursés`)
       .replace('<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">\n          </p>',
         `<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">${beforeStart
           ? `Annulation avant le départ : location remboursée à 100 %${Number(b.deposit_amount) > 0 ? `, caution historique remboursée à ${depPct} %` : ''}.`
@@ -633,8 +641,8 @@ ${drvName ? `<div class="flex items-center justify-between mt-1"><span class="fo
       h = h.replace(/<a aria-label="Appeler le chauffeur"[\s\S]*?<\/a>/, '')
            .replace(/<a aria-label="Contacter via WhatsApp"[\s\S]*?<\/a>/, '');
     }
-    // Annulation : uniquement si le statut le permet
-    if (!['pending', 'confirmed'].includes(b.status)) {
+    // Annulation : uniquement si le statut ET la deadline (veille du départ) le permettent
+    if (!canCancel) {
       h = h.replace(/<button[^>]*>\s*<span class="material-symbols-outlined text-\[18px\]">cancel<\/span>\s*Demander l'annulation[\s\S]*?<\/button>/, '');
     }
     // Litige : uniquement sur réservation confirmée ou en cours ; badge si déjà ouvert
