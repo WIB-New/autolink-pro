@@ -492,6 +492,54 @@ class NewsletterCampaignDetailView(generics.RetrieveUpdateDestroyAPIView):
     permission_classes = [IsAdminRole]
 
 
+def _deliver_newsletter(request, subject, html_body, text_body, batch_size=100):
+    """Envoie la campagne aux abonnés opt-in. Retourne le nombre d'e-mails transmis."""
+    unsubscribe_base = request.build_absolute_uri(reverse('newsletter-unsubscribe'))
+    connection = get_connection(fail_silently=True)
+    messages = []
+    sent_count = 0
+
+    for user in (User.objects
+                 .filter(is_active=True, newsletter_opt_in=True)
+                 .exclude(email='')
+                 .order_by('pk')
+                 .iterator(chunk_size=batch_size)):
+        token = signing.dumps(
+            {'user_id': user.pk, 'email': user.email},
+            salt=NEWSLETTER_UNSUBSCRIBE_SALT,
+        )
+        unsubscribe_url = f'{unsubscribe_base}?{urlencode({"token": token})}'
+        plain_content = text_body or strip_tags(html_body)
+        if get_user_language(user) == 'en':
+            plain_content = f'{plain_content}\n\nUnsubscribe: {unsubscribe_url}'
+            unsubscribe_label = 'Unsubscribe'
+        else:
+            plain_content = f'{plain_content}\n\nSe désinscrire : {unsubscribe_url}'
+            unsubscribe_label = 'Se désinscrire'
+        email = EmailMultiAlternatives(
+            subject=subject,
+            body=plain_content,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[user.email],
+            connection=connection,
+        )
+        if html_body:
+            html_content = (
+                f'{html_body}\n<p><a href="{escape(unsubscribe_url)}">'
+                f'{unsubscribe_label}</a></p>'
+            )
+            email.attach_alternative(html_content, 'text/html')
+        messages.append(email)
+
+        if len(messages) >= batch_size:
+            sent_count += connection.send_messages(messages)
+            messages = []
+
+    if messages:
+        sent_count += connection.send_messages(messages)
+    return sent_count
+
+
 class NewsletterResendView(APIView):
     permission_classes = [IsAdminRole]
 
@@ -501,49 +549,10 @@ class NewsletterResendView(APIView):
         except NewsletterCampaign.DoesNotExist:
             return Response({'detail': 'Campagne introuvable.'}, status=404)
 
-        # Extract subject and body from the campaign
-        subject = campaign.subject
         html_body = campaign.body if '<' in campaign.body else ''
-        text_body = campaign.body if '<' not in campaign.body else ''
+        sent_count = _deliver_newsletter(
+            request, campaign.subject, html_body, '' if html_body else campaign.body)
 
-        # Send the newsletter
-        from .email_utils import get_request_language
-        from django.core.mail import EmailMultiAlternatives
-
-        subscribers = User.objects.filter(
-            is_active=True,
-            newsletter_opt_in=True,
-            role__in=['CLIENT', 'OWNER', 'DRIVER']
-        )
-
-        sent_count = 0
-        for subscriber in subscribers:
-            if not subscriber.email:
-                continue
-
-            language = get_user_language(subscriber)
-            unsubscribe_token = signing.sign(str(subscriber.pk))
-            unsubscribe_url = f"{settings.FRONTEND_URL}/newsletter/unsubscribe?token={unsubscribe_token}"
-
-            email = EmailMultiAlternatives(
-                subject=subject,
-                body=text_body,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                to=[subscriber.email],
-            )
-
-            if html_body:
-                # Add unsubscribe link to HTML
-                html_with_unsubscribe = f"{html_body}<br><br><small><a href='{unsubscribe_url}'>Se désinscrire</a></small>"
-                email.attach_alternative(html_with_unsubscribe, 'text/html')
-
-            try:
-                email.send()
-                sent_count += 1
-            except Exception:
-                continue
-
-        # Update the campaign
         campaign.sent_at = timezone.now()
         campaign.recipients_count = sent_count
         campaign.save(update_fields=['sent_at', 'recipients_count'])
@@ -556,7 +565,6 @@ class NewsletterResendView(APIView):
 
 class NewsletterSendView(APIView):
     permission_classes = [IsAdminRole]
-    batch_size = 100
 
     def post(self, request):
         serializer = NewsletterSendSerializer(data=request.data)
@@ -564,54 +572,11 @@ class NewsletterSendView(APIView):
         subject = serializer.validated_data['subject']
         html_body = serializer.validated_data['html_body'].strip()
         text_body = serializer.validated_data['text_body'].strip()
-        recorded_body = html_body or text_body
-        unsubscribe_base = request.build_absolute_uri(reverse('newsletter-unsubscribe'))
-        connection = get_connection(fail_silently=True)
-        messages = []
-        sent_count = 0
-
-        for user in (User.objects
-                     .filter(is_active=True, newsletter_opt_in=True)
-                     .exclude(email='')
-                     .order_by('pk')
-                     .iterator(chunk_size=self.batch_size)):
-            token = signing.dumps(
-                {'user_id': user.pk, 'email': user.email},
-                salt=NEWSLETTER_UNSUBSCRIBE_SALT,
-            )
-            unsubscribe_url = f'{unsubscribe_base}?{urlencode({"token": token})}'
-            plain_content = text_body or strip_tags(html_body)
-            if get_user_language(user) == 'en':
-                plain_content = f'{plain_content}\n\nUnsubscribe: {unsubscribe_url}'
-                unsubscribe_label = 'Unsubscribe'
-            else:
-                plain_content = f'{plain_content}\n\nSe désinscrire : {unsubscribe_url}'
-                unsubscribe_label = 'Se désinscrire'
-            email = EmailMultiAlternatives(
-                subject=subject,
-                body=plain_content,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                to=[user.email],
-                connection=connection,
-            )
-            if html_body:
-                html_content = (
-                    f'{html_body}\n<p><a href="{escape(unsubscribe_url)}">'
-                    f'{unsubscribe_label}</a></p>'
-                )
-                email.attach_alternative(html_content, 'text/html')
-            messages.append(email)
-
-            if len(messages) >= self.batch_size:
-                sent_count += connection.send_messages(messages)
-                messages = []
-
-        if messages:
-            sent_count += connection.send_messages(messages)
+        sent_count = _deliver_newsletter(request, subject, html_body, text_body)
 
         campaign = NewsletterCampaign.objects.create(
             subject=subject,
-            body=recorded_body,
+            body=html_body or text_body,
             sent_at=timezone.now(),
             recipients_count=sent_count,
             sent_by=request.user,

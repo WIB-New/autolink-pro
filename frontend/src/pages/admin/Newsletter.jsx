@@ -85,6 +85,7 @@ export default function Newsletter() {
       setHtmlBody('');
       setTextBody('');
       setPreview(false);
+      setEditingCampaign(null);
       await loadCampaigns();
     } catch (err) {
       setError(err.response?.data?.detail || uiText("pages.admin.Newsletter", "Impossible d’envoyer la newsletter."));
@@ -106,6 +107,7 @@ export default function Newsletter() {
       setTextBody(campaign.body);
     }
     setPreview(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const cancelEdit = () => {
@@ -144,6 +146,14 @@ export default function Newsletter() {
             <h2 className="text-lg font-bold text-on-surface dark:text-white">{uiText("pages.admin.Newsletter", "Composer une campagne")}</h2>
             <p className="mt-1 text-sm text-on-surface-variant">{uiText("pages.admin.Newsletter", "L’envoi est réservé aux utilisateurs actifs qui ont accepté la newsletter.") + " "}</p>
           </div>
+          {editingCampaign && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-primary-fixed/30 px-4 py-2.5 text-sm text-primary">
+              <span>{uiText("pages.admin.Newsletter", "Campagne reprise :") + ` « ${editingCampaign.subject} » — ` + uiText("pages.admin.Newsletter", "modifiez puis envoyez pour créer un nouvel envoi.")}</span>
+              <button type="button" onClick={cancelEdit} className="font-semibold underline">
+                {uiText("pages.admin.Newsletter", "Annuler")}
+              </button>
+            </div>
+          )}
           <label className="block space-y-1.5">
             <span className="text-sm font-semibold text-on-surface dark:text-white">{uiText("pages.admin.Newsletter", "Objet")}</span>
             <input
@@ -238,8 +248,25 @@ export default function Newsletter() {
                       {formatDateTime(new Date(campaign.sent_at))}
                     </p>
                   </div>
-                  <span className="rounded-full bg-primary-50 px-3 py-1 text-sm font-semibold text-primary-700">
-                    {campaign.recipients_count}{" " + uiText("pages.admin.Newsletter", "destinataire(s)") + " "}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full bg-primary-50 px-3 py-1 text-sm font-semibold text-primary-700">
+                      {campaign.recipients_count}{" " + uiText("pages.admin.Newsletter", "destinataire(s)") + " "}</span>
+                    <button
+                      type="button"
+                      onClick={() => editCampaign(campaign)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-outline-variant/40 px-3 py-1.5 text-sm font-semibold text-on-surface dark:text-white hover:bg-surface-container-low"
+                    >
+                      <Edit2 size={14} /> {uiText("pages.admin.Newsletter", "Réutiliser")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => resendCampaign(campaign)}
+                      disabled={sending}
+                      className="btn-primary inline-flex items-center gap-1.5 py-1.5 text-sm disabled:opacity-60"
+                    >
+                      <RefreshCw size={14} /> {uiText("pages.admin.Newsletter", "Renvoyer")}
+                    </button>
+                  </div>
                 </article>
               ))}
             </div>
